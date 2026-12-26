@@ -1,0 +1,6 @@
+{
+  "name": "Anime Avatar Showroom",
+  "description": "5-Runden Fit-Battle: 2-Spieler 3D-Anime-Showdown im Roblox-Stil mit Three.js, modularer 3-Charaktere-Bühne, Roboter-Dummies und KI-Jury.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
