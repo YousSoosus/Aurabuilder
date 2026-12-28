@@ -14,6 +14,7 @@ const STORAGE_KEYS = {
   roomCode: "fitbattle_net_roomCode",
   role: "fitbattle_net_role",
   playerId: "fitbattle_net_playerId",
+  profile: "fitbattle_player_profile",
 };
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Excludes 0/O/1/I
@@ -140,16 +141,41 @@ export function createNetSync() {
   const seenEventIds = new Set();
   const seenEventOrder = [];
 
+  function readStoredIdentity() {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEYS.profile);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          return {
+            profileId: String(parsed.playerId || "").slice(0, 24) || null,
+            displayName: String(parsed.name || "").trim().slice(0, 20) || "Spieler",
+            emoji: String(parsed.emoji || "⚡").slice(0, 4),
+          };
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return { profileId: null, displayName: "Spieler", emoji: "⚡" };
+  }
+
+  const initialIdentity = readStoredIdentity();
+
   const session = {
     roomCode: null,
     role: null, // 'host' | 'guest'
     playerId: ensurePlayerId(),
+    profileId: initialIdentity.profileId,
+    displayName: initialIdentity.displayName,
+    emoji: initialIdentity.emoji,
     status: "idle", // 'idle' | 'connecting' | 'connected' | 'reconnecting' | 'error' | 'disconnected'
     statusMessage: "Offline",
     peerCount: 0,
     peerConnected: false,
     hostPresent: false,
     guestPresent: false,
+    members: [],
     lastError: null,
   };
 
@@ -314,6 +340,7 @@ export function createNetSync() {
         peerConnected: p.peerConnected,
         hostPresent: p.hostPresent,
         guestPresent: p.guestPresent,
+        members: p.members,
         statusMessage,
       });
 
@@ -383,6 +410,9 @@ export function createNetSync() {
           try {
             await ch.track({
               playerId: session.playerId,
+              profileId: session.profileId || session.playerId,
+              displayName: session.displayName || (role === "host" ? "Spieler 1" : "Spieler 2"),
+              emoji: session.emoji || "⚡",
               role,
               roomCode,
               joinedAt: Date.now(),
@@ -403,6 +433,7 @@ export function createNetSync() {
             peerConnected: p.peerConnected,
             hostPresent: p.hostPresent,
             guestPresent: p.guestPresent,
+            members: p.members,
             statusMessage: p.peerConnected
               ? "Verbunden · 2/2 Spieler"
               : role === "host"
@@ -550,17 +581,63 @@ export function createNetSync() {
     return null;
   }
 
+  async function setPlayerIdentity({ profileId, name, emoji } = {}) {
+    if (typeof profileId === "string" && profileId.trim()) {
+      session.profileId = profileId.trim().slice(0, 24);
+    }
+    if (typeof name === "string" && name.trim()) {
+      session.displayName = name.trim().slice(0, 20);
+    }
+    if (typeof emoji === "string" && emoji.trim()) {
+      session.emoji = emoji.trim().slice(0, 4);
+    }
+    emitStatus({});
+    if (channel && session.roomCode && session.status === "connected") {
+      try {
+        await channel.track({
+          playerId: session.playerId,
+          profileId: session.profileId || session.playerId,
+          displayName: session.displayName || (session.role === "host" ? "Spieler 1" : "Spieler 2"),
+          emoji: session.emoji || "⚡",
+          role: session.role,
+          roomCode: session.roomCode,
+          joinedAt: Date.now(),
+        });
+      } catch (err) {
+        console.warn("[netSync] presence identity refresh failed:", err);
+      }
+      sendEvent("profile:update", {
+        profileId: session.profileId,
+        displayName: session.displayName,
+        emoji: session.emoji,
+        role: session.role,
+      });
+    }
+  }
+
+  function getPlayerIdentity() {
+    return {
+      profileId: session.profileId || session.playerId,
+      displayName: session.displayName || "Spieler",
+      emoji: session.emoji || "⚡",
+    };
+  }
+
   function getSession() {
     return {
       roomCode: session.roomCode,
       role: session.role,
       playerId: session.playerId,
+      profileId: session.profileId,
+      displayName: session.displayName,
+      emoji: session.emoji,
       status: session.status,
       statusMessage: session.statusMessage,
       peerCount: session.peerCount,
       peerConnected: session.peerConnected,
       hostPresent: session.hostPresent,
       guestPresent: session.guestPresent,
+      members: Array.isArray(session.members) ? session.members : [],
       lastError: session.lastError,
       isOnline: Boolean(session.roomCode && session.role && session.status === "connected"),
     };
@@ -577,6 +654,8 @@ export function createNetSync() {
     onStatus,
     reconnect,
     leaveRoom,
+    setPlayerIdentity,
+    getPlayerIdentity,
     getSession,
     getSavedSession,
     isActive: () => Boolean(session.roomCode && session.role),

@@ -54,17 +54,33 @@ export function createPropsModule({
     bladeGeo.translate(0, 0, -0.03);
     g.add(new THREE.Mesh(bladeGeo, MAT.swordEdge));
 
-    // Heavy rectangular forged iron crossguard collar with rivets
+    // Heavy forged iron crossguard collar with iconic semicircular center lug & U-shackle ring (reference image_a5f75863)
     const guard = new THREE.Mesh(
-      new RoundedBoxGeometry(1.04, 0.26, 0.32, 2, 0.035),
+      new RoundedBoxGeometry(1.06, 0.28, 0.34, 2, 0.035),
       MAT.gutsArmorTrim
     );
     guard.position.set(0, 0.36, 0);
     g.add(guard);
 
+    const lugDisk = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.24, 0.38, 18, 1, false, 0, Math.PI),
+      MAT.gutsArmorDark
+    );
+    lugDisk.rotation.x = Math.PI / 2;
+    lugDisk.rotation.z = Math.PI;
+    lugDisk.position.set(0, 0.23, 0);
+    g.add(lugDisk);
+
+    const lugRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.068, 0.018, 8, 14),
+      MAT.swordEdge
+    );
+    lugRing.position.set(0, 0.16, 0.20);
+    g.add(lugRing);
+
     for (const sx of [-0.36, -0.18, 0.18, 0.36]) {
       const rivet = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.024, 0.024, 0.36, 8),
+        new THREE.CylinderGeometry(0.024, 0.024, 0.38, 8),
         MAT.swordEdge
       );
       rivet.rotation.x = Math.PI / 2;
@@ -73,47 +89,62 @@ export function createPropsModule({
     }
 
     const mountCollar = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.115, 0.13, 0.2, 16),
+      new THREE.CylinderGeometry(0.115, 0.135, 0.22, 16),
       MAT.gutsArmorTrim
     );
     mountCollar.position.set(0, 0.54, 0);
     g.add(mountCollar);
 
-    // Long two-handed wrapped hilt grip
+    // Long two-handed hilt wrapped in blood-flecked white cloth (reference image_a5f75863)
     const grip = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.072, 0.08, 1.18, 18),
-      MAT.swordGrip
+      new THREE.CylinderGeometry(0.076, 0.084, 1.18, 18),
+      MAT.gutsBloodBandage || MAT.swordGrip
     );
     grip.position.set(0, 1.14, 0);
     g.add(grip);
 
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 10; i++) {
       const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(0.08, 0.015, 8, 18),
-        MAT.gutsLeather
+        new THREE.TorusGeometry(0.084, 0.016, 8, 18),
+        MAT.gutsBloodBandage || MAT.gutsLeather
       );
-      ring.rotation.x = Math.PI / 2 + 0.22;
-      ring.position.set(0, 0.68 + i * 0.115, 0);
+      ring.rotation.x = Math.PI / 2 + (i % 2 === 0 ? 0.24 : -0.18);
+      ring.position.set(0, 0.66 + i * 0.105, 0);
       g.add(ring);
     }
 
     // Heavy pommel block & steel loop
     const pommel = new THREE.Mesh(
-      new RoundedBoxGeometry(0.24, 0.17, 0.24, 2, 0.04),
+      new RoundedBoxGeometry(0.26, 0.18, 0.26, 2, 0.04),
       MAT.gutsArmorTrim
     );
     pommel.position.set(0, 1.74, 0);
     g.add(pommel);
 
     const pommelLoop = new THREE.Mesh(
-      new THREE.TorusGeometry(0.088, 0.022, 8, 16),
+      new THREE.TorusGeometry(0.09, 0.024, 8, 16),
       MAT.swordEdge
     );
     pommelLoop.position.set(0, 1.88, 0);
     g.add(pommelLoop);
 
-    g.position.set(-0.26, 0.78, -0.14);
-    g.rotation.set(0.08, 0.08, 0.54);
+    const st = typeof getState === 'function' ? getState() : null;
+    const isHeldInHands =
+      st &&
+      st.arms === 'guts' &&
+      (!st.backProp ||
+        st.backProp === 'auto' ||
+        CHARACTER_PARTS.torso?.[st.torso]?.backProp !== 'dragonslayer_sword');
+
+    if (isHeldInHands) {
+      g.position.set(0, 0, 0);
+      g.rotation.set(0, 0, 0);
+      g.scale.set(0.86, 0.58, 0.86);
+      g.userData.uprightInWorld = true;
+    } else {
+      g.position.set(-0.26, 0.78, -0.14);
+      g.rotation.set(0.08, 0.08, 0.54);
+    }
 
     return enableShadows(g);
   }
@@ -4468,8 +4499,2538 @@ export function createPropsModule({
     return enableShadows(g);
   }
 
+  function buildNanamiCleaverProp() {
+    const g = new THREE.Group();
+    g.name = 'prop_nanami_cleaver';
+
+    // Handle wrapped in dark charcoal leather with brass collar
+    const grip = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.056, 0.062, 0.62, 12),
+      new THREE.MeshStandardMaterial({ color: 0x201d1b, roughness: 0.72, metalness: 0.08 })
+    );
+    grip.position.set(0, 0.04, 0);
+    g.add(grip);
+
+    const guard = new THREE.Mesh(
+      new RoundedBoxGeometry(0.24, 0.08, 0.14, 2, 0.02),
+      new THREE.MeshStandardMaterial({ color: 0xc2cbd6, roughness: 0.25, metalness: 0.85 })
+    );
+    guard.position.set(0, 0.36, 0);
+    g.add(guard);
+
+    // Iconic wide blunt cleaver blade wrapped tightly in cream cloth bandages!
+    const wrapMat = new THREE.MeshStandardMaterial({ color: 0xf4f0e4, roughness: 0.86, metalness: 0.02 });
+    const dotMat = new THREE.MeshStandardMaterial({ color: 0x18191e, roughness: 0.78, metalness: 0.04 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xaab4c0, roughness: 0.24, metalness: 0.86 });
+
+    const blade = new THREE.Mesh(new RoundedBoxGeometry(0.26, 1.56, 0.062, 2, 0.015), wrapMat);
+    blade.position.set(0, 1.18, 0);
+    g.add(blade);
+
+    // Subtle bare steel spine peeking along back edge & diagonal bandage seams
+    const spine = new THREE.Mesh(new RoundedBoxGeometry(0.04, 1.54, 0.068, 1, 0.01), steelMat);
+    spine.position.set(0.115, 1.18, 0);
+    g.add(spine);
+
+    for (let i = 0; i < 6; i++) {
+      const sy = 0.56 + i * 0.23;
+      const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.072, 10), dotMat);
+      dot.rotation.x = Math.PI / 2;
+      dot.position.set((i % 2 === 0 ? -0.04 : 0.03), sy, 0);
+      g.add(dot);
+    }
+
+    const tipSteel = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.14, 0.056, 1, 0.01), steelMat);
+    tipSteel.position.set(0, 1.98, 0);
+    g.add(tipSteel);
+
+    g.rotation.set(-0.32, 0, -0.18);
+    g.position.set(0, -0.04, 0.04);
+    return enableShadows(g);
+  }
+
+  function buildErisSwordProp() {
+    const g = new THREE.Group();
+    g.name = 'prop_eris_sword';
+
+    const leatherMat = new THREE.MeshStandardMaterial({ color: 0x5c3318, roughness: 0.58, metalness: 0.10 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xdca936, roughness: 0.24, metalness: 0.88 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xd2dae4, roughness: 0.18, metalness: 0.90 });
+
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.052, 0.58, 12), leatherMat);
+    grip.position.set(0, 0.0, 0);
+    g.add(grip);
+
+    const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.078, 14, 12), goldMat);
+    pommel.position.set(0, -0.32, 0);
+    g.add(pommel);
+
+    const crossguard = new THREE.Mesh(new RoundedBoxGeometry(0.56, 0.085, 0.14, 2, 0.025), goldMat);
+    crossguard.position.set(0, 0.30, 0);
+    g.add(crossguard);
+
+    const bladeShape = new THREE.Shape();
+    bladeShape.moveTo(-0.075, 0);
+    bladeShape.lineTo(0.075, 0);
+    bladeShape.lineTo(0.056, 1.88);
+    bladeShape.lineTo(0, 2.22);
+    bladeShape.lineTo(-0.056, 1.88);
+    bladeShape.closePath();
+
+    const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, {
+      depth: 0.032,
+      bevelEnabled: true,
+      bevelThickness: 0.014,
+      bevelSize: 0.010,
+      bevelSegments: 2,
+    });
+    bladeGeo.translate(0, 0.32, -0.016);
+    g.add(new THREE.Mesh(bladeGeo, steelMat));
+
+    g.rotation.set(-0.28, 0, -0.22);
+    g.position.set(0, -0.04, 0.04);
+    return enableShadows(g);
+  }
+
+  function buildNobaraHammerProp() {
+    const g = new THREE.Group();
+    g.name = 'prop_nobara_hammer';
+
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x6e4326, roughness: 0.72, metalness: 0.05 });
+    const headMat = new THREE.MeshStandardMaterial({ color: 0x20232b, roughness: 0.34, metalness: 0.78 });
+    const heartMat = new THREE.MeshStandardMaterial({ color: 0xd93848, roughness: 0.36, metalness: 0.22 });
+    const nailMat = new THREE.MeshStandardMaterial({ color: 0xd6dee8, roughness: 0.22, metalness: 0.88 });
+
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.058, 0.96, 12), woodMat);
+    handle.position.set(0, 0.34, 0);
+    g.add(handle);
+
+    const head = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.24, 0.68, 2, 0.04), headMat);
+    head.position.set(0, 0.82, 0.02);
+    g.add(head);
+
+    const strikeFace = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.12, 16), nailMat);
+    strikeFace.rotation.x = Math.PI / 2;
+    strikeFace.position.set(0, 0.82, 0.38);
+    g.add(strikeFace);
+
+    // Subtle iconic crimson heart accent carved on hammer sides
+    for (const sx of [-0.115, 0.115]) {
+      const heart = new THREE.Mesh(new THREE.OctahedronGeometry(0.065, 0), heartMat);
+      heart.scale.set(0.32, 1.0, 1.0);
+      heart.position.set(sx, 0.82, 0.02);
+      g.add(heart);
+    }
+
+    // Floating trio of cursed steel nails beside the hammer!
+    for (let i = 0; i < 3; i++) {
+      const nail = new THREE.Group();
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.005, 0.42, 8), nailMat);
+      nail.add(shaft);
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.025, 10), nailMat);
+      cap.position.y = 0.21;
+      nail.add(cap);
+      nail.position.set(-0.24 - i * 0.10, 0.56 + (i % 2) * 0.14, 0.12 + i * 0.08);
+      nail.rotation.set(0.35 + i * 0.15, 0.2, 0.45);
+      g.add(nail);
+    }
+
+    g.rotation.set(-0.26, 0, -0.14);
+    g.position.set(0, -0.02, 0.04);
+    return enableShadows(g);
+  }
+
+  function buildShokoClipboardProp() {
+    const g = new THREE.Group();
+    g.name = 'prop_shoko_clipboard';
+
+    const boardMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.68, metalness: 0.18 });
+    const paperMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.82, metalness: 0.02 });
+    const clipMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.22, metalness: 0.88 });
+    const lineMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.80, metalness: 0.02 });
+
+    const board = new THREE.Mesh(new RoundedBoxGeometry(0.68, 0.88, 0.045, 2, 0.02), boardMat);
+    g.add(board);
+
+    const paper = new THREE.Mesh(new RoundedBoxGeometry(0.58, 0.74, 0.02, 1, 0.005), paperMat);
+    paper.position.set(0, -0.02, 0.026);
+    g.add(paper);
+
+    for (let i = 0; i < 6; i++) {
+      const line = new THREE.Mesh(new THREE.BoxGeometry(0.42 - (i % 2) * 0.10, 0.018, 0.008), lineMat);
+      line.position.set(-0.04 + (i % 2) * 0.05, 0.22 - i * 0.09, 0.039);
+      g.add(line);
+    }
+
+    const clip = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.11, 0.055, 2, 0.012), clipMat);
+    clip.position.set(0, 0.39, 0.032);
+    g.add(clip);
+
+    g.position.set(0.06, 0.14, 0.14);
+    g.rotation.set(-0.32, 0.24, -0.08);
+    return enableShadows(g);
+  }
+
+  function buildKallenKeyProp() {
+    const g = new THREE.Group();
+    g.name = 'prop_kallen_key';
+
+    const crimsonMat = new THREE.MeshStandardMaterial({ color: 0xb8142b, roughness: 0.30, metalness: 0.35 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xf0c242, roughness: 0.22, metalness: 0.88 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e2028, roughness: 0.56, metalness: 0.28 });
+    const glowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+
+    // Sleek Guren Knightmare activation key / tactical control module
+    const body = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.72, 0.14, 2, 0.03), crimsonMat);
+    body.position.set(0, 0.22, 0);
+    g.add(body);
+
+    const frame = new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.14, 0.18, 2, 0.02), goldMat);
+    frame.position.set(0, 0.42, 0);
+    g.add(frame);
+
+    const grip = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.28, 0.16, 2, 0.03), darkMat);
+    grip.position.set(0, -0.22, 0);
+    g.add(grip);
+
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), glowMat);
+    core.scale.set(0.85, 1.35, 0.55);
+    core.position.set(0, 0.20, 0.085);
+    g.add(core);
+
+    const prongs = new THREE.Mesh(new RoundedBoxGeometry(0.10, 0.22, 0.06, 1, 0.01), goldMat);
+    prongs.position.set(0, 0.68, 0);
+    g.add(prongs);
+
+    g.rotation.set(-0.24, 0.14, -0.14);
+    g.position.set(0, 0.02, 0.06);
+    return enableShadows(g);
+  }
+
+  function buildToukaKaguneProp() {
+    const g = new THREE.Group();
+    g.name = 'prop_touka_kagune';
+
+    const coreGoldMat = new THREE.MeshStandardMaterial({
+      color: 0xfbbf24,
+      emissive: 0xf97316,
+      emissiveIntensity: 1.05,
+      roughness: 0.25,
+      metalness: 0.1,
+    });
+    const crimsonMat = new THREE.MeshStandardMaterial({
+      color: 0xe11d48,
+      emissive: 0xbe123c,
+      emissiveIntensity: 0.72,
+      roughness: 0.28,
+      metalness: 0.12,
+      transparent: true,
+      opacity: 0.90,
+      side: THREE.DoubleSide,
+    });
+    const magentaMat = new THREE.MeshStandardMaterial({
+      color: 0x9333ea,
+      emissive: 0x6b21a8,
+      emissiveIntensity: 0.55,
+      roughness: 0.30,
+      metalness: 0.14,
+      transparent: true,
+      opacity: 0.86,
+      side: THREE.DoubleSide,
+    });
+    const indigoMat = new THREE.MeshStandardMaterial({
+      color: 0x1e3a8a,
+      emissive: 0x1d4ed8,
+      emissiveIntensity: 0.45,
+      roughness: 0.34,
+      metalness: 0.16,
+      transparent: true,
+      opacity: 0.88,
+      side: THREE.DoubleSide,
+    });
+
+    for (const side of [-1, 1]) {
+      const wing = new THREE.Group();
+      wing.position.set(side * 0.30, 0.22, -0.06);
+
+      // Fiery glowing Ukaku socket core at shoulder blade
+      const core = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 14), coreGoldMat);
+      core.scale.set(0.85, 1.15, 0.65);
+      wing.add(core);
+
+      // Layered sweeping flame wing plumes (crimson -> violet -> electric indigo)
+      const plumes = [
+        [0.58, 1.05, 0.16, 0.62, 0.68, -0.18, -0.45, crimsonMat],
+        [0.98, 1.48, 0.14, 0.98, 0.92, -0.26, -0.68, magentaMat],
+        [1.42, 1.92, 0.12, 1.24, 1.18, -0.34, -0.88, indigoMat],
+        [0.72, 1.22, 0.14, 0.90, 0.30, -0.20, -1.08, crimsonMat],
+        [1.18, 1.66, 0.12, 1.38, 0.44, -0.30, -1.24, indigoMat],
+        [0.64, 1.10, 0.14, 0.88, -0.18, -0.18, -1.48, crimsonMat],
+        [1.06, 1.42, 0.12, 1.26, -0.32, -0.28, -1.68, magentaMat],
+        [0.84, 1.12, 0.11, 0.92, -0.58, -0.20, -2.02, indigoMat],
+        [0.44, 0.84, 0.10, 0.42, 0.88, -0.12, -0.22, coreGoldMat],
+      ];
+      for (const [r, h, d, px, py, pz, rotZ, mat] of plumes) {
+        const blade = new THREE.Mesh(new THREE.ConeGeometry(r * 0.24, h, 4), mat);
+        blade.scale.set(1.35, 1.0, d / 0.24);
+        blade.position.set(side * px, py, pz);
+        blade.rotation.set(0.10, side * -0.14, side * rotZ);
+        wing.add(blade);
+      }
+
+      // Floating crystallized Rc-cell flame shards flanking the outer wing
+      for (let i = 0; i < 6; i++) {
+        const shard = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.065 + (i % 2) * 0.025, 0),
+          i % 2 === 0 ? crimsonMat : indigoMat
+        );
+        shard.scale.set(0.55, 1.85, 0.38);
+        shard.position.set(
+          side * (1.28 + i * 0.16),
+          0.92 - i * 0.26,
+          -0.28 - (i % 3) * 0.08
+        );
+        shard.rotation.set(0.2, side * 0.3, side * (-0.55 - i * 0.16));
+        wing.add(shard);
+      }
+
+      // Glowing tendon veins arching from the orange core into the wing body
+      for (let v = 0; v < 3; v++) {
+        const curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 0, 0.02),
+          new THREE.Vector3(side * (0.55 + v * 0.12), 0.32 - v * 0.24, -0.12),
+          new THREE.Vector3(side * (1.28 + v * 0.18), 0.68 - v * 0.44, -0.28),
+        ]);
+        wing.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.028, 6, false), coreGoldMat));
+      }
+
+      g.add(wing);
+    }
+
+    return g;
+  }
+
+  function buildOkarunAuraProp() {
+    const g = new THREE.Group();
+    g.name = 'prop_okarun_aura';
+
+    const blackMat = new THREE.MeshStandardMaterial({
+      color: 0x0e0f15,
+      roughness: 0.48,
+      metalness: 0.18,
+      side: THREE.DoubleSide,
+    });
+    const redGlowMat = new THREE.MeshStandardMaterial({
+      color: 0xdc2626,
+      emissive: 0xef4444,
+      emissiveIntensity: 0.85,
+      roughness: 0.28,
+      metalness: 0.1,
+      side: THREE.DoubleSide,
+    });
+
+    // Dynamic flame-tipped Turbo Granny coat-tails whipping dynamically backward
+    const tails = [
+      [-0.44, -0.34, -0.02, -0.82, -0.58, -0.66, -1.08, -0.74, -1.16, 0.095],
+      [0.34, -0.32, -0.02, 0.66, -0.52, -0.58, 0.88, -0.64, -1.04, 0.088],
+      [-0.08, -0.38, -0.04, -0.18, -0.76, -0.72, -0.24, -0.96, -1.24, 0.090],
+      [0.14, 0.44, 0.0, 0.48, 0.66, -0.44, 0.72, 0.84, -0.84, 0.055],
+      [-0.18, 0.48, 0.0, -0.52, 0.72, -0.42, -0.78, 0.90, -0.82, 0.055],
+    ];
+    for (const [x0, y0, z0, x1, y1, z1, x2, y2, z2, r] of tails) {
+      const c1 = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(x0, y0, z0),
+        new THREE.Vector3((x0 + x1) * 0.5, (y0 + y1) * 0.5, (z0 + z1) * 0.5),
+        new THREE.Vector3(x1, y1, z1),
+      ]);
+      const c2 = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(x1, y1, z1),
+        new THREE.Vector3(x2, y2, z2),
+      ]);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(c1, 14, r, 7, false), blackMat));
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(c2, 10, r * 0.62, 6, false), redGlowMat));
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(r * 0.68, 0.44, 6), redGlowMat);
+      tip.position.set(x2, y2 - 0.02, z2 - 0.14);
+      tip.rotation.set(-Math.PI * 0.44, 0, (x2 - x1) * -0.45);
+      g.add(tip);
+    }
+
+    return enableShadows(g);
+  }
+
+  function buildAizenKatanaProp() {
+    const g = new THREE.Group();
+    g.name = 'prop_aizen_katana';
+
+    const bladeMat = new THREE.MeshStandardMaterial({
+      color: 0xe6edf5,
+      roughness: 0.14,
+      metalness: 0.94,
+    });
+    const edgeMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.08,
+      metalness: 0.96,
+    });
+    const tsubaMat = new THREE.MeshStandardMaterial({
+      color: 0xc9a84c,
+      roughness: 0.28,
+      metalness: 0.86,
+    });
+    const tealWrapMat = new THREE.MeshStandardMaterial({
+      color: 0x0f766e,
+      roughness: 0.72,
+      metalness: 0.08,
+    });
+    const goldMat = new THREE.MeshStandardMaterial({
+      color: 0xeab308,
+      roughness: 0.24,
+      metalness: 0.90,
+    });
+
+    const sword = new THREE.Group();
+    // Tsuka hilt (deep emerald-teal diamond wrap)
+    const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.042, 0.66, 8), tealWrapMat);
+    hilt.scale.set(0.75, 1.0, 1.15);
+    hilt.position.y = -0.14;
+    sword.add(hilt);
+
+    for (let i = 0; i < 6; i++) {
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.046, 0.008, 6, 8), goldMat);
+      band.rotation.x = Math.PI / 2;
+      band.scale.set(0.78, 1.18, 1.0);
+      band.position.y = -0.40 + i * 0.10;
+      sword.add(band);
+    }
+
+    const kashira = new THREE.Mesh(new RoundedBoxGeometry(0.072, 0.06, 0.10, 2, 0.014), goldMat);
+    kashira.position.y = -0.48;
+    sword.add(kashira);
+
+    // Iconic hexagonal Kyoka Suigetsu tsuba guard
+    const tsuba = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.036, 6), tsubaMat);
+    tsuba.position.y = 0.20;
+    sword.add(tsuba);
+    const tsubaRim = new THREE.Mesh(new THREE.TorusGeometry(0.125, 0.012, 6, 6), goldMat);
+    tsubaRim.rotation.x = Math.PI / 2;
+    tsubaRim.position.y = 0.22;
+    sword.add(tsubaRim);
+
+    const habaki = new THREE.Mesh(new RoundedBoxGeometry(0.056, 0.085, 0.105, 1, 0.01), goldMat);
+    habaki.position.y = 0.255;
+    sword.add(habaki);
+
+    // Gleaming curved steel blade + razor edge highlight
+    const blade = new THREE.Mesh(new RoundedBoxGeometry(0.026, 2.38, 0.095, 2, 0.008), bladeMat);
+    blade.position.y = 1.48;
+    sword.add(blade);
+    const edge = new THREE.Mesh(new RoundedBoxGeometry(0.012, 2.34, 0.034, 1, 0.004), edgeMat);
+    edge.position.set(0, 1.48, 0.044);
+    sword.add(edge);
+
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.052, 0.28, 4), bladeMat);
+    tip.scale.set(0.32, 1.0, 1.05);
+    tip.position.set(0, 2.80, -0.006);
+    sword.add(tip);
+
+    sword.rotation.set(-0.18, 0.08, 0.06);
+    sword.position.set(0, -0.08, 0.08);
+    g.add(sword);
+    return enableShadows(g);
+  }
+
+  function buildCiboDatapadProp() {
+    const g = new THREE.Group();
+    g.name = 'prop_cibo_datapad';
+
+    const chassisMat = new THREE.MeshStandardMaterial({
+      color: 0x262930,
+      roughness: 0.32,
+      metalness: 0.84,
+    });
+    const trimMat = new THREE.MeshStandardMaterial({
+      color: 0x64748b,
+      roughness: 0.26,
+      metalness: 0.88,
+    });
+    const holoMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x0ea5e9,
+      emissiveIntensity: 0.95,
+      transparent: true,
+      opacity: 0.72,
+      roughness: 0.14,
+      side: THREE.DoubleSide,
+    });
+
+    const pad = new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.055, 0.30, 2, 0.016), chassisMat);
+    g.add(pad);
+
+    const frame = new THREE.Mesh(new RoundedBoxGeometry(0.45, 0.025, 0.33, 1, 0.01), trimMat);
+    frame.position.y = 0.022;
+    g.add(frame);
+
+    const holo = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.28), holoMat);
+    holo.position.set(0, 0.22, -0.02);
+    holo.rotation.x = -0.22;
+    g.add(holo);
+
+    const cube = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), holoMat);
+    cube.position.set(0, 0.26, 0.02);
+    cube.rotation.set(0.4, 0.6, 0.2);
+    g.add(cube);
+
+    g.position.set(0, 0.06, 0.10);
+    g.rotation.set(-0.24, 0.16, 0.0);
+    return enableShadows(g);
+  }
+
+  function buildKanoPistolProp() {
+    const g = new THREE.Group();
+    g.name = 'prop_kano_pistol';
+
+    const steelMat = new THREE.MeshStandardMaterial({
+      color: 0x2a2d34,
+      roughness: 0.32,
+      metalness: 0.80,
+    });
+    const darkMat = new THREE.MeshStandardMaterial({
+      color: 0x15171c,
+      roughness: 0.56,
+      metalness: 0.44,
+    });
+    const boreMat = new THREE.MeshStandardMaterial({
+      color: 0x07080a,
+      roughness: 0.80,
+      metalness: 0.20,
+    });
+
+    const gun = new THREE.Group();
+    // Classic sleek semi-auto pistol angled forward-upward
+    const slide = new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.12, 0.62, 2, 0.018), steelMat);
+    slide.position.set(0, 0.12, 0.18);
+    gun.add(slide);
+
+    const frame = new THREE.Mesh(new RoundedBoxGeometry(0.10, 0.072, 0.50, 2, 0.012), darkMat);
+    frame.position.set(0, 0.036, 0.12);
+    gun.add(frame);
+
+    const barrelTip = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.08, 12), steelMat);
+    barrelTip.rotation.x = Math.PI / 2;
+    barrelTip.position.set(0, 0.122, 0.49);
+    gun.add(barrelTip);
+
+    const bore = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.03, 10), boreMat);
+    bore.rotation.x = Math.PI / 2;
+    bore.position.set(0, 0.122, 0.525);
+    gun.add(bore);
+
+    const grip = new THREE.Mesh(new RoundedBoxGeometry(0.092, 0.34, 0.15, 2, 0.02), darkMat);
+    grip.position.set(0, -0.11, -0.04);
+    grip.rotation.x = -0.25;
+    gun.add(grip);
+
+    const guard = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.011, 8, 14, Math.PI), darkMat);
+    guard.rotation.z = Math.PI;
+    guard.rotation.y = Math.PI / 2;
+    guard.position.set(0, -0.01, 0.08);
+    gun.add(guard);
+
+    const frontSight = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.028, 0.036), steelMat);
+    frontSight.position.set(0, 0.19, 0.43);
+    gun.add(frontSight);
+
+    gun.position.set(0, 0.04, 0.12);
+    gun.rotation.set(-0.26, 0.14, 0);
+    g.add(gun);
+    return enableShadows(g);
+  }
+
+  function buildMadaraGunbaiProp() {
+    const g = new THREE.Group();
+    g.name = 'prop_madara_gunbai';
+
+    const ivoryMat = new THREE.MeshStandardMaterial({
+      color: 0xeae2d2,
+      roughness: 0.46,
+      metalness: 0.08,
+      side: THREE.DoubleSide,
+    });
+    const crimsonRimMat = new THREE.MeshStandardMaterial({
+      color: 0x8f1c20,
+      roughness: 0.44,
+      metalness: 0.18,
+    });
+    const darkWoodMat = new THREE.MeshStandardMaterial({
+      color: 0x2a1d17,
+      roughness: 0.62,
+      metalness: 0.12,
+    });
+    const chainMat = new THREE.MeshStandardMaterial({
+      color: 0x272a33,
+      roughness: 0.40,
+      metalness: 0.78,
+    });
+    const tomoeMat = new THREE.MeshStandardMaterial({
+      color: 0x16161c,
+      roughness: 0.50,
+      metalness: 0.22,
+    });
+
+    const fan = new THREE.Group();
+    fan.rotation.z = -0.34;
+    fan.position.set(0.08, 0.18, -0.10);
+
+    // Gourd-shaped twin-lobe Gunbai paddle
+    const lowerDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.085, 28), ivoryMat);
+    lowerDisc.rotation.x = Math.PI / 2;
+    lowerDisc.scale.set(1.06, 1.0, 0.96);
+    lowerDisc.position.set(0, -0.14, 0);
+    fan.add(lowerDisc);
+
+    const upperDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.085, 26), ivoryMat);
+    upperDisc.rotation.x = Math.PI / 2;
+    upperDisc.position.set(0, 0.44, 0);
+    fan.add(upperDisc);
+
+    const lowerRim = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.045, 10, 28), crimsonRimMat);
+    lowerRim.scale.set(1.06, 0.96, 1.0);
+    lowerRim.position.set(0, -0.14, 0);
+    fan.add(lowerRim);
+
+    const upperRim = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.042, 10, 26), crimsonRimMat);
+    upperRim.position.set(0, 0.44, 0);
+    fan.add(upperRim);
+
+    // Iconic Uchiha tomoe emblems etched on both faces
+    for (const faceZ of [-0.048, 0.048]) {
+      for (const side of [-1, 1]) {
+        const ring = new THREE.Mesh(new THREE.SphereGeometry(0.10, 12, 10), tomoeMat);
+        ring.scale.set(1.0, 1.0, 0.25);
+        ring.position.set(side * 0.26, -0.12, faceZ);
+        fan.add(ring);
+
+        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.20, 8), tomoeMat);
+        tail.scale.set(1.0, 1.0, 0.25);
+        tail.position.set(side * 0.30, 0.02, faceZ);
+        tail.rotation.z = side * -0.58;
+        fan.add(tail);
+      }
+      const centerDot = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), tomoeMat);
+      centerDot.scale.set(1.0, 1.0, 0.25);
+      centerDot.position.set(0, 0.44, faceZ);
+      fan.add(centerDot);
+    }
+
+    // Thick dark wood war-fan handle & metal chain
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.056, 1.38, 12), darkWoodMat);
+    handle.position.set(0, -1.16, 0);
+    fan.add(handle);
+
+    const pommel = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 8, 16), chainMat);
+    pommel.position.set(0, -1.86, 0);
+    fan.add(pommel);
+
+    for (let i = 0; i < 6; i++) {
+      const link = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.014, 6, 10), chainMat);
+      link.position.set(-0.08 - i * 0.05, -1.94 - i * 0.06, 0.08 + i * 0.04);
+      link.rotation.set(i * 0.8, 0.5, 0.3);
+      fan.add(link);
+    }
+
+    g.add(fan);
+    return enableShadows(g);
+  }
+
+  function buildMomoSpiritProp() {
+    const g = new THREE.Group();
+    g.name = 'prop_momo_spirit';
+
+    const auraMat = new THREE.MeshStandardMaterial({
+      color: 0x2dd4bf,
+      emissive: 0x14b8a6,
+      emissiveIntensity: 0.95,
+      transparent: true,
+      opacity: 0.72,
+      roughness: 0.14,
+    });
+    const innerMat = new THREE.MeshBasicMaterial({
+      color: 0xccfbf1,
+      transparent: true,
+      opacity: 0.88,
+    });
+
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.20, 18, 16), innerMat);
+    g.add(core);
+
+    const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(0.32, 1), auraMat);
+    g.add(shell);
+
+    for (let i = 0; i < 2; i++) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.38 + i * 0.08, 0.022, 8, 28), auraMat);
+      ring.rotation.set(i === 0 ? Math.PI / 2 + 0.35 : 0.65, i * 0.9, 0.25);
+      g.add(ring);
+    }
+
+    g.position.set(0, 0.12, 0.14);
+    return g;
+  }
+
+  function buildYoruichiFlashProp() {
+    const g = new THREE.Group();
+    g.name = 'prop_yoruichi_flash';
+
+    const boltMat = new THREE.MeshStandardMaterial({
+      color: 0xfde047,
+      emissive: 0xf59e0b,
+      emissiveIntensity: 1.15,
+      roughness: 0.18,
+      transparent: true,
+      opacity: 0.90,
+    });
+    const ringMat = new THREE.MeshStandardMaterial({
+      color: 0xfef08a,
+      emissive: 0xeab308,
+      emissiveIntensity: 0.92,
+      roughness: 0.16,
+      transparent: true,
+      opacity: 0.76,
+    });
+
+    const shunkoRing = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.026, 8, 28), ringMat);
+    shunkoRing.rotation.x = Math.PI / 2 + 0.25;
+    g.add(shunkoRing);
+
+    for (let i = 0; i < 4; i++) {
+      const ang = (i / 4) * Math.PI * 2;
+      const arc = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(Math.cos(ang) * 0.16, -0.04, Math.sin(ang) * 0.16),
+        new THREE.Vector3(Math.cos(ang + 0.45) * 0.36, 0.12, Math.sin(ang + 0.45) * 0.36),
+        new THREE.Vector3(Math.cos(ang + 0.8) * 0.28, 0.28, Math.sin(ang + 0.8) * 0.28),
+      ]);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(arc, 12, 0.022, 6, false), boltMat));
+    }
+
+    g.position.set(0, 0.08, 0.08);
+    return g;
+  }
+
+  function buildLawlietCakeProp() {
+    const g = new THREE.Group();
+    g.name = 'prop_lawliet_cake';
+    g.userData.uprightInWorld = true;
+
+    const plateMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.22, metalness: 0.06 });
+    const spongeMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.78, metalness: 0.02 });
+    const creamMat = new THREE.MeshStandardMaterial({ color: 0xfff8f1, roughness: 0.56, metalness: 0.02 });
+    const berryMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.20, metalness: 0.08 });
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.60, metalness: 0.04 });
+
+    // Clean white porcelain dessert saucer
+    const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.26, 0.045, 22), plateMat);
+    plate.position.y = 0.02;
+    g.add(plate);
+
+    // Classic layered Japanese strawberry shortcake wedge
+    const cakeShape = new THREE.Shape();
+    cakeShape.moveTo(-0.14, 0);
+    cakeShape.lineTo(0.14, 0);
+    cakeShape.lineTo(0.0, 0.34);
+    cakeShape.closePath();
+    const wedgeGeo = new THREE.ExtrudeGeometry(cakeShape, { depth: 0.16, bevelEnabled: false });
+    wedgeGeo.rotateX(Math.PI / 2);
+    wedgeGeo.translate(0, 0.20, -0.14);
+
+    const spongeBase = new THREE.Mesh(wedgeGeo, spongeMat);
+    g.add(spongeBase);
+
+    const creamTop = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.075, 0.26, 2, 0.028), creamMat);
+    creamTop.position.set(0, 0.22, 0.0);
+    g.add(creamTop);
+
+    const berry = new THREE.Mesh(new THREE.SphereGeometry(0.072, 14, 12), berryMat);
+    berry.scale.set(0.95, 1.18, 0.95);
+    berry.position.set(0, 0.31, 0.02);
+    g.add(berry);
+
+    const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.04, 5), leafMat);
+    leaf.position.set(0, 0.39, 0.02);
+    leaf.rotation.x = Math.PI;
+    g.add(leaf);
+
+    g.position.set(0, 0.04, 0.12);
+    return enableShadows(g);
+  }
+
+  function buildRebelRpgPackProp() {
+    // MON (The World Is Mine): 5 crisscrossed RPG-7 rocket launchers strapped cleanly on back!
+    const g = new THREE.Group();
+    g.name = 'prop_rebel_rpg_pack';
+
+    const tubeMat = new THREE.MeshStandardMaterial({ color: 0x3b3f46, roughness: 0.44, metalness: 0.72 });
+    const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x1b1e24, roughness: 0.48, metalness: 0.68 });
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.72, metalness: 0.06 });
+    const warheadMat = new THREE.MeshStandardMaterial({ color: 0x5c6452, roughness: 0.50, metalness: 0.34 });
+    const strapMat = new THREE.MeshStandardMaterial({ color: 0x262320, roughness: 0.80, metalness: 0.08 });
+
+    function makeRpg7(scale = 1.0) {
+      const r = new THREE.Group();
+      // Main steel launch tube
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 1.56, 12), tubeMat);
+      r.add(tube);
+      // Flared rear exhaust nozzle
+      const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.128, 0.28, 12), darkMetalMat);
+      bell.position.y = -0.88;
+      r.add(bell);
+      const bellRim = new THREE.Mesh(new THREE.TorusGeometry(0.126, 0.015, 6, 14), darkMetalMat);
+      bellRim.rotation.x = Math.PI / 2;
+      bellRim.position.y = -1.01;
+      r.add(bellRim);
+      // Wooden center heat shield wrap
+      const woodWrap = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.50, 10), woodMat);
+      woodWrap.position.y = -0.14;
+      r.add(woodWrap);
+      // Forward pistol grip & trigger handle
+      const grip1 = new THREE.Mesh(new RoundedBoxGeometry(0.045, 0.20, 0.11, 2, 0.01), darkMetalMat);
+      grip1.position.set(0, 0.22, -0.09);
+      grip1.rotation.x = 0.26;
+      r.add(grip1);
+      const grip2 = new THREE.Mesh(new RoundedBoxGeometry(0.042, 0.16, 0.09, 2, 0.01), woodMat);
+      grip2.position.set(0, -0.02, -0.08);
+      r.add(grip2);
+      // Iron front sight leaf
+      const sight = new THREE.Mesh(new RoundedBoxGeometry(0.026, 0.13, 0.10, 1, 0.006), darkMetalMat);
+      sight.position.set(0, 0.64, -0.08);
+      r.add(sight);
+      // Rocket warhead (stem + swollen ogive cone + tip fuze)
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.052, 0.28, 10), darkMetalMat);
+      stem.position.y = 0.88;
+      r.add(stem);
+      const coneBack = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.056, 0.24, 12), warheadMat);
+      coneBack.position.y = 1.12;
+      r.add(coneBack);
+      const coneFront = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.115, 0.36, 12), warheadMat);
+      coneFront.position.y = 1.42;
+      r.add(coneFront);
+      const fuze = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.024, 0.09, 8), darkMetalMat);
+      fuze.position.y = 1.63;
+      r.add(fuze);
+      r.scale.setScalar(scale);
+      return r;
+    }
+
+    // Dramatic fanned cluster of 5 RPG-7 launchers on back
+    const placements = [
+      { p: [0.06, 0.24, -0.34], rot: [0.06, 0.08, 0.42], s: 1.00 },
+      { p: [-0.08, 0.20, -0.44], rot: [-0.08, -0.10, -0.48], s: 0.96 },
+      { p: [0.18, 0.30, -0.46], rot: [0.12, 0.18, 0.16], s: 0.98 },
+      { p: [-0.20, 0.14, -0.36], rot: [-0.10, -0.16, 0.86], s: 0.92 },
+      { p: [0.02, 0.04, -0.52], rot: [0.10, 0.04, -0.96], s: 0.94 },
+    ];
+    for (const cfg of placements) {
+      const rpg = makeRpg7(cfg.s);
+      rpg.position.set(...cfg.p);
+      rpg.rotation.set(...cfg.rot);
+      g.add(rpg);
+    }
+
+    // Crossed mounting harness straps pressing neatly onto jacket back
+    for (const side of [-1, 1]) {
+      const strap = new THREE.Mesh(new RoundedBoxGeometry(0.10, 1.38, 0.08, 2, 0.02), strapMat);
+      strap.position.set(side * 0.12, 0.14, -0.14);
+      strap.rotation.z = side * 0.56;
+      g.add(strap);
+    }
+
+    g.position.set(0, 0.08, -0.02);
+    return enableShadows(g);
+  }
+
+  function buildRebelArsenalProp() {
+    // RPG-REBELL: Detailed wooden-stock AK-47 assault rifle held aggressively forward!
+    const g = new THREE.Group();
+    g.name = 'prop_rebel_arsenal';
+
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x262930, roughness: 0.36, metalness: 0.80 });
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x7a4424, roughness: 0.66, metalness: 0.06 });
+    const magMat = new THREE.MeshStandardMaterial({ color: 0x1e2026, roughness: 0.48, metalness: 0.65 });
+
+    const rifle = new THREE.Group();
+    // Receiver body
+    const receiver = new THREE.Mesh(new RoundedBoxGeometry(0.095, 0.16, 0.56, 2, 0.014), steelMat);
+    receiver.position.set(0, 0.08, 0.18);
+    rifle.add(receiver);
+    // Wooden buttstock sloping slightly down-back
+    const stock = new THREE.Mesh(new RoundedBoxGeometry(0.085, 0.22, 0.48, 2, 0.016), woodMat);
+    stock.position.set(0, 0.02, -0.32);
+    stock.rotation.x = 0.14;
+    rifle.add(stock);
+    // Pistol grip
+    const grip = new THREE.Mesh(new RoundedBoxGeometry(0.065, 0.22, 0.09, 2, 0.012), woodMat);
+    grip.position.set(0, -0.08, -0.02);
+    grip.rotation.x = 0.28;
+    rifle.add(grip);
+    // Wooden handguard
+    const guard = new THREE.Mesh(new RoundedBoxGeometry(0.09, 0.13, 0.36, 2, 0.016), woodMat);
+    guard.position.set(0, 0.09, 0.62);
+    rifle.add(guard);
+    // Steel barrel + gas tube
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, 0.68, 10), steelMat);
+    barrel.rotation.x = Math.PI / 2;
+    barrel.position.set(0, 0.08, 1.02);
+    rifle.add(barrel);
+    const gasTube = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 0.32, 10), steelMat);
+    gasTube.rotation.x = Math.PI / 2;
+    gasTube.position.set(0, 0.14, 0.84);
+    rifle.add(gasTube);
+    // Iconic front sight post
+    const frontSight = new THREE.Mesh(new RoundedBoxGeometry(0.028, 0.11, 0.045, 1, 0.006), steelMat);
+    frontSight.position.set(0, 0.13, 1.24);
+    rifle.add(frontSight);
+    // Curved banana magazine
+    const magCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.02, 0.30),
+      new THREE.Vector3(0, -0.14, 0.34),
+      new THREE.Vector3(0, -0.28, 0.44),
+    ]);
+    const mag = new THREE.Mesh(new THREE.TubeGeometry(magCurve, 10, 0.042, 6, false), magMat);
+    mag.scale.set(0.75, 1.0, 1.25);
+    rifle.add(mag);
+
+    rifle.rotation.set(-0.28, 0.10, 0.02);
+    rifle.position.set(0.04, 0.02, 0.04);
+    g.add(rifle);
+    return enableShadows(g);
+  }
+
+  function buildChopperHatProp() {
+    // TONY TONY CHOPPER: Iconic HUGE pink plush top hat with white X cross & curved reindeer antlers!
+    const g = new THREE.Group();
+    g.name = 'prop_chopper_hat';
+
+    const pinkMat = new THREE.MeshStandardMaterial({ color: 0xe6647a, roughness: 0.78, metalness: 0.04, side: THREE.DoubleSide });
+    const pinkRimMat = new THREE.MeshStandardMaterial({ color: 0xd45168, roughness: 0.84, metalness: 0.03, side: THREE.DoubleSide });
+    const crossMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.56, metalness: 0.02 });
+    const antlerMat = new THREE.MeshStandardMaterial({ color: 0x6b4a33, roughness: 0.72, metalness: 0.04 });
+
+    // Tall slightly rounded oversized plush pink crown
+    const crownPts = [
+      new THREE.Vector2(0.72, 0.0),
+      new THREE.Vector2(0.76, 0.24),
+      new THREE.Vector2(0.82, 0.56),
+      new THREE.Vector2(0.80, 0.86),
+      new THREE.Vector2(0.66, 0.96),
+      new THREE.Vector2(0.28, 1.00),
+      new THREE.Vector2(0.002, 0.99),
+    ];
+    const crown = new THREE.Mesh(new THREE.LatheGeometry(crownPts, 36), pinkMat);
+    crown.scale.set(1.06, 1.0, 1.02);
+    g.add(crown);
+
+    // Thick fluffy puffed brim band curving smoothly around head
+    const brim = new THREE.Mesh(new THREE.TorusGeometry(0.82, 0.16, 14, 40), pinkRimMat);
+    brim.rotation.x = Math.PI / 2;
+    brim.scale.set(1.08, 1.04, 0.86);
+    brim.position.y = 0.04;
+    g.add(brim);
+    // Flat underside skirt so brim never appears hollow from below
+    const brimPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.90, 0.96, 0.06, 36), pinkRimMat);
+    brimPlate.scale.set(1.06, 1.0, 1.02);
+    brimPlate.position.y = -0.02;
+    g.add(brimPlate);
+
+    // Iconic crisp white diagonal X cross on front of hat
+    for (const ang of [Math.PI / 4, -Math.PI / 4]) {
+      const bar = new THREE.Mesh(new RoundedBoxGeometry(0.56, 0.15, 0.08, 2, 0.022), crossMat);
+      bar.position.set(0, 0.54, 0.84);
+      bar.rotation.z = ang;
+      bar.rotation.x = -0.06;
+      g.add(bar);
+    }
+
+    // Two expressive curved brown reindeer antlers emerging boldly from left & right sides
+    for (const side of [-1, 1]) {
+      const antler = new THREE.Group();
+      const mainCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * 0.66, 0.16, -0.02),
+        new THREE.Vector3(side * 1.12, 0.34, 0.02),
+        new THREE.Vector3(side * 1.24, 0.78, 0.04),
+        new THREE.Vector3(side * 1.14, 1.02, 0.04),
+      ]);
+      antler.add(new THREE.Mesh(new THREE.TubeGeometry(mainCurve, 16, 0.088, 10, false), antlerMat));
+
+      const tipCap = new THREE.Mesh(new THREE.SphereGeometry(0.088, 10, 8), antlerMat);
+      tipCap.position.set(side * 1.14, 1.02, 0.04);
+      antler.add(tipCap);
+
+      // Middle branching tine
+      const tine1Curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * 0.96, 0.28, 0.00),
+        new THREE.Vector3(side * 0.96, 0.66, 0.06),
+        new THREE.Vector3(side * 0.92, 0.86, 0.06),
+      ]);
+      antler.add(new THREE.Mesh(new THREE.TubeGeometry(tine1Curve, 12, 0.070, 9, false), antlerMat));
+      const t1Cap = new THREE.Mesh(new THREE.SphereGeometry(0.070, 9, 8), antlerMat);
+      t1Cap.position.set(side * 0.92, 0.86, 0.06);
+      antler.add(t1Cap);
+
+      // Front small branching tine
+      const tine2Curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * 1.14, 0.42, 0.02),
+        new THREE.Vector3(side * 1.04, 0.78, 0.14),
+      ]);
+      antler.add(new THREE.Mesh(new THREE.TubeGeometry(tine2Curve, 10, 0.062, 8, false), antlerMat));
+      const t2Cap = new THREE.Mesh(new THREE.SphereGeometry(0.062, 8, 8), antlerMat);
+      t2Cap.position.set(side * 1.04, 0.78, 0.14);
+      antler.add(t2Cap);
+
+      g.add(antler);
+    }
+
+    const currentState = getState();
+    const hairMeta = CHARACTER_PARTS.hair[currentState.hair] || CHARACTER_PARTS.hair.chopper;
+    g.position.set(0, 0.22 + (hairMeta.hatLiftY || 0), -0.02);
+    g.rotation.x = -0.06 + (hairMeta.hatExtraTilt || 0);
+    return enableShadows(g);
+  }
+
+  function buildGrimmerBagProp() {
+    // WOLFGANG GRIMMER: Worn brown leather journalist satchel slung behind right hip + shoulder strap
+    const g = new THREE.Group();
+    g.name = 'prop_grimmer_bag';
+
+    const leatherMat = new THREE.MeshStandardMaterial({ color: 0x5c4b3c, roughness: 0.72, metalness: 0.08 });
+    const flapMat = new THREE.MeshStandardMaterial({ color: 0x4b3d31, roughness: 0.76, metalness: 0.08 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xb79552, roughness: 0.34, metalness: 0.78 });
+
+    // Classic satchel pouch
+    const body = new THREE.Mesh(new RoundedBoxGeometry(0.76, 0.62, 0.28, 3, 0.055), leatherMat);
+    body.position.set(0.32, -0.54, -0.26);
+    body.rotation.y = -0.18;
+    g.add(body);
+
+    const flap = new THREE.Mesh(new RoundedBoxGeometry(0.78, 0.34, 0.31, 3, 0.05), flapMat);
+    flap.position.set(0.32, -0.36, -0.27);
+    flap.rotation.y = -0.18;
+    g.add(flap);
+
+    for (const sx of [-0.20, 0.20]) {
+      const buckle = new THREE.Mesh(new RoundedBoxGeometry(0.08, 0.14, 0.05, 1, 0.012), brassMat);
+      buckle.position.set(0.32 + sx, -0.50, -0.43);
+      g.add(buckle);
+    }
+
+    // Diagonal leather strap back segment connecting neatly over shoulder
+    const backStrap = new THREE.Mesh(new RoundedBoxGeometry(0.11, 1.48, 0.06, 2, 0.015), flapMat);
+    backStrap.position.set(0.16, 0.12, -0.10);
+    backStrap.rotation.z = -0.22;
+    g.add(backStrap);
+
+    return enableShadows(g);
+  }
+
+  function buildMusashiBundleProp() {
+    // MIYAMOTO MUSASHI (Vagabond): Iconic Daisho — Katana & Wakizashi tucked diagonally through waist obi
+    // with diamond-wrapped handles angled forward across his left hip, dark lacquered saya extending behind, & braided sageo cord!
+    const g = new THREE.Group();
+    g.name = 'prop_musashi_bundle';
+
+    // Crisp diamond-wrapped dark-brown/charcoal tsuka-ito texture
+    const wrapCanvas = document.createElement('canvas');
+    wrapCanvas.width = 128;
+    wrapCanvas.height = 512;
+    const wctx = wrapCanvas.getContext('2d');
+    wctx.fillStyle = '#d4cabd';
+    wctx.fillRect(0, 0, 128, 512);
+    wctx.fillStyle = '#1b1615';
+    const step = 44;
+    for (let y = -step; y < 560; y += step) {
+      wctx.beginPath();
+      wctx.moveTo(0, y);
+      wctx.lineTo(128, y + step * 0.52);
+      wctx.lineTo(128, y + step * 0.86);
+      wctx.lineTo(0, y + step * 0.34);
+      wctx.closePath();
+      wctx.fill();
+      wctx.beginPath();
+      wctx.moveTo(128, y);
+      wctx.lineTo(0, y + step * 0.52);
+      wctx.lineTo(0, y + step * 0.86);
+      wctx.lineTo(128, y + step * 0.34);
+      wctx.closePath();
+      wctx.fill();
+    }
+    const wrapTex = new THREE.CanvasTexture(wrapCanvas);
+    wrapTex.colorSpace = THREE.SRGBColorSpace;
+    wrapTex.wrapS = THREE.RepeatWrapping;
+    wrapTex.wrapT = THREE.RepeatWrapping;
+
+    const hiltMat = new THREE.MeshStandardMaterial({ map: wrapTex, roughness: 0.72, metalness: 0.08 });
+    const sayaMat = new THREE.MeshStandardMaterial({ color: 0x1e1d1e, roughness: 0.30, metalness: 0.24 });
+    const ironMat = new THREE.MeshStandardMaterial({ color: 0x2b2928, roughness: 0.44, metalness: 0.72 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xa68954, roughness: 0.34, metalness: 0.76 });
+    const cordMat = new THREE.MeshStandardMaterial({ color: 0x5c3631, roughness: 0.84, metalness: 0.05 });
+
+    function makeSheathedSword(sayaLen, hiltLen, curveAmt) {
+      const s = new THREE.Group();
+      // Gently curved dark lacquered scabbard (saya) extending along -Z
+      const sayaCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0, curveAmt * 0.45, -sayaLen * 0.5),
+        new THREE.Vector3(0, curveAmt, -sayaLen),
+      ]);
+      const saya = new THREE.Mesh(new THREE.TubeGeometry(sayaCurve, 18, 0.044, 10, false), sayaMat);
+      saya.scale.set(0.62, 1.18, 1.0);
+      s.add(saya);
+      // Metal tip cap (kojiri)
+      const kojiri = new THREE.Mesh(new THREE.SphereGeometry(0.044, 10, 8), ironMat);
+      kojiri.scale.set(0.64, 1.16, 1.25);
+      kojiri.position.set(0, curveAmt, -sayaLen);
+      s.add(kojiri);
+      // Collar cuff (koiguchi)
+      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.07, 12), brassMat);
+      cuff.rotation.x = Math.PI / 2;
+      cuff.scale.set(0.66, 1.0, 1.22);
+      cuff.position.set(0, 0, -0.02);
+      s.add(cuff);
+      // Round forged iron guard (tsuba)
+      const tsuba = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.026, 20), ironMat);
+      tsuba.rotation.x = Math.PI / 2;
+      tsuba.position.set(0, 0.004, 0.032);
+      s.add(tsuba);
+      // Slight upward-curved wrapped handle (tsuka) along +Z
+      const hiltCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.006, 0.045),
+        new THREE.Vector3(0, 0.012, 0.045 + hiltLen * 0.5),
+        new THREE.Vector3(0, 0.024, 0.045 + hiltLen),
+      ]);
+      const hilt = new THREE.Mesh(new THREE.TubeGeometry(hiltCurve, 12, 0.042, 10, false), hiltMat);
+      hilt.scale.set(0.68, 1.16, 1.0);
+      s.add(hilt);
+      // Pommel end-cap (kashira)
+      const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.040, 10, 8), ironMat);
+      pommel.scale.set(0.72, 1.18, 1.1);
+      pommel.position.set(0, 0.024, 0.045 + hiltLen);
+      s.add(pommel);
+      return s;
+    }
+
+    // Long Katana tucked on left hip (+X), wrapped handle angling upward across front waist & scabbard sweeping behind (zero torso clip!)
+    const katana = makeSheathedSword(2.10, 0.76, 0.14);
+    katana.position.set(0.86, -0.54, 0.28);
+    katana.rotation.set(-0.56, -0.34, -0.05);
+    g.add(katana);
+
+    // Shorter Wakizashi tucked slightly lower & angled flatter across front-left waist
+    const wakizashi = makeSheathedSword(1.48, 0.56, 0.08);
+    wakizashi.position.set(0.88, -0.68, 0.36);
+    wakizashi.rotation.set(-0.22, -0.56, 0.03);
+    g.add(wakizashi);
+
+    // Signature hanging braided dark burgundy-brown sageo cord draped cleanly from katana scabbard
+    for (const [ox, len, flare] of [[-0.03, 0.96, -0.08], [0.03, 0.84, 0.06]]) {
+      const cordCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.86 + ox, -0.58, 0.26),
+        new THREE.Vector3(0.92 + ox + flare, -0.58 - len * 0.45, 0.36),
+        new THREE.Vector3(0.94 + ox + flare * 1.4, -0.58 - len, 0.30),
+      ]);
+      const cordMesh = new THREE.Mesh(new THREE.TubeGeometry(cordCurve, 14, 0.018, 7, false), cordMat);
+      g.add(cordMesh);
+    }
+
+    g.position.set(0, 0.04, 0.0);
+    return enableShadows(g);
+  }
+
+  function buildKobeniKnifeProp() {
+    // KOBENI HIGASHIYAMA: Compact Public Safety combat knife!
+    const g = new THREE.Group();
+    g.name = 'prop_kobeni_knife';
+
+    const bladeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.18, metalness: 0.90 });
+    const gripMat = new THREE.MeshStandardMaterial({ color: 0x1e1f26, roughness: 0.72, metalness: 0.16 });
+    const guardMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.36, metalness: 0.80 });
+
+    const knife = new THREE.Group();
+    const grip = new THREE.Mesh(new RoundedBoxGeometry(0.065, 0.34, 0.09, 2, 0.015), gripMat);
+    grip.position.set(0, -0.08, 0);
+    knife.add(grip);
+
+    const guard = new THREE.Mesh(new RoundedBoxGeometry(0.10, 0.05, 0.24, 2, 0.01), guardMat);
+    guard.position.set(0, 0.10, 0.01);
+    knife.add(guard);
+
+    const bladeShape = new THREE.Shape();
+    bladeShape.moveTo(-0.01, 0);
+    bladeShape.lineTo(0.095, 0);
+    bladeShape.lineTo(0.075, 0.50);
+    bladeShape.lineTo(0.01, 0.68);
+    bladeShape.lineTo(-0.01, 0.48);
+    bladeShape.closePath();
+    const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, { depth: 0.022, bevelEnabled: false });
+    bladeGeo.rotateY(Math.PI / 2);
+    bladeGeo.translate(-0.011, 0.11, 0.04);
+    const blade = new THREE.Mesh(bladeGeo, bladeMat);
+    knife.add(blade);
+
+    knife.rotation.set(0.84, 0.12, -0.10);
+    knife.position.set(0, 0.06, 0.06);
+    g.add(knife);
+    return enableShadows(g);
+  }
+
+  function buildEmanonPackProp() {
+    // EMANON (Memories of Emanon): Mustard-tan vintage canvas travel backpack with olive base & "E.N" stencil!
+    const g = new THREE.Group();
+    g.name = 'prop_emanon_pack';
+
+    const tanMat = new THREE.MeshStandardMaterial({ color: 0xb99e57, roughness: 0.88, metalness: 0.02 });
+    const oliveMat = new THREE.MeshStandardMaterial({ color: 0x5c6449, roughness: 0.90, metalness: 0.02 });
+    const strapMat = new THREE.MeshStandardMaterial({ color: 0x6f5a38, roughness: 0.84, metalness: 0.04 });
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.34, metalness: 0.78 });
+
+    // Rounded canvas teardrop rucksack body
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.56, 18, 14), tanMat);
+    body.scale.set(0.92, 1.24, 0.64);
+    body.position.set(0, 0.04, -0.34);
+    g.add(body);
+
+    // Darker olive-grey reinforced bottom gusset
+    const base = new THREE.Mesh(new THREE.SphereGeometry(0.52, 16, 12), oliveMat);
+    base.scale.set(0.95, 0.56, 0.68);
+    base.position.set(0, -0.44, -0.36);
+    g.add(base);
+
+    // Painted "E.N" canvas stencil patch on back
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 128;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, 256, 128);
+    ctx.font = 'bold 84px sans-serif';
+    ctx.fillStyle = '#332f24';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('E.N', 128, 66);
+    const labelTex = new THREE.CanvasTexture(c);
+    labelTex.colorSpace = THREE.SRGBColorSpace;
+    const labelMat = new THREE.MeshStandardMaterial({ map: labelTex, transparent: true, roughness: 0.90, depthWrite: false });
+    const label = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.22), labelMat);
+    label.position.set(0.06, -0.02, -0.71);
+    label.rotation.y = Math.PI;
+    g.add(label);
+
+    // Drawstring cord ring & metal grommet on lower olive pocket
+    const grommet = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.012, 8, 14), metalMat);
+    grommet.position.set(0.24, -0.36, -0.68);
+    g.add(grommet);
+
+    // Shoulder mount straps hugging torso back cleanly
+    for (const side of [-1, 1]) {
+      const strap = new THREE.Mesh(new RoundedBoxGeometry(0.11, 1.12, 0.08, 2, 0.02), strapMat);
+      strap.position.set(side * 0.34, 0.14, -0.04);
+      g.add(strap);
+    }
+
+    g.position.set(0, 0.06, -0.02);
+    return enableShadows(g);
+  }
+
+  function buildElinaliseShieldProp() {
+    // ELINALISE DRAGONROAD (Mushoku Tensei): Ornate circular silver & charcoal knight buckler shield on back-hip!
+    const g = new THREE.Group();
+    g.name = 'prop_elinalise_shield';
+
+    const silverMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.22, metalness: 0.88 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x33363d, roughness: 0.44, metalness: 0.65 });
+    const leatherMat = new THREE.MeshStandardMaterial({ color: 0x5c3c26, roughness: 0.78, metalness: 0.06 });
+
+    const shield = new THREE.Group();
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.52, 0.08, 28), darkMat);
+    disc.rotation.x = Math.PI / 2;
+    shield.add(disc);
+
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.045, 10, 32), silverMat);
+    shield.add(rim);
+
+    const boss = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), silverMat);
+    boss.rotation.x = -Math.PI / 2;
+    boss.position.z = -0.03;
+    shield.add(boss);
+
+    // Ornate curved cross ribs
+    for (let i = 0; i < 4; i++) {
+      const rib = new THREE.Mesh(new RoundedBoxGeometry(0.065, 0.86, 0.05, 1, 0.012), silverMat);
+      rib.position.z = -0.045;
+      rib.rotation.z = i * (Math.PI / 2);
+      shield.add(rib);
+    }
+
+    const mount = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.34, 0.14, 2, 0.02), leatherMat);
+    mount.position.set(-0.22, 0.10, 0.14);
+    shield.add(mount);
+
+    shield.position.set(0.32, -0.34, -0.34);
+    shield.rotation.set(0.12, -0.26, 0.14);
+    g.add(shield);
+    return enableShadows(g);
+  }
+
+  function buildElinaliseRapierProp() {
+    // ELINALISE DRAGONROAD (Mushoku Tensei): Sleek silver knight rapier with flared swept-hilt guard!
+    const g = new THREE.Group();
+    g.name = 'prop_elinalise_rapier';
+
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.16, metalness: 0.92 });
+    const hiltMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.24, metalness: 0.86 });
+    const gripMat = new THREE.MeshStandardMaterial({ color: 0x3b2a22, roughness: 0.72, metalness: 0.08 });
+    const gemMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.18, metalness: 0.25, emissive: 0x881337, emissiveIntensity: 0.4 });
+
+    const rapier = new THREE.Group();
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.36, 10), gripMat);
+    grip.position.y = -0.10;
+    rapier.add(grip);
+
+    const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.056, 12, 10), hiltMat);
+    pommel.position.y = -0.30;
+    rapier.add(pommel);
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.034, 0), gemMat);
+    gem.position.y = -0.34;
+    rapier.add(gem);
+
+    // Crossguard & diamond swept-hilt cup
+    const guard = new THREE.Mesh(new RoundedBoxGeometry(0.38, 0.045, 0.08, 2, 0.012), hiltMat);
+    guard.position.y = 0.08;
+    rapier.add(guard);
+    const knuckleBow = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.018, 8, 18, Math.PI), hiltMat);
+    knuckleBow.position.set(0, -0.06, 0.02);
+    knuckleBow.rotation.z = Math.PI / 2;
+    rapier.add(knuckleBow);
+
+    // Long slender steel blade
+    const blade = new THREE.Mesh(new THREE.ConeGeometry(0.042, 1.98, 4), steelMat);
+    blade.scale.set(0.46, 1.0, 1.05);
+    blade.position.y = 1.08;
+    rapier.add(blade);
+
+    rapier.rotation.set(0.76, 0.08, -0.18);
+    rapier.position.set(0.02, 0.06, 0.06);
+    g.add(rapier);
+    return enableShadows(g);
+  }
+
+  function buildLiniaTailProp() {
+    // LINIA DEDOLDIA (Mushoku Tensei): Expressive long curving ash-grey cat tail emerging cleanly from skirt!
+    const g = new THREE.Group();
+    g.name = 'prop_linia_tail';
+
+    const tailMat = new THREE.MeshStandardMaterial({ color: 0x9b9a95, roughness: 0.78, metalness: 0.03 });
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.0, -0.62, -0.22),
+      new THREE.Vector3(-0.34, -0.78, -0.44),
+      new THREE.Vector3(-0.78, -1.04, -0.34),
+      new THREE.Vector3(-0.62, -1.24, -0.18),
+      new THREE.Vector3(0.06, -1.28, -0.28),
+      new THREE.Vector3(0.72, -1.16, -0.22),
+      new THREE.Vector3(1.10, -1.06, -0.06),
+    ]);
+    const tail = new THREE.Mesh(new THREE.TubeGeometry(curve, 30, 0.082, 10, false), tailMat);
+    g.add(tail);
+
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.082, 10, 8), tailMat);
+    tip.position.set(1.10, -1.06, -0.06);
+    g.add(tip);
+
+    return enableShadows(g);
+  }
+
+  function buildIchigoZangetsuProp() {
+    // ICHIGO KUROSAKI: Fullbring-Shikai Zangetsu — massive black curved broad cleaver with gleaming silver edge, wrapped hilt & chain!
+    const g = new THREE.Group();
+    g.name = 'prop_ichigo_zangetsu';
+
+    const bladeBlackMat = new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: 0.34, metalness: 0.72 });
+    const edgeSilverMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.16, metalness: 0.92 });
+    const wrapMat = new THREE.MeshStandardMaterial({ color: 0xf1ede4, roughness: 0.86, metalness: 0.04 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.36, metalness: 0.82 });
+
+    const sword = new THREE.Group();
+    // White cloth-wrapped handle (tsuka)
+    const hilt = new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.74, 0.15, 2, 0.02), wrapMat);
+    hilt.position.set(0, -0.18, 0);
+    sword.add(hilt);
+    for (let i = 0; i < 6; i++) {
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.015, 6, 12), bladeBlackMat);
+      band.rotation.x = Math.PI / 2;
+      band.position.y = -0.44 + i * 0.11;
+      sword.add(band);
+    }
+    // Dangling broken link chain from pommel
+    for (let i = 0; i < 5; i++) {
+      const link = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.014, 6, 10), steelMat);
+      link.position.set(0, -0.60 - i * 0.068, i * 0.016);
+      link.rotation.y = (i % 2) * (Math.PI / 2);
+      sword.add(link);
+    }
+
+    // Massive broad curved Zangetsu cleaver blade
+    const spineShape = new THREE.Shape();
+    spineShape.moveTo(-0.08, 0.18);
+    spineShape.lineTo(0.24, 0.18);
+    spineShape.quadraticCurveTo(0.32, 1.35, 0.28, 2.35);
+    spineShape.lineTo(0.02, 2.92);
+    spineShape.quadraticCurveTo(-0.14, 1.60, -0.08, 0.18);
+    spineShape.closePath();
+    const bladeGeo = new THREE.ExtrudeGeometry(spineShape, { depth: 0.048, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.010, bevelSegments: 2 });
+    bladeGeo.center();
+    const blade = new THREE.Mesh(bladeGeo, bladeBlackMat);
+    blade.position.set(0.04, 1.54, 0);
+    blade.rotation.y = Math.PI / 2;
+    sword.add(blade);
+
+    // Gleaming razor silver cutting edge along front arc
+    const edgeCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.20, 0.24),
+      new THREE.Vector3(0, 1.40, 0.30),
+      new THREE.Vector3(0, 2.40, 0.26),
+      new THREE.Vector3(0, 2.96, 0.04),
+    ]);
+    const edge = new THREE.Mesh(new THREE.TubeGeometry(edgeCurve, 18, 0.026, 6, false), edgeSilverMat);
+    edge.scale.set(0.45, 1.0, 1.35);
+    sword.add(edge);
+
+    sword.rotation.set(0.48, 0.0, 0.08);
+    sword.position.set(0.0, 0.08, 0.06);
+    g.add(sword);
+    return enableShadows(g);
+  }
+
+  function buildNakoshiCigaretteProp() {
+    // SUSUMU NAKOSHI (Homunculus): Slim lit cigarette with glowing ember & curling translucent smoke wisp!
+    const g = new THREE.Group();
+    g.name = 'prop_nakoshi_cigarette';
+
+    const paperMat = new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: 0.85, metalness: 0.02 });
+    const filterMat = new THREE.MeshStandardMaterial({ color: 0xd49b5a, roughness: 0.80, metalness: 0.02 });
+    const emberMat = new THREE.MeshStandardMaterial({ color: 0xff5722, emissive: 0xff4500, emissiveIntensity: 1.4, roughness: 0.5 });
+    const smokeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.42, roughness: 0.95 });
+
+    const cig = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.34, 8), paperMat);
+    body.rotation.x = Math.PI / 2;
+    body.position.set(0, 0, 0.17);
+    cig.add(body);
+    const filter = new THREE.Mesh(new THREE.CylinderGeometry(0.023, 0.023, 0.10, 8), filterMat);
+    filter.rotation.x = Math.PI / 2;
+    filter.position.set(0, 0, 0.04);
+    cig.add(filter);
+    const ember = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), emberMat);
+    ember.position.set(0, 0, 0.345);
+    cig.add(ember);
+
+    const smokeCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.02, 0.35),
+      new THREE.Vector3(-0.05, 0.24, 0.40),
+      new THREE.Vector3(0.06, 0.52, 0.36),
+      new THREE.Vector3(-0.04, 0.84, 0.42),
+    ]);
+    const smoke = new THREE.Mesh(new THREE.TubeGeometry(smokeCurve, 18, 0.018, 6, false), smokeMat);
+    cig.add(smoke);
+
+    cig.rotation.set(-0.22, 0.16, 0.0);
+    g.add(cig);
+    return enableShadows(g);
+  }
+
+  function buildNakoshiBeanieProp() {
+    // SUSUMU NAKOSHI (Homunculus): Iconic dark charcoal-slate ribbed knit beanie pulled low over forehead!
+    const g = new THREE.Group();
+    g.name = 'prop_nakoshi_beanie';
+
+    const knitCanvas = document.createElement('canvas');
+    knitCanvas.width = 256;
+    knitCanvas.height = 128;
+    const kCtx = knitCanvas.getContext('2d');
+    kCtx.fillStyle = '#20242a';
+    kCtx.fillRect(0, 0, 256, 128);
+    for (let x = 0; x < 256; x += 8) {
+      kCtx.fillStyle = '#12151a';
+      kCtx.fillRect(x, 0, 3, 128);
+      kCtx.fillStyle = '#323842';
+      kCtx.fillRect(x + 4, 0, 3, 128);
+    }
+    // Subtle wool weave flecks
+    for (let y = 0; y < 128; y += 6) {
+      kCtx.fillStyle = y % 12 === 0 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.06)';
+      kCtx.fillRect(0, y, 256, 2);
+    }
+    const knitTex = new THREE.CanvasTexture(knitCanvas);
+    if ('colorSpace' in knitTex) knitTex.colorSpace = THREE.SRGBColorSpace;
+    knitTex.wrapS = THREE.RepeatWrapping;
+    knitTex.wrapT = THREE.RepeatWrapping;
+    knitTex.repeat.set(3, 2);
+
+    const knitMat = new THREE.MeshStandardMaterial({
+      map: knitTex,
+      roughness: 0.92,
+      metalness: 0.02,
+      side: THREE.DoubleSide,
+    });
+    const cuffMat = new THREE.MeshStandardMaterial({
+      map: knitTex,
+      color: 0xd8dde6,
+      roughness: 0.94,
+      metalness: 0.02,
+    });
+
+    // Snug rounded knit dome — bottom-to-top LatheGeometry so normals face outward
+    const crownPts = [
+      new THREE.Vector2(0.595, 0.0),
+      new THREE.Vector2(0.615, 0.08),
+      new THREE.Vector2(0.605, 0.22),
+      new THREE.Vector2(0.555, 0.37),
+      new THREE.Vector2(0.420, 0.48),
+      new THREE.Vector2(0.220, 0.54),
+      new THREE.Vector2(0.001, 0.555),
+    ];
+    const crownGeo = new THREE.LatheGeometry(crownPts, 48);
+    crownGeo.scale(1.04, 1.0, 1.05);
+    const crown = new THREE.Mesh(crownGeo, knitMat);
+    g.add(crown);
+
+    // Thick folded knit cuff band hugging the forehead & temples
+    const cuffGeo = new THREE.CylinderGeometry(0.625, 0.635, 0.165, 48, 1, false);
+    cuffGeo.scale(1.04, 1.0, 1.05);
+    const cuff = new THREE.Mesh(cuffGeo, cuffMat);
+    cuff.position.y = 0.068;
+    g.add(cuff);
+
+    const cuffRim = new THREE.Mesh(new THREE.TorusGeometry(0.626, 0.030, 10, 48), cuffMat);
+    cuffRim.rotation.x = Math.PI / 2;
+    cuffRim.scale.set(1.04, 1.05, 0.95);
+    cuffRim.position.y = 0.005;
+    g.add(cuffRim);
+
+    const currentState = getState();
+    const hairMeta = CHARACTER_PARTS.hair[currentState.hair] || CHARACTER_PARTS.hair.nakoshi;
+    g.position.set(0, 0.13 + (hairMeta.hatLiftY || 0), -0.02);
+    g.rotation.x = -0.06 + (hairMeta.hatExtraTilt || 0);
+    return enableShadows(g);
+  }
+
+  function buildSasukeKusanagiProp() {
+    // SASUKE UCHIHA (Shippuden): Iconic straight matte-black Sword of Kusanagi tucked behind purple rope obi!
+    const g = new THREE.Group();
+    g.name = 'prop_sasuke_kusanagi';
+
+    const sayaMat = new THREE.MeshStandardMaterial({ color: 0x16181f, roughness: 0.28, metalness: 0.32 });
+    const gripMat = new THREE.MeshStandardMaterial({ color: 0x1f222b, roughness: 0.42, metalness: 0.28 });
+    const crestMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.46, metalness: 0.08 });
+    const ringMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.24, metalness: 0.86 });
+
+    const sword = new THREE.Group();
+    // Long perfectly straight matte-black scabbard (chokuto)
+    const saya = new THREE.Mesh(new RoundedBoxGeometry(0.078, 2.04, 0.046, 2, 0.012), sayaMat);
+    saya.position.y = -0.32;
+    sword.add(saya);
+    // Silver collar ring & matching straight black chokuto handle (no wide tsuba!)
+    const collar = new THREE.Mesh(new RoundedBoxGeometry(0.084, 0.06, 0.052, 1, 0.008), ringMat);
+    collar.position.y = 0.72;
+    sword.add(collar);
+    const hilt = new THREE.Mesh(new RoundedBoxGeometry(0.076, 0.54, 0.044, 2, 0.010), gripMat);
+    hilt.position.y = 1.02;
+    sword.add(hilt);
+    // Tiny Uchiha fan crest medallion on handle collar
+    const crest = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.054, 12), crestMat);
+    crest.rotation.x = Math.PI / 2;
+    crest.position.set(0, 0.84, 0);
+    sword.add(crest);
+
+    // Tucked diagonally across lower back behind waist obi (hilt protruding cleanly to right hip!)
+    sword.position.set(0.16, -0.58, 0.04);
+    sword.rotation.set(0.10, 0.08, -1.24);
+    g.add(sword);
+    return enableShadows(g);
+  }
+
+  function buildAskeladdSwordProp() {
+    // ASKELADD (Vinland Saga): Broad double-edged Nordic steel broadsword with ornate brass guard & pommel!
+    const g = new THREE.Group();
+    g.name = 'prop_askeladd_sword';
+
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0xd0d7e2, roughness: 0.22, metalness: 0.88 });
+    const fullerMat = new THREE.MeshStandardMaterial({ color: 0x7c8696, roughness: 0.36, metalness: 0.76 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xb59449, roughness: 0.34, metalness: 0.78 });
+    const gripMat = new THREE.MeshStandardMaterial({ color: 0x453123, roughness: 0.78, metalness: 0.08 });
+
+    const sword = new THREE.Group();
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.046, 0.44, 10), gripMat);
+    grip.position.y = -0.10;
+    sword.add(grip);
+    const pommel = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.12, 0.09, 2, 0.025), brassMat);
+    pommel.position.y = -0.36;
+    sword.add(pommel);
+    const guard = new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.08, 0.11, 2, 0.02), brassMat);
+    guard.position.y = 0.14;
+    sword.add(guard);
+    const blade = new THREE.Mesh(new RoundedBoxGeometry(0.18, 2.04, 0.038, 2, 0.008), steelMat);
+    blade.position.y = 1.20;
+    sword.add(blade);
+    const fuller = new THREE.Mesh(new RoundedBoxGeometry(0.045, 1.66, 0.044, 1, 0.006), fullerMat);
+    fuller.position.y = 1.06;
+    sword.add(fuller);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.095, 0.28, 4), steelMat);
+    tip.rotation.y = Math.PI / 4;
+    tip.scale.set(1.0, 1.0, 0.28);
+    tip.position.y = 2.34;
+    sword.add(tip);
+
+    sword.rotation.set(-0.92, 0.12, 0.26);
+    sword.position.set(0.0, 0.08, -0.02);
+    g.add(sword);
+    return enableShadows(g);
+  }
+
+  function buildBulmaBowProp() {
+    // BULMA (Dragon Ball): Iconic cute vibrant crimson ribbon bow perched atop crown hair!
+    const g = new THREE.Group();
+    g.name = 'prop_bulma_bow';
+
+    const redMat = new THREE.MeshStandardMaterial({ color: 0xe11d2e, roughness: 0.48, metalness: 0.06 });
+    const darkRedMat = new THREE.MeshStandardMaterial({ color: 0xb01422, roughness: 0.54, metalness: 0.06 });
+
+    const knot = new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.16, 0.16, 2, 0.04), darkRedMat);
+    g.add(knot);
+
+    for (const side of [-1, 1]) {
+      const loop = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 12), redMat);
+      loop.scale.set(1.36, 0.84, 0.48);
+      loop.position.set(side * 0.26, 0.06, 0.0);
+      loop.rotation.z = side * 0.26;
+      g.add(loop);
+
+      const tail = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.34, 0.06, 2, 0.015), darkRedMat);
+      tail.position.set(side * 0.14, -0.16, -0.02);
+      tail.rotation.z = side * -0.44;
+      g.add(tail);
+    }
+
+    g.position.set(0, 0.74, 0.04);
+    g.rotation.x = 0.22;
+    return enableShadows(g);
+  }
+
+  function buildDragonRadarProp() {
+    // BULMA (Dragon Ball): Iconic round white Capsule Corp Dragon Radar with glowing green grid screen!
+    const g = new THREE.Group();
+    g.name = 'prop_dragon_radar';
+
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.34, metalness: 0.14 });
+    const bezelMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.38, metalness: 0.65 });
+    const screenMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, emissive: 0x22c55e, emissiveIntensity: 0.55, roughness: 0.24 });
+    const blipMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 1.0 });
+
+    const radar = new THREE.Group();
+    const caseBody = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.08, 24), bodyMat);
+    caseBody.rotation.x = Math.PI / 2;
+    radar.add(caseBody);
+    const topBtn = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 0.08, 12), bodyMat);
+    topBtn.position.set(0, 0.24, 0);
+    radar.add(topBtn);
+    const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.018, 8, 24), bezelMat);
+    bezel.position.z = 0.042;
+    radar.add(bezel);
+    const screen = new THREE.Mesh(new THREE.CircleGeometry(0.175, 22), screenMat);
+    screen.position.z = 0.044;
+    radar.add(screen);
+    for (const [bx, by] of [[0.06, 0.05], [-0.07, -0.04], [0.02, -0.08]]) {
+      const blip = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 8), blipMat);
+      blip.position.set(bx, by, 0.048);
+      radar.add(blip);
+    }
+
+    radar.position.set(0, 0.06, 0.14);
+    radar.rotation.set(-0.36, 0.18, 0.0);
+    g.add(radar);
+    return enableShadows(g);
+  }
+
+  function buildGinkoBoxProp() {
+    // GINKO (Mushishi): Iconic tall dark-wood Mushishi apothecary travel pack strapped neatly to his back!
+    const g = new THREE.Group();
+    g.name = 'prop_ginko_box';
+
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x4c3726, roughness: 0.84, metalness: 0.06 });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0x332418, roughness: 0.86, metalness: 0.08 });
+    const strapMat = new THREE.MeshStandardMaterial({ color: 0x1e2024, roughness: 0.84, metalness: 0.08 });
+    const latchMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.36, metalness: 0.78 });
+
+    const box = new THREE.Mesh(new RoundedBoxGeometry(1.16, 1.56, 0.56, 2, 0.04), woodMat);
+    box.position.set(0, 0.12, -0.18);
+    g.add(box);
+    // Raised corner framing slats
+    for (const sy of [-0.56, 0.12, 0.78]) {
+      const slat = new THREE.Mesh(new RoundedBoxGeometry(1.20, 0.08, 0.60, 1, 0.015), trimMat);
+      slat.position.set(0, sy, -0.18);
+      g.add(slat);
+    }
+    const latch = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.16, 0.06, 1, 0.01), latchMat);
+    latch.position.set(0, 0.14, -0.47);
+    g.add(latch);
+
+    // Shoulder harness straps wrapping neatly onto back shoulders
+    for (const side of [-1, 1]) {
+      const strap = new THREE.Mesh(new RoundedBoxGeometry(0.12, 1.38, 0.12, 2, 0.02), strapMat);
+      strap.position.set(side * 0.42, 0.12, 0.12);
+      g.add(strap);
+    }
+
+    return enableShadows(g);
+  }
+
+  function buildGinkoSmokeProp() {
+    // GINKO (Mushishi): Slim glowing mushi-cigarette (mushitabako) with ethereal pale-mint smoke wisp!
+    const g = new THREE.Group();
+    g.name = 'prop_ginko_smoke';
+
+    const stemMat = new THREE.MeshStandardMaterial({ color: 0xe7e5dc, roughness: 0.86, metalness: 0.02 });
+    const emberMat = new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 1.1, roughness: 0.5 });
+    const smokeMat = new THREE.MeshStandardMaterial({ color: 0xd1fae5, transparent: true, opacity: 0.46, roughness: 0.92 });
+
+    const cig = new THREE.Group();
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 0.36, 8), stemMat);
+    stick.rotation.x = Math.PI / 2;
+    stick.position.z = 0.18;
+    cig.add(stick);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.024, 8, 8), emberMat);
+    tip.position.z = 0.365;
+    cig.add(tip);
+
+    const wispCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.02, 0.37),
+      new THREE.Vector3(0.08, 0.24, 0.40),
+      new THREE.Vector3(-0.06, 0.54, 0.38),
+      new THREE.Vector3(0.05, 0.86, 0.44),
+    ]);
+    cig.add(new THREE.Mesh(new THREE.TubeGeometry(wispCurve, 18, 0.020, 6, false), smokeMat));
+    cig.rotation.set(-0.28, -0.18, 0.0);
+    g.add(cig);
+    return enableShadows(g);
+  }
+
+  function buildMelloPistolProp() {
+    // MELLO (Death Note): Sleek polished chrome/silver semi-automatic handgun!
+    const g = new THREE.Group();
+    g.name = 'prop_mello_pistol';
+
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.20, metalness: 0.90 });
+    const gripMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.72, metalness: 0.16 });
+
+    const gun = new THREE.Group();
+    const slide = new THREE.Mesh(new RoundedBoxGeometry(0.09, 0.13, 0.54, 2, 0.014), chromeMat);
+    slide.position.set(0, 0.09, 0.18);
+    gun.add(slide);
+    const frame = new THREE.Mesh(new RoundedBoxGeometry(0.08, 0.06, 0.46, 2, 0.010), chromeMat);
+    frame.position.set(0, 0.01, 0.14);
+    gun.add(frame);
+    const grip = new THREE.Mesh(new RoundedBoxGeometry(0.08, 0.24, 0.11, 2, 0.014), gripMat);
+    grip.position.set(0, -0.10, -0.02);
+    grip.rotation.x = 0.28;
+    gun.add(grip);
+
+    gun.rotation.set(0.32, -0.08, 0.0);
+    gun.position.set(0, 0.0, 0.06);
+    g.add(gun);
+    return enableShadows(g);
+  }
+
+  function buildSouichiCandlesProp() {
+    // SOUICHI TSUJII (Junji Ito): Iconic white headband holding TWO tall dripping lit wax candles like horns!
+    const g = new THREE.Group();
+    g.name = 'prop_souichi_candles';
+
+    const bandMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.84, metalness: 0.02 });
+    const waxMat = new THREE.MeshStandardMaterial({ color: 0xfaf7eb, roughness: 0.58, metalness: 0.04 });
+    const wickMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.90 });
+    const flameMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xff6b00, emissiveIntensity: 1.5, roughness: 0.25 });
+
+    // Snug white headband wrapping smoothly around forehead & crown
+    const band = new THREE.Mesh(new RoundedBoxGeometry(1.22, 0.15, 1.24, 3, 0.06), bandMat);
+    band.position.set(0, 0.34, 0.0);
+    g.add(band);
+
+    // Two tall dripping wax candles tucked cleanly at left & right forehead temples
+    for (const side of [-1, 1]) {
+      const candle = new THREE.Group();
+      candle.position.set(side * 0.32, 0.44, 0.58);
+      candle.rotation.z = side * -0.10;
+      candle.rotation.x = -0.06;
+
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.068, 0.58, 12), waxMat);
+      body.position.y = 0.26;
+      candle.add(body);
+      // Melted wax drip collar near top
+      const drip = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.020, 8, 14), waxMat);
+      drip.rotation.x = Math.PI / 2;
+      drip.position.y = 0.53;
+      candle.add(drip);
+      const wick = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.06, 6), wickMat);
+      wick.position.y = 0.57;
+      candle.add(wick);
+      const flame = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.18, 10), flameMat);
+      flame.position.y = 0.67;
+      candle.add(flame);
+
+      g.add(candle);
+    }
+
+    return enableShadows(g);
+  }
+
+  function buildSouichiHammerProp() {
+    // SOUICHI TSUJII (Junji Ito): Iconic wooden-handled steel claw hammer!
+    const g = new THREE.Group();
+    g.name = 'prop_souichi_hammer';
+
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x8f6239, roughness: 0.74, metalness: 0.05 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.32, metalness: 0.84 });
+
+    const hammer = new THREE.Group();
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.048, 0.96, 10), woodMat);
+    handle.position.y = 0.38;
+    hammer.add(handle);
+    const head = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.14, 0.44, 2, 0.02), steelMat);
+    head.position.set(0, 0.86, 0.06);
+    hammer.add(head);
+    const claw = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.07, 0.22, 2, 0.014), steelMat);
+    claw.position.set(0, 0.83, -0.18);
+    claw.rotation.x = 0.38;
+    hammer.add(claw);
+
+    hammer.rotation.set(0.14, 0.0, 0.10);
+    g.add(hammer);
+    return enableShadows(g);
+  }
+
+  function buildWhiteBaseballCapProp(name, crownHex, trimHex) {
+    const g = new THREE.Group();
+    g.name = name;
+
+    const capMat = new THREE.MeshStandardMaterial({ color: crownHex, roughness: 0.78, metalness: 0.04, side: THREE.DoubleSide });
+    const seamMat = new THREE.MeshStandardMaterial({ color: trimHex, roughness: 0.82, metalness: 0.04, side: THREE.DoubleSide });
+
+    const capPts = [
+      new THREE.Vector2(0.612, 0.0),
+      new THREE.Vector2(0.608, 0.12),
+      new THREE.Vector2(0.580, 0.26),
+      new THREE.Vector2(0.486, 0.39),
+      new THREE.Vector2(0.295, 0.46),
+      new THREE.Vector2(0.001, 0.475),
+    ];
+    const crownGeo = new THREE.LatheGeometry(capPts, 48);
+    crownGeo.scale(1.03, 1.0, 1.05);
+    g.add(new THREE.Mesh(crownGeo, capMat));
+
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.608, 0.015, 10, 48), seamMat);
+    rim.rotation.x = Math.PI / 2;
+    rim.scale.set(1.03, 1.05, 1.0);
+    rim.position.y = 0.004;
+    g.add(rim);
+
+    const topBtn = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), capMat);
+    topBtn.scale.set(1.0, 0.55, 1.0);
+    topBtn.position.set(0, 0.478, 0);
+    g.add(topBtn);
+
+    const brimShape = new THREE.Shape();
+    brimShape.moveTo(-0.48, 0.0);
+    brimShape.quadraticCurveTo(-0.45, 0.45, 0.0, 0.53);
+    brimShape.quadraticCurveTo(0.45, 0.45, 0.48, 0.0);
+    brimShape.quadraticCurveTo(0.0, 0.10, -0.48, 0.0);
+    brimShape.closePath();
+
+    const brimGeo = new THREE.ExtrudeGeometry(brimShape, {
+      depth: 0.022,
+      bevelEnabled: true,
+      bevelThickness: 0.007,
+      bevelSize: 0.007,
+      bevelSegments: 2,
+    });
+    const brim = new THREE.Mesh(brimGeo, capMat);
+    brim.rotation.x = Math.PI / 2 + 0.16;
+    brim.position.set(0, 0.045, 0.52);
+    g.add(brim);
+
+    const currentState = getState();
+    const hairMeta = CHARACTER_PARTS.hair[currentState.hair] || CHARACTER_PARTS.hair.kanna;
+    g.position.set(0, 0.24 + (hairMeta.hatLiftY || 0), -0.02);
+    g.rotation.x = -0.08 + (hairMeta.hatExtraTilt || 0);
+    return enableShadows(g);
+  }
+
+  function buildKannaCapProp() {
+    // KANNA ENDO (20th Century Boys): Iconic off-white baseball cap pulled cleanly over her shaggy brown bob!
+    return buildWhiteBaseballCapProp('prop_kanna_cap', 0xf4f4f0, 0xcbd5e1);
+  }
+
+  function buildKannaCaseProp() {
+    // KANNA ENDO (20th Century Boys): Heavy riveted aluminum metal supply box with carved wood handle!
+    const g = new THREE.Group();
+    g.name = 'prop_kanna_case';
+
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0xcbd2da, roughness: 0.42, metalness: 0.68 });
+    const seamMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.48, metalness: 0.72 });
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x8f5d38, roughness: 0.74, metalness: 0.06 });
+
+    const box = new THREE.Group();
+    const body = new THREE.Mesh(new RoundedBoxGeometry(0.38, 0.78, 0.62, 2, 0.025), metalMat);
+    body.position.set(0, -0.44, 0.02);
+    box.add(body);
+
+    const topFrame = new THREE.Mesh(new RoundedBoxGeometry(0.41, 0.08, 0.65, 2, 0.015), seamMat);
+    topFrame.position.set(0, -0.09, 0.02);
+    box.add(topFrame);
+
+    // Carved wooden carry handle aligned along socket grip
+    const handle = new THREE.Mesh(new RoundedBoxGeometry(0.08, 0.08, 0.30, 2, 0.02), woodMat);
+    handle.position.set(0, 0.01, 0.02);
+    box.add(handle);
+
+    for (const sz of [-0.14, 0.18]) {
+      const post = new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.10, 0.04, 1, 0.01), seamMat);
+      post.position.set(0, -0.04, sz);
+      box.add(post);
+    }
+
+    // Industrial corner rivets
+    for (const sx of [-0.195, 0.195]) {
+      for (const sy of [-0.18, -0.44, -0.72]) {
+        for (const sz of [-0.20, 0.24]) {
+          const rivet = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 6), seamMat);
+          rivet.position.set(sx, sy, sz);
+          box.add(rivet);
+        }
+      }
+    }
+
+    g.add(box);
+    return enableShadows(g);
+  }
+
+  function buildKenjiCapProp() {
+    // KENJI ENDO (20th Century Boys): Iconic white worn baseball cap perched cleanly over wild spiky hair!
+    return buildWhiteBaseballCapProp('prop_kenji_cap', 0xeef1f5, 0x94a3b8);
+  }
+
+  function buildKenjiGuitarProp() {
+    // KENJI ENDO (20th Century Boys): Slung classic spruce & mahogany acoustic guitar!
+    const g = new THREE.Group();
+    g.name = 'prop_kenji_guitar';
+
+    const topWoodMat = new THREE.MeshStandardMaterial({ color: 0xe3b178, roughness: 0.42, metalness: 0.04 });
+    const bodyWoodMat = new THREE.MeshStandardMaterial({ color: 0x7c4424, roughness: 0.48, metalness: 0.06 });
+    const neckMat = new THREE.MeshStandardMaterial({ color: 0x3b2316, roughness: 0.62, metalness: 0.06 });
+    const darkHoleMat = new THREE.MeshStandardMaterial({ color: 0x111216, roughness: 0.90 });
+    const strapMat = new THREE.MeshStandardMaterial({ color: 0x1e2026, roughness: 0.84, metalness: 0.06 });
+    const metalMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.24, metalness: 0.88 });
+
+    const gtr = new THREE.Group();
+
+    // Figure-8 acoustic dreadnought body
+    const lowerBout = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.22, 24), bodyWoodMat);
+    lowerBout.rotation.x = Math.PI / 2;
+    lowerBout.position.set(0, -0.34, 0);
+    gtr.add(lowerBout);
+
+    const upperBout = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.22, 24), bodyWoodMat);
+    upperBout.rotation.x = Math.PI / 2;
+    upperBout.position.set(0, 0.16, 0);
+    gtr.add(upperBout);
+
+    const waist = new THREE.Mesh(new RoundedBoxGeometry(0.56, 0.48, 0.22, 2, 0.04), bodyWoodMat);
+    waist.position.set(0, -0.10, 0);
+    gtr.add(waist);
+
+    // Spruce soundboard faces (front & back face plates so it reads cleanly from behind too)
+    for (const fz of [-0.112, 0.112]) {
+      const lowerTop = new THREE.Mesh(new THREE.CircleGeometry(0.43, 24), topWoodMat);
+      lowerTop.position.set(0, -0.34, fz);
+      if (fz < 0) lowerTop.rotation.y = Math.PI;
+      gtr.add(lowerTop);
+
+      const upperTop = new THREE.Mesh(new THREE.CircleGeometry(0.32, 24), topWoodMat);
+      upperTop.position.set(0, 0.16, fz);
+      if (fz < 0) upperTop.rotation.y = Math.PI;
+      gtr.add(upperTop);
+    }
+
+    // Soundhole + tortoiseshell pickguard + bridge on back-facing side
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.14, 20), darkHoleMat);
+    hole.position.set(0, 0.02, -0.116);
+    hole.rotation.y = Math.PI;
+    gtr.add(hole);
+
+    const bridge = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.07, 0.03, 1, 0.008), neckMat);
+    bridge.position.set(0, -0.36, -0.125);
+    gtr.add(bridge);
+
+    // Long fretboard neck & headstock with silver tuning pegs
+    const neck = new THREE.Mesh(new RoundedBoxGeometry(0.13, 1.18, 0.08, 2, 0.014), neckMat);
+    neck.position.set(0, 0.96, -0.02);
+    gtr.add(neck);
+
+    const headstock = new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.28, 0.06, 2, 0.014), neckMat);
+    headstock.position.set(0, 1.66, -0.03);
+    gtr.add(headstock);
+
+    for (const px of [-0.11, 0.11]) {
+      for (const py of [1.56, 1.66, 1.76]) {
+        const peg = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 6), metalMat);
+        peg.position.set(px, py, -0.03);
+        gtr.add(peg);
+      }
+    }
+
+    const strap = new THREE.Mesh(new RoundedBoxGeometry(0.10, 1.68, 0.04, 2, 0.01), strapMat);
+    strap.position.set(-0.08, 0.26, 0.14);
+    gtr.add(strap);
+
+    gtr.rotation.set(0.06, 0.0, -0.62);
+    gtr.position.set(0.10, 0.08, -0.20);
+    g.add(gtr);
+    return enableShadows(g);
+  }
+
+  function buildKenjiSunglassesProp() {
+    // KENJI ENDO (20th Century Boys): Signature black dark shades pinched effortlessly in his hand!
+    const g = new THREE.Group();
+    g.name = 'prop_kenji_sunglasses';
+
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x111318, roughness: 0.32, metalness: 0.38 });
+    const lensMat = new THREE.MeshStandardMaterial({ color: 0x1a1d24, roughness: 0.12, metalness: 0.45 });
+
+    const shades = new THREE.Group();
+    for (const sx of [-0.10, 0.10]) {
+      const lens = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.10, 0.03, 1, 0.012), lensMat);
+      lens.position.set(sx, 0, 0);
+      shades.add(lens);
+      const temple = new THREE.Mesh(new RoundedBoxGeometry(0.02, 0.03, 0.30, 1, 0.005), frameMat);
+      temple.position.set(sx + (sx < 0 ? -0.08 : 0.08), 0.02, -0.14);
+      shades.add(temple);
+    }
+    const bridge = new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.026, 0.028, 1, 0.006), frameMat);
+    bridge.position.set(0, 0.025, 0.008);
+    shades.add(bridge);
+
+    shades.position.set(0.04, 0.02, 0.12);
+    shades.rotation.set(0.25, 0.35, -0.45);
+    g.add(shades);
+    return enableShadows(g);
+  }
+
+  function buildLelouchCapeProp() {
+    // LELOUCH VI BRITANNIA (Code Geass): Towering high-collared black Emperor/Zero cloak with crimson lining & gold trim!
+    const g = new THREE.Group();
+    g.name = 'prop_lelouch_cape';
+
+    const cloakBlackMat = new THREE.MeshStandardMaterial({ color: 0x12141c, roughness: 0.72, metalness: 0.12, side: THREE.DoubleSide });
+    const cloakRedMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.68, metalness: 0.08, side: THREE.DoubleSide });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.28, metalness: 0.84, side: THREE.DoubleSide });
+
+    // Sweeping back cape panel with crimson interior lining
+    const capeShape = new THREE.Shape();
+    capeShape.moveTo(-0.88, 0.92);
+    capeShape.lineTo(0.88, 0.92);
+    capeShape.quadraticCurveTo(1.24, -0.45, 1.38, -2.18);
+    capeShape.quadraticCurveTo(0.45, -1.96, 0.0, -2.26);
+    capeShape.quadraticCurveTo(-0.45, -1.96, -1.38, -2.18);
+    capeShape.quadraticCurveTo(-1.24, -0.45, -0.88, 0.92);
+    capeShape.closePath();
+
+    const outerGeo = new THREE.ExtrudeGeometry(capeShape, { depth: 0.032, bevelEnabled: false });
+    const outerCape = new THREE.Mesh(outerGeo, cloakBlackMat);
+    outerCape.position.set(0, -0.10, -0.16);
+    outerCape.rotation.x = 0.10;
+    g.add(outerCape);
+
+    const innerGeo = new THREE.ExtrudeGeometry(capeShape, { depth: 0.016, bevelEnabled: false });
+    const innerCape = new THREE.Mesh(innerGeo, cloakRedMat);
+    innerCape.scale.set(0.95, 0.98, 1.0);
+    innerCape.position.set(0, -0.10, -0.14);
+    innerCape.rotation.x = 0.10;
+    g.add(innerCape);
+
+    // Tall iconic flaring Code Geass high collar framing the head flush from shoulder mantle
+    const collarWrap = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.84, 0.60, 0.70, 24, 1, true, Math.PI * 0.28, Math.PI * 1.44),
+      cloakBlackMat
+    );
+    collarWrap.position.set(0, 0.90, -0.02);
+    collarWrap.rotation.x = -0.14;
+    g.add(collarWrap);
+
+    const collarInner = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.82, 0.58, 0.68, 24, 1, true, Math.PI * 0.28, Math.PI * 1.44),
+      cloakRedMat
+    );
+    collarInner.position.set(0, 0.90, 0.0);
+    collarInner.rotation.x = -0.14;
+    g.add(collarInner);
+
+    // Metallic gold trim along collar rim & shoulder mantle
+    const collarGoldRim = new THREE.Mesh(
+      new THREE.TorusGeometry(0.84, 0.026, 8, 28, Math.PI * 1.44),
+      goldMat
+    );
+    collarGoldRim.rotation.x = Math.PI / 2 - 0.14;
+    collarGoldRim.rotation.z = Math.PI * 0.78;
+    collarGoldRim.position.set(0, 1.24, -0.08);
+    g.add(collarGoldRim);
+
+    for (const side of [-1, 1]) {
+      const shoulderFold = new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.22, 0.68, 3, 0.07), cloakBlackMat);
+      shoulderFold.position.set(side * 0.72, 0.66, -0.04);
+      shoulderFold.rotation.z = side * -0.16;
+      g.add(shoulderFold);
+
+      const goldPipe = new THREE.Mesh(new RoundedBoxGeometry(0.05, 2.75, 0.05, 1, 0.01), goldMat);
+      goldPipe.position.set(side * 1.08, -0.62, -0.16);
+      goldPipe.rotation.z = side * 0.16;
+      goldPipe.rotation.x = 0.10;
+      g.add(goldPipe);
+    }
+
+    return enableShadows(g);
+  }
+
+  function buildRudeusStaffProp() {
+    // RUDEUS GREYRAT (Mushoku Tensei): Aqua Heartia — dark carved wooden magic staff with luminous blue mana orb & orbiting silver rings!
+    const g = new THREE.Group();
+    g.name = 'prop_rudeus_staff';
+
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x3b2a24, roughness: 0.66, metalness: 0.10 });
+    const silverMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.24, metalness: 0.88 });
+    const manaBlueMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      emissive: 0x0284c7,
+      emissiveIntensity: 1.25,
+      roughness: 0.12,
+      metalness: 0.20,
+    });
+
+    const staff = new THREE.Group();
+
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.036, 3.20, 14), woodMat);
+    shaft.position.y = 0.22;
+    staff.add(shaft);
+
+    for (const ry of [-0.18, 0.16, 1.30]) {
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.10, 14), silverMat);
+      band.position.y = ry;
+      staff.add(band);
+    }
+
+    // Angular dark-wood cradle prong at top (from Image 6)
+    const finShape = new THREE.Shape();
+    finShape.moveTo(0.0, 1.56);
+    finShape.lineTo(0.28, 2.38);
+    finShape.lineTo(-0.34, 2.74);
+    finShape.lineTo(-0.18, 1.88);
+    finShape.closePath();
+    const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 0.09, bevelEnabled: true, bevelThickness: 0.014, bevelSize: 0.014, bevelSegments: 2 });
+    const fin = new THREE.Mesh(finGeo, woodMat);
+    fin.position.set(0.04, 0, -0.045);
+    staff.add(fin);
+
+    // Three glowing blue mana runes inlaid on prong
+    for (const [rx, ry] of [[-0.08, 2.26], [-0.04, 2.38], [0.0, 2.50]]) {
+      const slit = new THREE.Mesh(new RoundedBoxGeometry(0.22, 0.025, 0.108, 1, 0.005), manaBlueMat);
+      slit.position.set(rx, ry, 0);
+      slit.rotation.z = -0.18;
+      staff.add(slit);
+    }
+
+    // Suspended glowing Aqua Heartia blue crystal orb + twin silver orbital rings
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.23, 20, 16), manaBlueMat);
+    orb.position.set(-0.22, 1.98, 0);
+    staff.add(orb);
+
+    const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.018, 8, 28), silverMat);
+    ring1.position.copy(orb.position);
+    ring1.rotation.set(0.55, 0.42, 0.28);
+    staff.add(ring1);
+
+    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.018, 8, 28), silverMat);
+    ring2.position.copy(orb.position);
+    ring2.rotation.set(-0.62, 0.36, -0.44);
+    staff.add(ring2);
+
+    staff.rotation.set(0.14, 0.0, -0.06);
+    g.add(staff);
+    return enableShadows(g);
+  }
+
+  function buildNanaMicProp() {
+    // NANA OSAKI (NANA): Classic brushed-chrome punk rock vocal microphone!
+    const g = new THREE.Group();
+    g.name = 'prop_nana_mic';
+
+    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.20, metalness: 0.90 });
+    const darkGripMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.56, metalness: 0.25 });
+    const crimsonRingMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.38, metalness: 0.32 });
+
+    const mic = new THREE.Group();
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.032, 0.46, 14), darkGripMat);
+    handle.position.y = 0.06;
+    mic.add(handle);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.04, 14), crimsonRingMat);
+    band.position.y = 0.26;
+    mic.add(band);
+    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 14), chromeMat);
+    headMesh.position.y = 0.38;
+    mic.add(headMesh);
+
+    mic.rotation.set(0.55, 0.0, 0.14);
+    g.add(mic);
+    return enableShadows(g);
+  }
+
+  function buildZoroSwordsProp() {
+    // RORONOA ZORO (One Piece): Three iconic sheathed katana scabbards tucked cleanly through his crimson waist obi!
+    const g = new THREE.Group();
+    g.name = 'prop_zoro_swords';
+
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.34, metalness: 0.18 });
+    const blackMat = new THREE.MeshStandardMaterial({ color: 0x14171f, roughness: 0.28, metalness: 0.32 });
+    const redMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.36, metalness: 0.22 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.28, metalness: 0.84 });
+
+    const configs = [
+      { y: -0.46, z: 0.06, rz: -0.52, mat: whiteMat, hilt: whiteMat },
+      { y: -0.56, z: 0.02, rz: -0.46, mat: blackMat, hilt: blackMat },
+      { y: -0.66, z: -0.02, rz: -0.40, mat: redMat, hilt: blackMat },
+    ];
+    for (const cfg of configs) {
+      const sw = new THREE.Group();
+      const saya = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.036, 1.85, 10), cfg.mat);
+      saya.position.y = 0.0;
+      sw.add(saya);
+      const tsuba = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.024, 12), goldMat);
+      tsuba.position.y = 0.94;
+      sw.add(tsuba);
+      const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.040, 0.44, 10), cfg.hilt);
+      hilt.position.y = 1.17;
+      sw.add(hilt);
+
+      sw.position.set(0.88, cfg.y, cfg.z);
+      sw.rotation.set(0.26, 0.18, cfg.rz);
+      g.add(sw);
+    }
+
+    return enableShadows(g);
+  }
+
+  function buildZoroKatanaProp() {
+    // RORONOA ZORO (One Piece): Drawn black Shusui/Enma katana blade with gleaming icy-blue edge hamon!
+    const g = new THREE.Group();
+    g.name = 'prop_zoro_katana';
+
+    const blackSteelMat = new THREE.MeshStandardMaterial({ color: 0x151922, roughness: 0.24, metalness: 0.88 });
+    const edgeBlueMat = new THREE.MeshStandardMaterial({ color: 0x93c5fd, roughness: 0.18, metalness: 0.92 });
+    const hiltMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.72, metalness: 0.10 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.28, metalness: 0.84 });
+
+    const sw = new THREE.Group();
+    const hilt = new THREE.Mesh(new RoundedBoxGeometry(0.068, 0.50, 0.088, 2, 0.015), hiltMat);
+    hilt.position.y = -0.06;
+    sw.add(hilt);
+    const tsuba = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.032, 16), goldMat);
+    tsuba.position.y = 0.20;
+    sw.add(tsuba);
+
+    const bladeCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.22, 0),
+      new THREE.Vector3(0, 1.05, 0.04),
+      new THREE.Vector3(0, 1.92, 0.12),
+      new THREE.Vector3(0, 2.38, 0.20),
+    ]);
+    const blade = new THREE.Mesh(new THREE.TubeGeometry(bladeCurve, 18, 0.046, 6, false), blackSteelMat);
+    blade.scale.set(0.32, 1.0, 1.45);
+    sw.add(blade);
+
+    const hamon = new THREE.Mesh(new THREE.TubeGeometry(bladeCurve, 18, 0.022, 6, false), edgeBlueMat);
+    hamon.scale.set(0.30, 1.0, 0.90);
+    hamon.position.z = -0.042;
+    sw.add(hamon);
+
+    sw.rotation.set(1.16, 0.0, 0.08);
+    sw.position.set(0, 0.02, 0.12);
+    g.add(sw);
+    return enableShadows(g);
+  }
+
+  function buildSaitamaCapeProp() {
+    // SAITAMA (One Punch Man): Crisp billowing pure-white hero cape anchored at shoulder clasps!
+    const g = new THREE.Group();
+    g.name = 'prop_saitama_cape';
+
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.78, metalness: 0.03, side: THREE.DoubleSide });
+    const shadowMat = new THREE.MeshStandardMaterial({ color: 0xdbe3ee, roughness: 0.84, metalness: 0.03, side: THREE.DoubleSide });
+
+    const capeShape = new THREE.Shape();
+    capeShape.moveTo(-0.74, 0.84);
+    capeShape.lineTo(0.74, 0.84);
+    capeShape.quadraticCurveTo(1.10, -0.35, 1.18, -1.96);
+    capeShape.quadraticCurveTo(0.42, -1.84, 0.0, -2.04);
+    capeShape.quadraticCurveTo(-0.42, -1.84, -1.18, -1.96);
+    capeShape.quadraticCurveTo(-1.10, -0.35, -0.74, 0.84);
+    capeShape.closePath();
+
+    const geo = new THREE.ExtrudeGeometry(capeShape, { depth: 0.032, bevelEnabled: false });
+    const cape = new THREE.Mesh(geo, whiteMat);
+    cape.position.set(0, -0.10, -0.16);
+    cape.rotation.x = 0.15;
+    g.add(cape);
+
+    for (const sx of [-0.52, 0.52]) {
+      const fold = new THREE.Mesh(new RoundedBoxGeometry(0.14, 2.38, 0.04, 2, 0.014), shadowMat);
+      fold.position.set(sx, -0.58, -0.32);
+      fold.rotation.x = 0.16;
+      fold.rotation.z = sx * -0.12;
+      g.add(fold);
+    }
+
+    return enableShadows(g);
+  }
+
+  function buildTanjiroNichirinProp() {
+    // TANJIRO KAMADO (Demon Slayer): Jet-black Nichirin Katana with spoked black-and-amber wheel tsuba!
+    const g = new THREE.Group();
+    g.name = 'prop_tanjiro_nichirin';
+
+    const blackMat = new THREE.MeshStandardMaterial({ color: 0x111318, roughness: 0.24, metalness: 0.88 });
+    const silverEdgeMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.22, metalness: 0.90 });
+    const wrapMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.78, metalness: 0.08 });
+    const redMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.58, metalness: 0.12 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.34, metalness: 0.65 });
+
+    const sw = new THREE.Group();
+    const hilt = new THREE.Mesh(new RoundedBoxGeometry(0.068, 0.48, 0.086, 2, 0.014), wrapMat);
+    hilt.position.y = -0.06;
+    sw.add(hilt);
+    const rayskin = new THREE.Mesh(new RoundedBoxGeometry(0.072, 0.44, 0.042, 1, 0.01), redMat);
+    rayskin.position.y = -0.06;
+    sw.add(rayskin);
+
+    const tsubaRing = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.028, 16), blackMat);
+    tsubaRing.position.y = 0.19;
+    sw.add(tsubaRing);
+    const tsubaInner = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.012, 6, 16), goldMat);
+    tsubaInner.rotation.x = Math.PI / 2;
+    tsubaInner.position.y = 0.19;
+    sw.add(tsubaInner);
+
+    const bladeCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.20, 0),
+      new THREE.Vector3(0, 1.00, 0.04),
+      new THREE.Vector3(0, 1.80, 0.12),
+      new THREE.Vector3(0, 2.24, 0.20),
+    ]);
+    const blade = new THREE.Mesh(new THREE.TubeGeometry(bladeCurve, 18, 0.044, 6, false), blackMat);
+    blade.scale.set(0.32, 1.0, 1.42);
+    sw.add(blade);
+    const edge = new THREE.Mesh(new THREE.TubeGeometry(bladeCurve, 18, 0.018, 6, false), silverEdgeMat);
+    edge.scale.set(0.28, 1.0, 0.85);
+    edge.position.z = -0.04;
+    sw.add(edge);
+
+    sw.rotation.set(0.86, 0.0, 0.08);
+    sw.position.set(0, 0.02, 0.10);
+    g.add(sw);
+    return enableShadows(g);
+  }
+
+  function buildVikingAxeMesh(woodMat, wrapMat, steelMat, edgeMat) {
+    const axe = new THREE.Group();
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.052, 2.45, 12), woodMat);
+    shaft.position.y = 0.72;
+    axe.add(shaft);
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.42, 12), wrapMat);
+    grip.position.y = -0.02;
+    axe.add(grip);
+
+    const neck = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.22, 0.26, 2, 0.02), steelMat);
+    neck.position.set(0, 1.82, 0.08);
+    axe.add(neck);
+
+    const headShape = new THREE.Shape();
+    headShape.moveTo(0.06, 1.72);
+    headShape.quadraticCurveTo(0.36, 1.68, 0.56, 1.42);
+    headShape.quadraticCurveTo(0.64, 1.82, 0.58, 2.18);
+    headShape.quadraticCurveTo(0.32, 1.96, 0.06, 1.92);
+    headShape.closePath();
+
+    const bladeGeo = new THREE.ExtrudeGeometry(headShape, { depth: 0.052, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.010, bevelSegments: 2 });
+    const headMesh = new THREE.Mesh(bladeGeo, steelMat);
+    headMesh.rotation.y = Math.PI / 2;
+    headMesh.position.set(-0.026, 0, 0.04);
+    axe.add(headMesh);
+
+    const edgeCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 1.42, -0.52),
+      new THREE.Vector3(0, 1.80, -0.56),
+      new THREE.Vector3(0, 2.18, -0.54),
+    ]);
+    const edge = new THREE.Mesh(new THREE.TubeGeometry(edgeCurve, 12, 0.020, 6, false), edgeMat);
+    edge.scale.set(0.55, 1.0, 1.2);
+    axe.add(edge);
+    return axe;
+  }
+
+  function buildThorkellAxesProp() {
+    // THORKELL (Vinland Saga): Massive Viking long-handled bearded war axe!
+    const g = new THREE.Group();
+    g.name = 'prop_thorkell_axes';
+
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b4428, roughness: 0.78, metalness: 0.04 });
+    const wrapMat = new THREE.MeshStandardMaterial({ color: 0xc2b294, roughness: 0.86, metalness: 0.02 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.34, metalness: 0.82 });
+    const edgeMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.22, metalness: 0.90 });
+
+    const axe = buildVikingAxeMesh(woodMat, wrapMat, steelMat, edgeMat);
+    axe.rotation.set(0.76, 0.0, -0.14);
+    axe.position.set(0, 0.04, 0.10);
+    g.add(axe);
+    return enableShadows(g);
+  }
+
+  function buildThorkellBackAxeProp() {
+    // THORKELL (Vinland Saga): Second colossal Viking battle axe strapped across his back!
+    const g = new THREE.Group();
+    g.name = 'prop_thorkell_back_axe';
+
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b4428, roughness: 0.78, metalness: 0.04 });
+    const wrapMat = new THREE.MeshStandardMaterial({ color: 0xc2b294, roughness: 0.86, metalness: 0.02 });
+    const steelMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.34, metalness: 0.82 });
+    const edgeMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.22, metalness: 0.90 });
+
+    const axe = buildVikingAxeMesh(woodMat, wrapMat, steelMat, edgeMat);
+    axe.rotation.set(0.08, 0.0, -0.68);
+    axe.position.set(0.26, -0.62, -0.24);
+    g.add(axe);
+    return enableShadows(g);
+  }
+
+  function buildYotsubaRibbonProp() {
+    // YOTSUBA NAKANO (Quintessential Quintuplets): Signature bright lime-green rabbit-ear ribbon headband!
+    const g = new THREE.Group();
+    g.name = 'prop_yotsuba_ribbon';
+
+    const greenMat = new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.48, metalness: 0.06, side: THREE.DoubleSide });
+    const darkGreenMat = new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.54, metalness: 0.06 });
+
+    const band = new THREE.Mesh(
+      new THREE.TorusGeometry(0.585, 0.036, 10, 36, Math.PI * 1.15),
+      darkGreenMat
+    );
+    band.rotation.z = -Math.PI * 0.075;
+    band.position.set(0, 0.14, 0.06);
+    g.add(band);
+
+    const knot = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.12, 0.12, 2, 0.035), darkGreenMat);
+    knot.position.set(0, 0.72, 0.10);
+    g.add(knot);
+
+    for (const side of [-1, 1]) {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 12), greenMat);
+      ear.scale.set(0.72, 1.85, 0.34);
+      ear.position.set(side * 0.16, 1.00, 0.10);
+      ear.rotation.z = side * -0.28;
+      ear.rotation.x = 0.10;
+      g.add(ear);
+    }
+
+    return enableShadows(g);
+  }
+
+  function buildCascaSwordProp() {
+    const g = new THREE.Group();
+    g.name = 'prop_casca_sword';
+
+    const steelMat = MAT.cascaArmorSteel || new THREE.MeshStandardMaterial({ color: 0xc8d0da, roughness: 0.22, metalness: 0.90 });
+    const fullerMat = MAT.cascaArmorDark || new THREE.MeshStandardMaterial({ color: 0x565e6b, roughness: 0.34, metalness: 0.78 });
+    const goldMat = MAT.cascaGold || new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.26, metalness: 0.88 });
+    const leatherMat = MAT.cascaLeatherDark || new THREE.MeshStandardMaterial({ color: 0x2a1f18, roughness: 0.60, metalness: 0.10 });
+
+    // Wrapped leather grip
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.054, 0.56, 14), leatherMat);
+    grip.position.set(0, 0, 0);
+    g.add(grip);
+
+    for (let i = 0; i < 5; i++) {
+      const wrap = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.012, 6, 14), goldMat);
+      wrap.rotation.x = Math.PI / 2;
+      wrap.position.set(0, -0.18 + i * 0.09, 0);
+      g.add(wrap);
+    }
+
+    // Gold spherical/octagonal knight pommel
+    const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.082, 14, 12), goldMat);
+    pommel.scale.set(1.0, 1.15, 0.95);
+    pommel.position.set(0, -0.32, 0);
+    g.add(pommel);
+
+    // Ornate Band of the Hawk gold crossguard + curved knuckle bow guard
+    const guardBar = new THREE.Mesh(new RoundedBoxGeometry(0.54, 0.08, 0.14, 2, 0.025), goldMat);
+    guardBar.position.set(0, 0.28, 0);
+    g.add(guardBar);
+
+    for (const side of [-1, 1]) {
+      const quillon = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 10), goldMat);
+      quillon.position.set(side * 0.28, 0.28, 0);
+      g.add(quillon);
+    }
+
+    // Half-loop knuckle bow protecting the front of Casca's fingers
+    const knuckleBow = new THREE.Mesh(
+      new THREE.TorusGeometry(0.28, 0.026, 8, 18, Math.PI),
+      goldMat
+    );
+    knuckleBow.position.set(0, -0.02, 0.04);
+    knuckleBow.rotation.set(0, Math.PI / 2, -Math.PI / 2);
+    g.add(knuckleBow);
+
+    // Polished straight double-edged knight blade with recessed central fuller
+    const bladeShape = new THREE.Shape();
+    bladeShape.moveTo(-0.082, 0);
+    bladeShape.lineTo(0.082, 0);
+    bladeShape.lineTo(0.060, 1.80);
+    bladeShape.lineTo(0, 2.18);
+    bladeShape.lineTo(-0.060, 1.80);
+    bladeShape.closePath();
+
+    const bladeGeo = new THREE.ExtrudeGeometry(bladeShape, {
+      depth: 0.028,
+      bevelEnabled: true,
+      bevelThickness: 0.015,
+      bevelSize: 0.012,
+      bevelSegments: 2,
+    });
+    bladeGeo.translate(0, 0.30, -0.014);
+    g.add(new THREE.Mesh(bladeGeo, steelMat));
+
+    const fuller = new THREE.Mesh(new RoundedBoxGeometry(0.032, 1.48, 0.042, 1, 0.008), fullerMat);
+    fuller.position.set(0, 1.12, 0);
+    g.add(fuller);
+
+    g.rotation.set(Math.PI * 0.48, 0, -0.08);
+    g.position.set(0, 0.02, 0.04);
+    return enableShadows(g);
+  }
+
   return {
     buildDragonslayerSword,
+    buildCascaSwordProp,
     buildStrawHat,
     buildWhiteDaisyProp,
     buildBlackjackCardsProp,
@@ -4516,6 +7077,20 @@ export function createPropsModule({
     buildRyukAppleProp,
     buildGaaraGourdProp,
     buildGaaraSandProp,
+    buildNanamiCleaverProp,
+    buildErisSwordProp,
+    buildNobaraHammerProp,
+    buildShokoClipboardProp,
+    buildKallenKeyProp,
+    buildToukaKaguneProp,
+    buildOkarunAuraProp,
+    buildAizenKatanaProp,
+    buildCiboDatapadProp,
+    buildKanoPistolProp,
+    buildMadaraGunbaiProp,
+    buildMomoSpiritProp,
+    buildYoruichiFlashProp,
+    buildLawlietCakeProp,
     PROP_BUILDERS: {
       dragonslayer_sword: buildDragonslayerSword,
       straw_hat: buildStrawHat,
@@ -4564,6 +7139,58 @@ export function createPropsModule({
       ryuk_apple: buildRyukAppleProp,
       gaara_gourd: buildGaaraGourdProp,
       gaara_sand: buildGaaraSandProp,
+      nanami_cleaver: buildNanamiCleaverProp,
+      eris_sword: buildErisSwordProp,
+      nobara_hammer: buildNobaraHammerProp,
+      shoko_clipboard: buildShokoClipboardProp,
+      kallen_key: buildKallenKeyProp,
+      touka_kagune: buildToukaKaguneProp,
+      okarun_aura: buildOkarunAuraProp,
+      aizen_katana: buildAizenKatanaProp,
+      cibo_datapad: buildCiboDatapadProp,
+      kano_pistol: buildKanoPistolProp,
+      madara_gunbai: buildMadaraGunbaiProp,
+      momo_spirit: buildMomoSpiritProp,
+      yoruichi_flash: buildYoruichiFlashProp,
+    lawliet_cake: buildLawlietCakeProp,
+    rebel_rpg_pack: buildRebelRpgPackProp,
+    rebel_arsenal: buildRebelArsenalProp,
+    chopper_hat: buildChopperHatProp,
+    grimmer_bag: buildGrimmerBagProp,
+    musashi_bundle: buildMusashiBundleProp,
+    kobeni_knife: buildKobeniKnifeProp,
+    emanon_pack: buildEmanonPackProp,
+    elinalise_shield: buildElinaliseShieldProp,
+    elinalise_rapier: buildElinaliseRapierProp,
+    linia_tail: buildLiniaTailProp,
+    ichigo_zangetsu: buildIchigoZangetsuProp,
+    nakoshi_beanie: buildNakoshiBeanieProp,
+    nakoshi_cigarette: buildNakoshiCigaretteProp,
+    sasuke_kusanagi: buildSasukeKusanagiProp,
+    askeladd_sword: buildAskeladdSwordProp,
+    bulma_bow: buildBulmaBowProp,
+    dragon_radar: buildDragonRadarProp,
+    ginko_box: buildGinkoBoxProp,
+    ginko_smoke: buildGinkoSmokeProp,
+    mello_pistol: buildMelloPistolProp,
+    souichi_candles: buildSouichiCandlesProp,
+    souichi_hammer: buildSouichiHammerProp,
+    kanna_cap: buildKannaCapProp,
+    kanna_case: buildKannaCaseProp,
+    kenji_cap: buildKenjiCapProp,
+    kenji_guitar: buildKenjiGuitarProp,
+    kenji_sunglasses: buildKenjiSunglassesProp,
+    lelouch_cape: buildLelouchCapeProp,
+    rudeus_staff: buildRudeusStaffProp,
+    nana_mic: buildNanaMicProp,
+    zoro_swords: buildZoroSwordsProp,
+    zoro_katana: buildZoroKatanaProp,
+    saitama_cape: buildSaitamaCapeProp,
+    tanjiro_nichirin: buildTanjiroNichirinProp,
+    thorkell_axes: buildThorkellAxesProp,
+    thorkell_back_axe: buildThorkellBackAxeProp,
+    yotsuba_ribbon: buildYotsubaRibbonProp,
+    casca_sword: buildCascaSwordProp,
     },
   };
 }

@@ -1728,7 +1728,8 @@
         display: flex;
         flex-direction: column;
         gap: 10px;
-        overflow: hidden;
+        max-height: 92vh;
+        overflow-y: auto;
         animation: slideUp 300ms var(--ease);
       }
 
@@ -1953,6 +1954,129 @@
         padding-top: 6px;
         border-top: 1px solid var(--border-hair);
         text-align: center;
+      }
+
+      .ai-verdict-box.is-fallback {
+        border-color: rgba(251, 146, 60, 0.55);
+        background: rgba(24, 14, 6, 0.72);
+      }
+
+      .ai-status-note {
+        display: none;
+        font-family: var(--font-mono);
+        font-size: 0.67rem;
+        line-height: 1.4;
+        color: #fdba74;
+        background: rgba(251, 146, 60, 0.12);
+        border: 1px solid rgba(251, 146, 60, 0.35);
+        border-radius: var(--r-sm);
+        padding: 5px 8px;
+        text-align: center;
+      }
+
+      .ai-status-note.visible {
+        display: block;
+      }
+
+      .eval-btn.is-voted.p1-win {
+        background: var(--p1-cyan);
+        color: #050912;
+        box-shadow: 0 0 20px var(--p1-glow);
+      }
+
+      .eval-btn.is-voted.p2-win {
+        background: var(--p2-magenta);
+        color: #050912;
+        box-shadow: 0 0 20px var(--p2-glow);
+      }
+
+      .eval-btn:disabled.p1-win:not(.is-voted),
+      .eval-btn:disabled.p2-win:not(.is-voted) {
+        opacity: 0.42;
+        cursor: default;
+        transform: none;
+      }
+
+      .player-vote-box {
+        display: none;
+        flex-direction: column;
+        gap: 7px;
+        padding: 9px 12px;
+        border-radius: var(--r-md);
+        background: rgba(10, 16, 28, 0.76);
+        border: 1px solid var(--border-strong);
+      }
+
+      .player-vote-box.visible {
+        display: flex;
+        animation: verdictEnter 260ms var(--ease);
+      }
+
+      .player-vote-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-family: var(--font-display);
+        font-size: 0.96rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: #e2e8f0;
+      }
+
+      .vote-tally-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .vote-pill {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 10px;
+        border-radius: var(--r-sm);
+        background: var(--surface-card);
+        border: 1px solid var(--border-hair);
+        font-size: 0.74rem;
+        font-weight: 700;
+      }
+
+      .vote-pill.p1 {
+        color: var(--p1-cyan);
+        border-color: var(--p1-line);
+      }
+
+      .vote-pill.p2 {
+        color: var(--p2-magenta);
+        border-color: var(--p2-line);
+      }
+
+      .vote-pill.leading {
+        box-shadow: 0 0 16px rgba(255, 255, 255, 0.08);
+      }
+
+      .vote-pill-count {
+        font-family: var(--font-mono);
+        font-size: 0.88rem;
+      }
+
+      .vote-voters-list {
+        font-size: 0.71rem;
+        color: var(--text-secondary);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .vote-result-line {
+        font-size: 0.73rem;
+        font-weight: 600;
+        color: #f8fafc;
+        text-align: center;
+        padding-top: 4px;
+        border-top: 1px solid var(--border-hair);
       }
 
       .eval-reset-bar {
@@ -2327,6 +2451,724 @@
           grid-template-columns: 1fr;
         }
       }
+
+      /* ----------------------------------------------------------------------
+       * Part B & C: Pre-Game Settings, Soft-Profile, Timer, Series, History,
+       * Reactions & Enhanced Turn Juice
+       * -------------------------------------------------------------------- */
+      .menu-top-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .menu-chip-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(11, 16, 29, 0.72);
+        color: #f8fafc;
+        font-family: var(--font-ui);
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+        backdrop-filter: blur(12px);
+        transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+      }
+
+      .menu-chip-btn:hover {
+        transform: translateY(-1px);
+        border-color: rgba(56, 189, 248, 0.55);
+        background: rgba(18, 26, 46, 0.88);
+      }
+
+      .menu-chip-code {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        color: #38bdf8;
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: rgba(56, 189, 248, 0.12);
+      }
+
+      .pregame-settings-card {
+        margin-top: 2px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: rgba(9, 14, 26, 0.74);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(14px);
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        max-width: 470px;
+      }
+
+      .lobby-settings-box {
+        padding: 12px 14px;
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.72);
+        border: 1px solid rgba(56, 189, 248, 0.24);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .lobby-settings-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .lobby-settings-title {
+        font-size: 0.74rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #e2e8f0;
+      }
+
+      .lobby-settings-role {
+        font-size: 0.68rem;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(56, 189, 248, 0.14);
+        color: #7dd3fc;
+        border: 1px solid rgba(56, 189, 248, 0.30);
+      }
+
+      .lobby-settings-role.readonly {
+        background: rgba(148, 163, 184, 0.14);
+        color: #cbd5e1;
+        border-color: rgba(148, 163, 184, 0.28);
+      }
+
+      .setting-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .setting-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        min-width: 68px;
+      }
+
+      .seg-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 3px;
+        border-radius: 9px;
+        background: rgba(2, 6, 23, 0.62);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        flex-wrap: wrap;
+      }
+
+      .seg-btn {
+        height: 26px;
+        padding: 0 9px;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        color: #94a3b8;
+        font-family: var(--font-ui);
+        font-size: 0.72rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .seg-btn:hover:not(:disabled) {
+        color: #f8fafc;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .seg-btn.active {
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(14, 165, 233, 0.22));
+        color: #e0f2fe;
+        box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.55);
+      }
+
+      .seg-btn:disabled {
+        opacity: 0.48;
+        cursor: not-allowed;
+      }
+
+      .mode-locked-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 28px;
+        padding: 0 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.24);
+        background: rgba(15, 23, 42, 0.72);
+        color: #cbd5e1;
+        font-size: 0.72rem;
+        font-weight: 700;
+      }
+
+      .series-score-badge {
+        display: none;
+        align-items: center;
+        gap: 6px;
+        height: 28px;
+        padding: 0 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(250, 204, 21, 0.42);
+        background: rgba(113, 63, 18, 0.34);
+        color: #fef08a;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 800;
+      }
+
+      .series-score-badge.visible {
+        display: inline-flex;
+      }
+
+      /* Enhanced unmistakable Turn Indicator */
+      @keyframes turnPulseCyan {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.40), 0 0 22px rgba(56, 189, 248, 0.24); }
+        50% { box-shadow: 0 0 0 5px rgba(56, 189, 248, 0.0), 0 0 32px rgba(56, 189, 248, 0.45); }
+      }
+      @keyframes turnPulsePink {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(244, 114, 182, 0.40), 0 0 22px rgba(244, 114, 182, 0.24); }
+        50% { box-shadow: 0 0 0 5px rgba(244, 114, 182, 0.0), 0 0 32px rgba(244, 114, 182, 0.45); }
+      }
+      @keyframes urgentPulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.08); }
+      }
+
+      .turn-banner.is-your-turn {
+        font-weight: 800;
+        letter-spacing: 0.03em;
+      }
+      .turn-banner.p1.is-your-turn {
+        animation: turnPulseCyan 1.7s ease-in-out infinite;
+        border-color: rgba(56, 189, 248, 0.85);
+      }
+      .turn-banner.p2.is-your-turn {
+        animation: turnPulsePink 1.7s ease-in-out infinite;
+        border-color: rgba(244, 114, 182, 0.85);
+      }
+      .turn-banner.is-waiting {
+        opacity: 0.82;
+        border-style: dashed;
+      }
+
+      .player-card.active-p1 {
+        border-color: rgba(56, 189, 248, 0.82) !important;
+        box-shadow: 0 0 26px rgba(56, 189, 248, 0.26), 0 14px 36px rgba(0, 0, 0, 0.42);
+      }
+      .player-card.active-p2 {
+        border-color: rgba(244, 114, 182, 0.82) !important;
+        box-shadow: 0 0 26px rgba(244, 114, 182, 0.26), 0 14px 36px rgba(0, 0, 0, 0.42);
+      }
+      .player-card.inactive-turn {
+        opacity: 0.62;
+        filter: saturate(0.75);
+      }
+
+      .action-deck.waiting-opponent {
+        opacity: 0.72;
+        border-color: rgba(148, 163, 184, 0.24) !important;
+      }
+
+      .deck-turn-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 0.68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        background: rgba(56, 189, 248, 0.16);
+        color: #7dd3fc;
+        border: 1px solid rgba(56, 189, 248, 0.36);
+      }
+      .deck-turn-pill.p2 {
+        background: rgba(244, 114, 182, 0.16);
+        color: #f9a8d4;
+        border-color: rgba(244, 114, 182, 0.36);
+      }
+      .deck-turn-pill.waiting {
+        background: rgba(100, 116, 139, 0.18);
+        color: #cbd5e1;
+        border-color: rgba(148, 163, 184, 0.30);
+      }
+
+      .pick-timer-badge {
+        display: none;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        font-weight: 800;
+        color: #e0f2fe;
+        background: rgba(14, 116, 144, 0.38);
+        border: 1px solid rgba(56, 189, 248, 0.45);
+      }
+      .pick-timer-badge.visible {
+        display: inline-flex;
+      }
+      .pick-timer-badge.urgent {
+        color: #fecaca;
+        background: rgba(185, 28, 28, 0.52);
+        border-color: rgba(248, 113, 113, 0.85);
+        animation: urgentPulse 0.65s ease-in-out infinite;
+      }
+
+      .eval-turn-hint {
+        padding: 7px 12px;
+        border-radius: 10px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        text-align: center;
+        background: rgba(56, 189, 248, 0.12);
+        color: #bae6fd;
+        border: 1px solid rgba(56, 189, 248, 0.28);
+      }
+      .eval-turn-hint.waiting {
+        background: rgba(100, 116, 139, 0.15);
+        color: #cbd5e1;
+        border-color: rgba(148, 163, 184, 0.26);
+      }
+      .eval-turn-hint.done {
+        background: rgba(34, 197, 94, 0.14);
+        color: #bbf7d0;
+        border-color: rgba(74, 222, 128, 0.32);
+      }
+
+      .eval-series-banner {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, rgba(250, 204, 21, 0.14), rgba(56, 189, 248, 0.12));
+        border: 1px solid rgba(250, 204, 21, 0.38);
+        font-family: var(--font-mono);
+        font-size: 0.80rem;
+        font-weight: 800;
+        color: #fef08a;
+      }
+      .eval-series-banner.visible {
+        display: flex;
+      }
+
+      /* Soft-Profile Modal */
+      .profile-modal-card {
+        max-width: 480px;
+      }
+      .profile-field-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #94a3b8;
+        margin-bottom: 4px;
+        display: block;
+      }
+      .profile-input {
+        width: 100%;
+        height: 40px;
+        padding: 0 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(2, 6, 23, 0.65);
+        color: #f8fafc;
+        font-family: var(--font-ui);
+        font-size: 0.90rem;
+        font-weight: 600;
+      }
+      .profile-input:focus {
+        outline: none;
+        border-color: rgba(56, 189, 248, 0.72);
+      }
+      .emoji-picker-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .emoji-opt {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(15, 23, 42, 0.75);
+        font-size: 1.05rem;
+        cursor: pointer;
+        transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      }
+      .emoji-opt:hover {
+        transform: scale(1.08);
+      }
+      .emoji-opt.active {
+        border-color: #38bdf8;
+        background: rgba(56, 189, 248, 0.20);
+        box-shadow: 0 0 12px rgba(56, 189, 248, 0.30);
+      }
+      .profile-code-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: rgba(15, 23, 42, 0.78);
+        border: 1px solid rgba(56, 189, 248, 0.28);
+      }
+      .profile-code-value {
+        font-family: var(--font-mono);
+        font-size: 1.08rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        color: #7dd3fc;
+      }
+      .profile-restore-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .profile-stats-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .profile-stat-tile {
+        padding: 8px 10px;
+        border-radius: 9px;
+        background: rgba(2, 6, 23, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        text-align: center;
+      }
+      .profile-stat-val {
+        font-family: var(--font-mono);
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #f8fafc;
+      }
+      .profile-stat-lbl {
+        font-size: 0.66rem;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      /* History & Hall of Fame Modal */
+      .history-tabs {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+      .history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: 54vh;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+      .history-item {
+        padding: 10px 12px;
+        border-radius: 11px;
+        background: rgba(15, 23, 42, 0.68);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .history-item-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 0.72rem;
+        color: #94a3b8;
+      }
+      .history-item-scores {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.84rem;
+        font-weight: 700;
+      }
+      .history-item-builds {
+        font-size: 0.72rem;
+        color: #cbd5e1;
+        line-height: 1.35;
+      }
+      .hof-row {
+        display: grid;
+        grid-template-columns: 34px 1fr auto auto;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 12px;
+        border-radius: 10px;
+        background: rgba(15, 23, 42, 0.68);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+      }
+      .hof-rank {
+        font-family: var(--font-mono);
+        font-weight: 800;
+        color: #facc15;
+        font-size: 0.85rem;
+        text-align: center;
+      }
+      .hof-name {
+        font-weight: 700;
+        color: #f8fafc;
+        font-size: 0.86rem;
+      }
+      .hof-series {
+        font-size: 0.68rem;
+        color: #94a3b8;
+      }
+      .hof-metric {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: #7dd3fc;
+        text-align: right;
+      }
+
+      /* Reaction Emote Bar & Floating Bursts */
+      .reaction-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 6px 8px;
+        border-radius: 10px;
+        background: rgba(2, 6, 23, 0.44);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .reaction-bar-label {
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-right: 4px;
+      }
+      .reaction-btn {
+        width: 36px;
+        height: 32px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(15, 23, 42, 0.82);
+        font-size: 1.05rem;
+        cursor: pointer;
+        transition: transform 0.12s ease, border-color 0.14s ease, opacity 0.14s ease;
+      }
+      .reaction-btn:hover:not(:disabled) {
+        transform: translateY(-2px) scale(1.12);
+        border-color: rgba(250, 204, 21, 0.65);
+      }
+      .reaction-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .reaction-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 950;
+        overflow: hidden;
+      }
+      @keyframes reactionFloat {
+        0% { transform: translate(-50%, 0) scale(0.5); opacity: 0; }
+        14% { transform: translate(-50%, -24px) scale(1.25); opacity: 1; }
+        80% { transform: translate(-50%, -150px) scale(1.0); opacity: 1; }
+        100% { transform: translate(-50%, -205px) scale(0.85); opacity: 0; }
+      }
+      .reaction-burst {
+        position: fixed;
+        bottom: 18%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        animation: reactionFloat 1.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+      }
+      .reaction-burst-emoji {
+        font-size: 2.8rem;
+        line-height: 1;
+      }
+      .reaction-burst-tag {
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(11, 16, 29, 0.86);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #f8fafc;
+        font-size: 0.68rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .profile-chip-code {
+        font-family: var(--font-mono);
+        font-size: 0.68rem;
+        color: #38bdf8;
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: rgba(56, 189, 248, 0.12);
+      }
+      .pregame-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .pregame-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        min-width: 72px;
+      }
+      .deck-right-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .profile-sub-note {
+        font-size: 0.78rem;
+        line-height: 1.45;
+        color: #94a3b8;
+        margin: 0;
+      }
+      .profile-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .profile-code-label {
+        font-size: 0.66rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #94a3b8;
+      }
+      .profile-quick-stats {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 12px;
+        border-radius: 10px;
+        background: rgba(2, 6, 23, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 0.76rem;
+        color: #cbd5e1;
+      }
+      .profile-quick-stats strong {
+        color: #7dd3fc;
+        font-family: var(--font-mono);
+      }
+      .profile-feedback {
+        font-size: 0.76rem;
+        min-height: 1.1em;
+        color: #7dd3fc;
+      }
+      .profile-feedback.error {
+        color: #fca5a5;
+      }
+      .history-modal-card {
+        max-width: 680px;
+      }
+      .history-tab {
+        height: 32px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(15, 23, 42, 0.72);
+        color: #cbd5e1;
+        font-family: var(--font-ui);
+        font-size: 0.76rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      }
+      .history-tab.active {
+        background: rgba(56, 189, 248, 0.22);
+        border-color: rgba(56, 189, 248, 0.6);
+        color: #e0f2fe;
+      }
+      .history-confirm-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 9px 12px;
+        margin-bottom: 10px;
+        border-radius: 10px;
+        background: rgba(127, 29, 29, 0.35);
+        border: 1px solid rgba(248, 113, 113, 0.45);
+        font-size: 0.78rem;
+        color: #fecaca;
+      }
+      .danger-ghost {
+        border-color: rgba(248, 113, 113, 0.55) !important;
+        color: #fca5a5 !important;
+      }
+      .history-empty {
+        text-align: center;
+        padding: 28px 16px;
+        color: #94a3b8;
+        font-size: 0.84rem;
+      }
+      .hof-metric-score {
+        color: #fde047;
+      }
+      @media (max-width: 720px) {
+        .pregame-settings-card {
+          max-width: 100%;
+        }
+        .setting-row,
+        .pregame-row {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .hof-row {
+          grid-template-columns: 28px 1fr auto;
+        }
+        .hof-metric-extra {
+          display: none;
+        }
+      }
     </style>
   </head>
   <body>
@@ -2342,10 +3184,21 @@
           <span>Anime Avatar Showroom</span>
         </div>
 
-        <button type="button" class="menu-mute-float" id="btnMenuMute" title="Sound an-/ausschalten">
-          <span id="menuMuteIcon">🔊</span>
-          <span id="menuMuteLabel">Sound An</span>
-        </button>
+        <div class="menu-top-actions">
+          <button type="button" class="menu-chip-btn" id="btnOpenProfile" title="Profil & Wiederherstellungs-Code">
+            <span id="menuProfileEmoji">🔥</span>
+            <span id="menuProfileName">Spieler</span>
+            <span class="profile-chip-code" id="menuProfileCode">AB-0000</span>
+          </button>
+          <button type="button" class="menu-chip-btn" id="btnOpenMenuHistory" title="Match-Verlauf & Hall of Fame">
+            <span>🏆</span>
+            <span>Statistik</span>
+          </button>
+          <button type="button" class="menu-mute-float" id="btnMenuMute" title="Sound an-/ausschalten">
+            <span id="menuMuteIcon">🔊</span>
+            <span id="menuMuteLabel">Sound An</span>
+          </button>
+        </div>
       </div>
 
       <main class="menu-hero-column">
@@ -2366,6 +3219,34 @@
           Zieh jede Runde aus zufälligen Anime-Vorlagen das stärkste Teil für deinen 3D-Avatar und stell dich am Ende dem Urteil von Schratz-AI.
         </p>
 
+        <div class="pregame-settings-card" id="menuPregameSettings" aria-label="Match-Einstellungen vor dem Start">
+          <div class="pregame-row">
+            <span class="pregame-label">Modus</span>
+            <div class="seg-group" role="group" aria-label="Charakter-Modus">
+              <button type="button" class="seg-btn active" data-pregame-filter="all">Alle (112)</button>
+              <button type="button" class="seg-btn" data-pregame-filter="male">Männlich (65)</button>
+              <button type="button" class="seg-btn" data-pregame-filter="female">Weiblich (47)</button>
+            </div>
+          </div>
+          <div class="pregame-row">
+            <span class="pregame-label">Pick-Timer</span>
+            <div class="seg-group" role="group" aria-label="Pick-Timer">
+              <button type="button" class="seg-btn active" data-pregame-timer="0">Aus</button>
+              <button type="button" class="seg-btn" data-pregame-timer="15">15s</button>
+              <button type="button" class="seg-btn" data-pregame-timer="20">20s</button>
+              <button type="button" class="seg-btn" data-pregame-timer="30">30s</button>
+            </div>
+          </div>
+          <div class="pregame-row">
+            <span class="pregame-label">Serie</span>
+            <div class="seg-group" role="group" aria-label="Rematch-Serie">
+              <button type="button" class="seg-btn active" data-pregame-series="1">Einzel</button>
+              <button type="button" class="seg-btn" data-pregame-series="2">Best of 3</button>
+              <button type="button" class="seg-btn" data-pregame-series="3">First to 3</button>
+            </div>
+          </div>
+        </div>
+
         <div class="menu-buttons">
           <button type="button" class="menu-btn primary" id="btnStartGame">
             <span>Match starten</span>
@@ -2377,7 +3258,11 @@
           </button>
           <button type="button" class="menu-btn secondary" id="btnOpenGallery">
             <span>Charakter-Übersicht</span>
-            <span class="menu-btn-meta">65</span>
+            <span class="menu-btn-meta">112</span>
+          </button>
+          <button type="button" class="menu-btn secondary" id="btnOpenHistory">
+            <span>Verlauf &amp; Hall of Fame</span>
+            <span class="menu-btn-meta">Top</span>
           </button>
           <button type="button" class="menu-btn secondary gold-hover" id="btnOpenTraining">
             <span>Schratz-AI Regeln</span>
@@ -2387,11 +3272,11 @@
       </main>
 
       <div class="menu-bottom-meta">
-        <span>65 Charaktere</span>
+        <span>112 Charaktere</span>
         <span aria-hidden="true">·</span>
         <span>5 Slots</span>
         <span aria-hidden="true">·</span>
-        <span>1× Neu würfeln / Runde</span>
+        <span>1× Neu würfeln / Match</span>
       </div>
     </div>
 
@@ -2399,7 +3284,7 @@
     <div class="modal-overlay" id="galleryModal">
       <div class="modal-card">
         <div class="modal-header">
-          <h2 class="modal-title">Charakter-Übersicht · 65 Legenden</h2>
+          <h2 class="modal-title">Charakter-Übersicht · 112 Legenden</h2>
           <div style="display: flex; gap: 8px; align-items: center;">
             <button type="button" class="btn-ghost" id="btnGalleryToMenu">Menü</button>
             <button type="button" class="modal-close-btn" id="btnCloseGallery" aria-label="Schließen">✕</button>
@@ -2407,9 +3292,9 @@
         </div>
         <div class="top-actions" style="justify-content: flex-start;">
           <div class="filter-group" role="group" aria-label="Galerie Filter">
-            <button type="button" class="filter-btn active" data-gal-filter="all">Alle (65)</button>
-            <button type="button" class="filter-btn" data-gal-filter="male">Männlich (37)</button>
-            <button type="button" class="filter-btn" data-gal-filter="female">Weiblich (28)</button>
+            <button type="button" class="filter-btn active" data-gal-filter="all">Alle (112)</button>
+            <button type="button" class="filter-btn" data-gal-filter="male">Männlich (65)</button>
+            <button type="button" class="filter-btn" data-gal-filter="female">Weiblich (47)</button>
           </div>
         </div>
         <div class="modal-body">
@@ -2427,6 +3312,98 @@
       </div>
       <button type="button" class="btn-ghost" id="btnViewerNext">Weiter</button>
       <button type="button" class="btn-ghost accent-cyan" id="btnBackToGallery">Zur Liste</button>
+    </div>
+
+    <!-- Soft-Profile Modal (no forced login) -->
+    <div class="modal-overlay" id="profileModal">
+      <div class="modal-card profile-modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title">Dein Soft-Profil</h2>
+          <button type="button" class="modal-close-btn" id="btnCloseProfile" aria-label="Schließen">✕</button>
+        </div>
+        <div class="modal-body" style="display: flex; flex-direction: column; gap: 14px;">
+          <p class="profile-sub-note" id="profileWelcomeNote">
+            Kein Login nötig: Dein Name, Emoji und dein Profil-Code werden lokal gespeichert und für Online-Matches, Votes, Reroll-Limit &amp; Verlauf genutzt.
+          </p>
+
+          <div class="profile-field">
+            <label class="training-label" for="inputProfileName">Spielername</label>
+            <input type="text" id="inputProfileName" class="profile-input" maxlength="18" placeholder="z. B. GojoFan" autocomplete="nickname" />
+          </div>
+
+          <div class="profile-field">
+            <span class="training-label">Avatar-Emoji</span>
+            <div class="emoji-picker-row" id="profileEmojiPicker" role="group" aria-label="Avatar-Emoji wählen">
+              <button type="button" class="emoji-opt active" data-emoji="🔥">🔥</button>
+              <button type="button" class="emoji-opt" data-emoji="⚡">⚡</button>
+              <button type="button" class="emoji-opt" data-emoji="👑">👑</button>
+              <button type="button" class="emoji-opt" data-emoji="💀">💀</button>
+              <button type="button" class="emoji-opt" data-emoji="🗡️">🗡️</button>
+              <button type="button" class="emoji-opt" data-emoji="🌸">🌸</button>
+              <button type="button" class="emoji-opt" data-emoji="👁️">👁️</button>
+              <button type="button" class="emoji-opt" data-emoji="🦊">🦊</button>
+            </div>
+          </div>
+
+          <div class="profile-code-box">
+            <div>
+              <div class="profile-code-label">Dein Profil-Code (Wiederherstellung)</div>
+              <div class="profile-code-value" id="profileCodeDisplay">AB-0000</div>
+            </div>
+            <button type="button" class="btn-ghost accent-cyan" id="btnCopyProfileCode">Code kopieren</button>
+          </div>
+
+          <div class="profile-field">
+            <label class="training-label" for="inputRestoreProfileCode">Profil wiederherstellen</label>
+            <div class="profile-restore-row">
+              <input type="text" id="inputRestoreProfileCode" class="profile-input" maxlength="12" placeholder="AB-7F92" autocomplete="off" spellcheck="false" />
+              <button type="button" class="btn-ghost" id="btnRestoreProfile">Übernehmen</button>
+            </div>
+          </div>
+
+          <div class="profile-quick-stats" id="profileQuickStats">
+            <span>Matches: <strong id="profStatMatches">0</strong></span>
+            <span>Siege: <strong id="profStatWins">0</strong></span>
+            <span>Top-Score: <strong id="profStatBest">--</strong></span>
+          </div>
+
+          <div class="profile-feedback" id="profileFeedback" role="status" aria-live="polite"></div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 10px;">
+            <button type="button" class="menu-btn primary" id="btnSaveProfile" style="height: 40px; min-width: 170px; font-size: 0.96rem; justify-content: center;">
+              Profil speichern
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Match History & Hall of Fame Modal -->
+    <div class="modal-overlay" id="historyModal">
+      <div class="modal-card history-modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title">Verlauf &amp; Hall of Fame</h2>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn-ghost" id="btnClearHistory">Verlauf leeren</button>
+            <button type="button" class="modal-close-btn" id="btnCloseHistory" aria-label="Schließen">✕</button>
+          </div>
+        </div>
+        <div class="history-tabs" role="tablist" aria-label="Statistik-Ansicht">
+          <button type="button" class="history-tab active" data-history-tab="recent" role="tab" aria-selected="true">Letzte Battles</button>
+          <button type="button" class="history-tab" data-history-tab="hof" role="tab" aria-selected="false">Top-Aura-Ranking</button>
+        </div>
+        <div class="history-confirm-bar" id="historyClearConfirm" style="display: none;">
+          <span>Gesamten lokalen Verlauf wirklich löschen?</span>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn-ghost" id="btnCancelClearHistory">Abbrechen</button>
+            <button type="button" class="btn-ghost danger-ghost" id="btnConfirmClearHistory">Löschen</button>
+          </div>
+        </div>
+        <div class="modal-body" id="historyModalBody">
+          <div class="history-list" id="historyRecentList"></div>
+          <div class="history-list" id="historyHofList" style="display: none;"></div>
+        </div>
+      </div>
     </div>
 
     <!-- Jury Training Modal -->
@@ -2451,6 +3428,7 @@
           <p class="training-hint">
             Diese Regeln werden direkt an Schratz-AI beim End-Ranking übergeben.
           </p>
+          <p class="training-hint" id="savedVotesHint" style="color: #93c5fd;"></p>
           <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
             <button type="button" class="btn-ghost accent-cyan" id="btnSaveTraining">Regeln speichern</button>
           </div>
@@ -2512,6 +3490,38 @@
             </div>
           </div>
 
+          <div class="lobby-settings-box" id="lobbySettingsBox">
+            <div class="lobby-settings-head">
+              <span>Match-Regeln vor Start</span>
+              <span class="lobby-settings-role" id="lobbySettingsRole">Host wählt</span>
+            </div>
+            <div class="pregame-row">
+              <span class="pregame-label">Modus</span>
+              <div class="seg-group" role="group" aria-label="Lobby Charakter-Modus">
+                <button type="button" class="seg-btn active" data-lobby-filter="all">Alle (112)</button>
+                <button type="button" class="seg-btn" data-lobby-filter="male">Männlich (65)</button>
+                <button type="button" class="seg-btn" data-lobby-filter="female">Weiblich (47)</button>
+              </div>
+            </div>
+            <div class="pregame-row">
+              <span class="pregame-label">Timer</span>
+              <div class="seg-group" role="group" aria-label="Lobby Pick-Timer">
+                <button type="button" class="seg-btn active" data-lobby-timer="0">Aus</button>
+                <button type="button" class="seg-btn" data-lobby-timer="15">15s</button>
+                <button type="button" class="seg-btn" data-lobby-timer="20">20s</button>
+                <button type="button" class="seg-btn" data-lobby-timer="30">30s</button>
+              </div>
+            </div>
+            <div class="pregame-row">
+              <span class="pregame-label">Serie</span>
+              <div class="seg-group" role="group" aria-label="Lobby Rematch-Serie">
+                <button type="button" class="seg-btn active" data-lobby-series="1">Einzel</button>
+                <button type="button" class="seg-btn" data-lobby-series="2">Best of 3</button>
+                <button type="button" class="seg-btn" data-lobby-series="3">First to 3</button>
+              </div>
+            </div>
+          </div>
+
           <div class="online-presence-list">
             <div class="presence-slot host" id="presenceHostSlot">
               <span><strong style="color: var(--p1-cyan);">Spieler 1</strong> · Host</span>
@@ -2521,6 +3531,14 @@
               <span><strong style="color: var(--p2-magenta);">Spieler 2</strong> · Gast</span>
               <span class="presence-slot-state" id="presenceGuestState">Wartet …</span>
             </div>
+          </div>
+
+          <div class="reaction-bar" aria-label="Schnell-Reaktionen">
+            <span class="reaction-bar-label">Reaktion</span>
+            <button type="button" class="reaction-btn" data-reaction="🔥" aria-label="Feuer senden">🔥</button>
+            <button type="button" class="reaction-btn" data-reaction="💀" aria-label="Totenkopf senden">💀</button>
+            <button type="button" class="reaction-btn" data-reaction="👑" aria-label="Krone senden">👑</button>
+            <button type="button" class="reaction-btn" data-reaction="🤯" aria-label="Mindblown senden">🤯</button>
           </div>
 
           <div class="online-feedback" id="onlineFeedback" role="status" aria-live="polite"></div>
@@ -2560,6 +3578,7 @@
 
         <div class="turn-banner p1" id="turnBanner">
           <span id="turnBannerText">Runde 1 · Spieler 1</span>
+          <span class="pick-timer-badge" id="pickTimerBadge" style="display: none;">20s</span>
         </div>
       </div>
 
@@ -2569,11 +3588,13 @@
           <span id="onlineHudText">OFFLINE</span>
         </button>
 
-        <div class="filter-group" role="group" aria-label="Charakter-Filter">
-          <button type="button" class="filter-btn active" data-filter="all">Alle (65)</button>
-          <button type="button" class="filter-btn" data-filter="male">Männlich (37)</button>
-          <button type="button" class="filter-btn" data-filter="female">Weiblich (28)</button>
-        </div>
+        <span class="series-score-badge" id="seriesScoreBadge" style="display: none;" title="Serienstand">
+          <span id="seriesScoreText">0 : 0</span>
+        </span>
+
+        <span class="mode-locked-badge" id="matchModeBadge" title="Modus ist während des Matches gesperrt">
+          🔒 <span id="matchModeBadgeText">Alle (112)</span>
+        </span>
 
         <button type="button" class="btn-ghost" id="btnBackToMenuTop" title="Zurück zum Hauptmenü">Menü</button>
 
@@ -2590,7 +3611,7 @@
     <!-- Player 1 Status Card (Left) -->
     <aside class="player-card left active-p1" id="cardP1">
       <div class="player-card-header">
-        <span class="player-tag cyan">Spieler 1</span>
+        <span class="player-tag cyan" id="p1TagLabel">Spieler 1</span>
         <span class="player-score-meta" id="badgeP1">0 / 5</span>
       </div>
 
@@ -2621,7 +3642,7 @@
     <!-- Player 2 Status Card (Right) -->
     <aside class="player-card right" id="cardP2">
       <div class="player-card-header">
-        <span class="player-tag magenta">Spieler 2</span>
+        <span class="player-tag magenta" id="p2TagLabel">Spieler 2</span>
         <span class="player-score-meta" id="badgeP2">0 / 5</span>
       </div>
 
@@ -2711,10 +3732,14 @@
           </div>
         </div>
 
-        <button type="button" class="reroll-btn" id="btnReroll" title="Neuen zufälligen Charakter ziehen (1× pro Runde)">
-          <span id="rerollLabel">Neu würfeln</span>
-          <span class="reroll-count-chip" id="rerollCountChip">1/1</span>
-        </button>
+        <div class="deck-right-controls">
+          <span class="deck-turn-pill is-your-turn" id="deckTurnPill">DU BIST DRAN!</span>
+          <span class="pick-timer-badge" id="deckTimerBadge" style="display: none;">20s</span>
+          <button type="button" class="reroll-btn" id="btnReroll" title="Neuen zufälligen Charakter ziehen (1× pro Match)">
+            <span id="rerollLabel">Neu würfeln</span>
+            <span class="reroll-count-chip" id="rerollCountChip">1/1</span>
+          </button>
+        </div>
       </div>
 
       <div class="pick-parts-grid">
@@ -2810,16 +3835,19 @@
           </p>
         </div>
 
+        <div class="eval-series-banner" id="evalSeriesBanner" style="display: none;"></div>
+        <div class="eval-turn-hint" id="evalTurnHint" role="status" aria-live="polite"></div>
+
         <div class="eval-action-buttons">
-          <button type="button" class="eval-btn p1-win" id="btnP1Win">Spieler 1 gewinnt</button>
+          <button type="button" class="eval-btn p1-win" id="btnP1Win">Stimme: Spieler 1</button>
           <div style="display: flex; flex-direction: column; gap: 6px;">
             <button type="button" class="eval-btn ai-judge" id="btnAIJudge" style="width: 100%;">Schratz-AI fragen</button>
             <button type="button" class="eval-btn cancel-ai" id="btnCancelAI" style="display: none; width: 100%;">Abbrechen</button>
           </div>
-          <button type="button" class="eval-btn p2-win" id="btnP2Win">Spieler 2 gewinnt</button>
+          <button type="button" class="eval-btn p2-win" id="btnP2Win">Stimme: Spieler 2</button>
         </div>
 
-        <!-- AI Verdict Area -->
+        <!-- AI Verdict Area (strictly frozen once generated, decoupled from player votes) -->
         <div class="ai-verdict-box" id="aiVerdictBox">
           <div class="ai-verdict-title">
             <span id="aiVerdictHeading">Schratz-AI Urteil</span>
@@ -2845,6 +3873,35 @@
           </div>
 
           <div class="ai-verdict-footer" id="aiVerdictFooter"></div>
+          <div class="ai-status-note" id="aiStatusNote" role="status" aria-live="polite"></div>
+        </div>
+
+        <!-- Separate Player Voting Area (never overwrites AI rating) -->
+        <div class="player-vote-box" id="playerVoteBox">
+          <div class="player-vote-head">
+            <span id="playerVoteHeading">Spieler-Wertung</span>
+            <span class="ai-verdict-mode" id="playerVoteMeta">0 Stimmen</span>
+          </div>
+          <div class="vote-tally-row">
+            <div class="vote-pill p1" id="votePillP1">
+              <span>Spieler 1</span>
+              <span class="vote-pill-count" id="voteCountP1">0</span>
+            </div>
+            <div class="vote-pill p2" id="votePillP2">
+              <span>Spieler 2</span>
+              <span class="vote-pill-count" id="voteCountP2">0</span>
+            </div>
+          </div>
+          <div class="vote-voters-list" id="voteVotersList"></div>
+          <div class="vote-result-line" id="playerVoteResult">Noch keine Stimme abgegeben.</div>
+        </div>
+
+        <div class="reaction-bar" aria-label="Schnell-Reaktionen im Finale">
+          <span class="reaction-bar-label">Reaktion</span>
+          <button type="button" class="reaction-btn" data-reaction="🔥" aria-label="Feuer senden">🔥</button>
+          <button type="button" class="reaction-btn" data-reaction="💀" aria-label="Totenkopf senden">💀</button>
+          <button type="button" class="reaction-btn" data-reaction="👑" aria-label="Krone senden">👑</button>
+          <button type="button" class="reaction-btn" data-reaction="🤯" aria-label="Mindblown senden">🤯</button>
         </div>
 
         <div class="post-eval-actions" id="postEvalActions">
@@ -2853,11 +3910,15 @@
         </div>
 
         <div class="eval-reset-bar">
+          <button type="button" class="btn-ghost" id="btnHistoryFromEval">Verlauf &amp; Hall of Fame</button>
           <button type="button" class="btn-ghost" id="btnTrainingFromEval">Schratz-AI Regeln</button>
           <button type="button" class="btn-ghost" id="btnNewMatchModal">Neues Match starten</button>
         </div>
       </div>
     </div>
+
+    <!-- Reaction Floating Burst Layer -->
+    <div class="reaction-layer" id="reactionLayer" aria-hidden="true"></div>
 
     <!-- WebGL Fallback -->
     <div class="fallback-banner" id="webglFallback" role="alert">
@@ -2897,10 +3958,10 @@
       })();
 
       /* ----------------------------------------------------------------------
-       * 2. Roster Data & Character Info (65 Characters from characters.js)
+       * 2. Roster Data & Character Info (113 Characters from characters.js)
        * -------------------------------------------------------------------- */
       const ALL_CHARACTER_IDS = [
-        'guts', 'luffy', 'yoru', 'reze', 'baku', 'jinwoo', 'griffith', 'ayanokoji',
+        'guts', 'casca', 'luffy', 'yoru', 'reze', 'baku', 'jinwoo', 'griffith', 'ayanokoji',
         'johan', 'miku', 'tomie', 'toshi', 'trevor', 'rias', 'eren', 'power',
         'denji', 'anna', 'light', 'nino', 'hatsune', 'gintoki', 'angel', 'asuka',
         'rei', 'goku', 'himeno', 'killy', 'aki', 'eri', 'alya', 'friend',
@@ -2909,7 +3970,12 @@
         'mikasa', 'levi', 'shinobu', 'rengoku', 'agni',
         'kakashi', 'meguna', 'brook', 'bojack', 'farnese',
         'sadakiyo', 'tsunade', 'tobi', 'orihime', 'marin',
-        'roshi', 'robin', 'misa', 'ryuk', 'gaara'
+        'roshi', 'robin', 'misa', 'ryuk', 'gaara',
+        'nanami', 'eris', 'nobara', 'shoko', 'kallen',
+        'touka', 'okarun', 'aizen', 'cibo', 'kano', 'madara', 'momo', 'yoruichi', 'lawliet',
+        'rebel', 'chopper', 'grimmer', 'musashi', 'cc', 'kobeni', 'emanon', 'eva', 'elinalise', 'linia',
+        'ichigo', 'yuji', 'nakoshi', 'sasuke', 'askeladd', 'zeke', 'bulma', 'ginko', 'mello', 'souichi',
+        'itsuki', 'kanna', 'kenji', 'tenma', 'lelouch', 'rudeus', 'nana', 'zoro', 'sanji', 'saitama', 'tanjiro', 'thorkell', 'yotsuba'
       ];
 
       const MALE_IDS = [
@@ -2919,19 +3985,30 @@
         'naruto', 'levi', 'rengoku', 'agni',
         'kakashi', 'meguna', 'brook', 'bojack',
         'sadakiyo', 'tobi',
-        'roshi', 'ryuk', 'gaara'
+        'roshi', 'ryuk', 'gaara',
+        'nanami',
+        'okarun', 'aizen', 'kano', 'madara', 'lawliet',
+        'rebel', 'chopper', 'grimmer', 'musashi',
+        'ichigo', 'yuji', 'nakoshi', 'sasuke', 'askeladd', 'zeke', 'ginko', 'mello', 'souichi',
+        'kenji', 'tenma', 'lelouch', 'rudeus', 'zoro', 'sanji', 'saitama', 'tanjiro', 'thorkell'
       ];
 
       const FEMALE_IDS = [
-        'yoru', 'reze', 'miku', 'tomie', 'rias', 'power', 'anna', 'nino',
+        'casca', 'yoru', 'reze', 'miku', 'tomie', 'rias', 'power', 'anna', 'nino',
         'hatsune', 'asuka', 'rei', 'himeno', 'eri', 'alya', 'misato', 'frieren',
         'makima', 'fern', 'sakura', 'nami', 'mikasa', 'shinobu', 'farnese',
         'tsunade', 'orihime', 'marin',
-        'robin', 'misa'
+        'robin', 'misa',
+        'eris', 'nobara', 'shoko', 'kallen',
+        'touka', 'cibo', 'momo', 'yoruichi',
+        'cc', 'kobeni', 'emanon', 'eva', 'elinalise', 'linia',
+        'bulma',
+        'itsuki', 'kanna', 'nana', 'yotsuba'
       ];
 
       const CHARACTER_INFO = {
         guts: { name: 'Guts', series: 'Berserk', color: '#dc2626' },
+        casca: { name: 'Casca', series: 'Berserk', color: '#b91c1c' },
         luffy: { name: 'Ruffy', series: 'One Piece', color: '#f97316' },
         yoru: { name: 'Yoru', series: 'Chainsaw Man', color: '#b91c1c' },
         reze: { name: 'Reze', series: 'Chainsaw Man', color: '#9333ea' },
@@ -2996,6 +4073,53 @@
         misa: { name: 'Misa Amane', series: 'Death Note', color: '#e11d48' },
         ryuk: { name: 'Ryuk', series: 'Death Note', color: '#6366f1' },
         gaara: { name: 'Gaara', series: 'Naruto Shippuden', color: '#b91c1c' },
+        nanami: { name: 'Kento Nanami', series: 'Jujutsu Kaisen', color: '#eab308' },
+        eris: { name: 'Eris Greyrat', series: 'Mushoku Tensei', color: '#dc2626' },
+        nobara: { name: 'Nobara Kugisaki', series: 'Jujutsu Kaisen', color: '#ea580c' },
+        shoko: { name: 'Shoko Ieiri', series: 'Jujutsu Kaisen', color: '#cbd5e1' },
+        kallen: { name: 'Kallen Stadtfield', series: 'Code Geass', color: '#e11d48' },
+        touka: { name: 'Touka Kirishima', series: 'Tokyo Ghoul', color: '#6366f1' },
+        okarun: { name: 'Okarun (Turbo)', series: 'Dandadan', color: '#ef4444' },
+        aizen: { name: 'Sosuke Aizen', series: 'Bleach', color: '#a855f7' },
+        cibo: { name: 'Cibo', series: 'BLAME!', color: '#38bdf8' },
+        kano: { name: 'Hiroshi Kano', series: 'Freesia', color: '#94a3b8' },
+        madara: { name: 'Madara Uchiha', series: 'Naruto Shippuden', color: '#dc2626' },
+        momo: { name: 'Momo Ayase', series: 'Dandadan', color: '#f472b6' },
+        yoruichi: { name: 'Yoruichi Shihoin', series: 'Bleach', color: '#f97316' },
+        lawliet: { name: 'L (Lawliet)', series: 'Death Note', color: '#64748b' },
+        rebel: { name: 'Mon', series: 'The World Is Mine', color: '#475569' },
+        chopper: { name: 'Tony Tony Chopper', series: 'One Piece', color: '#f43f5e' },
+        grimmer: { name: 'Wolfgang Grimmer', series: 'Monster', color: '#a78bfa' },
+        musashi: { name: 'Miyamoto Musashi', series: 'Vagabond', color: '#e2e8f0' },
+        cc: { name: 'C.C.', series: 'Code Geass', color: '#84cc16' },
+        kobeni: { name: 'Kobeni Higashiyama', series: 'Chainsaw Man', color: '#ef4444' },
+        emanon: { name: 'Emanon', series: 'Memories of Emanon', color: '#a3a380' },
+        eva: { name: 'Eva Heinemann', series: 'Monster', color: '#c084fc' },
+        elinalise: { name: 'Elinalise Dragonroad', series: 'Mushoku Tensei', color: '#f59e0b' },
+        linia: { name: 'Linia Dedoldia', series: 'Mushoku Tensei', color: '#e11d48' },
+        ichigo: { name: 'Ichigo Kurosaki', series: 'Bleach', color: '#f97316' },
+        yuji: { name: 'Yuji Itadori', series: 'Jujutsu Kaisen', color: '#fb7185' },
+        nakoshi: { name: 'Susumu Nakoshi', series: 'Homunculus', color: '#64748b' },
+        sasuke: { name: 'Sasuke Uchiha', series: 'Naruto Shippuden', color: '#6366f1' },
+        askeladd: { name: 'Askeladd', series: 'Vinland Saga', color: '#eab308' },
+        zeke: { name: 'Zeke Yeager', series: 'Attack on Titan', color: '#ca8a04' },
+        bulma: { name: 'Bulma', series: 'Dragon Ball', color: '#06b6d4' },
+        ginko: { name: 'Ginko', series: 'Mushishi', color: '#10b981' },
+        mello: { name: 'Mello', series: 'Death Note', color: '#b91c1c' },
+        souichi: { name: 'Souichi Tsujii', series: 'Junji Ito', color: '#e2e8f0' },
+        itsuki: { name: 'Itsuki Nakano', series: 'Quintessential Quintuplets', color: '#f43f5e' },
+        kanna: { name: 'Kanna Endo', series: '20th Century Boys', color: '#3b82f6' },
+        kenji: { name: 'Kenji Endo', series: '20th Century Boys', color: '#0284c7' },
+        tenma: { name: 'Kenzo Tenma', series: 'Monster', color: '#64748b' },
+        lelouch: { name: 'Lelouch vi Britannia', series: 'Code Geass', color: '#6366f1' },
+        rudeus: { name: 'Rudeus Greyrat', series: 'Mushoku Tensei', color: '#10b981' },
+        nana: { name: 'Nana Osaki', series: 'NANA', color: '#e11d48' },
+        zoro: { name: 'Roronoa Zoro', series: 'One Piece', color: '#16a34a' },
+        sanji: { name: 'Sanji', series: 'One Piece', color: '#facc15' },
+        saitama: { name: 'Saitama', series: 'One Punch Man', color: '#eab308' },
+        tanjiro: { name: 'Tanjiro Kamado', series: 'Demon Slayer', color: '#22c55e' },
+        thorkell: { name: 'Thorkell', series: 'Vinland Saga', color: '#d97706' },
+        yotsuba: { name: 'Yotsuba Nakano', series: 'Quintessential Quintuplets', color: '#84cc16' },
       };
 
       function getCharMonogram(info) {
@@ -3033,9 +4157,256 @@
         lightingMood: 'showroom',
         aiJudging: false,
         winner: null,
+        matchId: '',
         rerollsLeft: { 1: 1, 2: 1 },
+        localVotes: {},
         isSpinning: false,
+        timerSec: 0,
+        seriesTarget: 1,
+        seriesScore: { 1: 0, 2: 0 },
+        seriesAwardedMatchId: null,
       };
+
+      /* ----------------------------------------------------------------------
+       * 3a. Score Formatting, Persistent Match Reroll Limiter & Few-Shot Store
+       * -------------------------------------------------------------------- */
+      const REROLL_STORAGE_KEY = 'fitbattle_reroll_state';
+      const PLAYER_VOTES_KEY = 'fitbattle_player_votes';
+      const MAX_STORED_REROLL_MATCHES = 20;
+      const MAX_STORED_VOTES = 30;
+      const FEW_SHOT_VOTE_LIMIT = 15;
+
+      function round1(val, fallback = 5.0) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return fallback;
+        return Math.max(1.0, Math.min(10.0, Math.round(num * 10) / 10));
+      }
+
+      function formatScore(val) {
+        return round1(val).toFixed(1).replace('.', ',');
+      }
+
+      function createMatchId(prefix = 'm') {
+        if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+          return `${prefix}_${crypto.randomUUID().slice(0, 12)}`;
+        }
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+      }
+
+      gameState.matchId = createMatchId('local');
+
+      function readJsonStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed ?? fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function writeJsonStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+
+      function loadRerollMap() {
+        const map = readJsonStorage(REROLL_STORAGE_KEY, {});
+        return map && typeof map === 'object' && !Array.isArray(map) ? map : {};
+      }
+
+      const PROFILE_STORAGE_KEY = 'fitbattle_player_profile';
+      const PREGAME_SETTINGS_KEY = 'fitbattle_pregame_settings';
+      const MATCH_HISTORY_KEY = 'fitbattle_match_history';
+      const MAX_HISTORY_ENTRIES = 60;
+      const VALID_PROFILE_EMOJIS = ['🔥', '⚡', '👑', '💀', '🗡️', '🌸', '👁️', '🦊'];
+
+      function generateProfileCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let out = '';
+        const bytes = new Uint8Array(4);
+        if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+          crypto.getRandomValues(bytes);
+        } else {
+          for (let i = 0; i < 4; i++) bytes[i] = Math.floor(Math.random() * 256);
+        }
+        for (let i = 0; i < 4; i++) out += chars[bytes[i] % chars.length];
+        return `AB-${out}`;
+      }
+
+      function normalizeProfileCode(raw) {
+        const cleaned = String(raw || '').toUpperCase().replace(/[^A-Z0-9-]/g, '');
+        if (/^AB-[A-Z0-9]{4,8}$/.test(cleaned)) return cleaned;
+        const bare = cleaned.replace(/-/g, '');
+        if (bare.startsWith('AB') && bare.length >= 6) return `AB-${bare.slice(2, 10)}`;
+        if (bare.length >= 4) return `AB-${bare.slice(0, 8)}`;
+        return '';
+      }
+
+      function loadOrCreateProfile() {
+        const stored = readJsonStorage(PROFILE_STORAGE_KEY, null);
+        if (stored && typeof stored === 'object' && stored.playerId) {
+          return {
+            playerId: normalizeProfileCode(stored.playerId) || generateProfileCode(),
+            name: String(stored.name || 'Spieler').trim().slice(0, 18) || 'Spieler',
+            emoji: VALID_PROFILE_EMOJIS.includes(stored.emoji) ? stored.emoji : '🔥',
+            hasCustomized: Boolean(stored.hasCustomized),
+            savedAt: Number(stored.savedAt) || Date.now(),
+          };
+        }
+        const fresh = {
+          playerId: generateProfileCode(),
+          name: 'Spieler',
+          emoji: '🔥',
+          hasCustomized: false,
+          savedAt: Date.now(),
+        };
+        writeJsonStorage(PROFILE_STORAGE_KEY, fresh);
+        return fresh;
+      }
+
+      let playerProfile = loadOrCreateProfile();
+
+      function loadPregameSettings() {
+        const saved = readJsonStorage(PREGAME_SETTINGS_KEY, {});
+        const filter = ['all', 'male', 'female'].includes(saved?.filter) ? saved.filter : 'all';
+        const timerSec = [0, 15, 20, 30].includes(Number(saved?.timerSec)) ? Number(saved.timerSec) : 0;
+        const seriesTarget = [1, 2, 3].includes(Number(saved?.seriesTarget)) ? Number(saved.seriesTarget) : 1;
+        return { filter, timerSec, seriesTarget };
+      }
+
+      const pregameSettings = loadPregameSettings();
+      gameState.filter = pregameSettings.filter;
+      gameState.timerSec = pregameSettings.timerSec;
+      gameState.seriesTarget = pregameSettings.seriesTarget;
+
+      function persistPregameSettings() {
+        writeJsonStorage(PREGAME_SETTINGS_KEY, {
+          filter: pregameSettings.filter,
+          timerSec: pregameSettings.timerSec,
+          seriesTarget: pregameSettings.seriesTarget,
+        });
+      }
+
+      function getModeLabel(filterVal) {
+        if (filterVal === 'male') return 'Männlich (65)';
+        if (filterVal === 'female') return 'Weiblich (47)';
+        return 'Alle (112)';
+      }
+
+      function getSeriesLabel(target) {
+        if (target === 2) return 'Bo3';
+        if (target === 3) return 'FT3';
+        return 'Einzel';
+      }
+
+      function getRerollSeatKey(playerNum, isOnlineMode = (netMode === 'online')) {
+        const seat = playerNum === 2 ? 2 : 1;
+        if (isOnlineMode) {
+          const sess = netSync.getSession();
+          const pid = playerProfile?.playerId || sess?.playerId || '';
+          const myNum = getLocalPlayerNumber();
+          if (seat === myNum && pid) {
+            return `online:${seat}:${pid}`;
+          }
+          return `online:${seat}`;
+        }
+        return `local:${seat}`;
+      }
+
+      function hasUsedReroll(matchId, playerNum, isOnlineMode = (netMode === 'online')) {
+        if (!matchId) return false;
+        const map = loadRerollMap();
+        const entry = map[matchId];
+        if (!entry || typeof entry !== 'object') return false;
+        const seatKey = getRerollSeatKey(playerNum, isOnlineMode);
+        return Boolean(entry[seatKey] || entry[`seat:${playerNum === 2 ? 2 : 1}`]);
+      }
+
+      function markRerollUsed(matchId, playerNum, isOnlineMode = (netMode === 'online')) {
+        if (!matchId) return;
+        const map = loadRerollMap();
+        const entry = map[matchId] && typeof map[matchId] === 'object' ? { ...map[matchId] } : {};
+        entry[getRerollSeatKey(playerNum, isOnlineMode)] = true;
+        entry[`seat:${playerNum === 2 ? 2 : 1}`] = true;
+        entry._ts = Date.now();
+        map[matchId] = entry;
+
+        const keys = Object.keys(map);
+        if (keys.length > MAX_STORED_REROLL_MATCHES) {
+          keys
+            .sort((a, b) => (Number(map[a]?._ts) || 0) - (Number(map[b]?._ts) || 0))
+            .slice(0, keys.length - MAX_STORED_REROLL_MATCHES)
+            .forEach((k) => delete map[k]);
+        }
+        writeJsonStorage(REROLL_STORAGE_KEY, map);
+      }
+
+      function compactSlotsForVote(slots) {
+        const out = {};
+        for (const k of ['head', 'hair', 'torso', 'arms', 'legs']) {
+          const id = slots?.[k];
+          out[k] = id ? (CHARACTER_INFO[id]?.name || String(id)) : 'offen';
+        }
+        return out;
+      }
+
+      function loadPlayerVotes() {
+        const arr = readJsonStorage(PLAYER_VOTES_KEY, []);
+        return Array.isArray(arr) ? arr : [];
+      }
+
+      function savePlayerVote(entry) {
+        if (!entry || (entry.winner !== 'p1' && entry.winner !== 'p2')) return;
+        const matchId = String(entry.matchId || '').slice(0, 48);
+        const voterId = String(entry.voterId || '').slice(0, 48);
+        if (!matchId || !voterId) return;
+
+        const list = loadPlayerVotes();
+        const dedupeKey = `${matchId}::${voterId}`;
+        if (list.some((item) => `${item?.matchId}::${item?.voterId}` === dedupeKey)) {
+          return;
+        }
+        list.push({
+          matchId,
+          voterId,
+          winner: entry.winner,
+          filter: ['all', 'male', 'female'].includes(entry.filter) ? entry.filter : 'all',
+          mode: entry.mode === 'online' ? 'online' : 'local',
+          p1: compactSlotsForVote(entry.p1),
+          p2: compactSlotsForVote(entry.p2),
+          ts: Date.now(),
+        });
+        const trimmed = list.slice(-MAX_STORED_VOTES);
+        writeJsonStorage(PLAYER_VOTES_KEY, trimmed);
+        updateSavedVotesHint();
+      }
+
+      function getFewShotVotesForJudge() {
+        return loadPlayerVotes()
+          .filter((v) => v && (v.winner === 'p1' || v.winner === 'p2'))
+          .slice(-FEW_SHOT_VOTE_LIMIT)
+          .map((v) => ({
+            winner: v.winner,
+            filter: v.filter || 'all',
+            p1: v.p1 || {},
+            p2: v.p2 || {},
+          }));
+      }
+
+      function updateSavedVotesHint() {
+        const el = document.getElementById('savedVotesHint');
+        if (!el) return;
+        const total = loadPlayerVotes().length;
+        const used = Math.min(total, FEW_SHOT_VOTE_LIMIT);
+        el.textContent = total > 0
+          ? `Few-Shot-Speicher aktiv: ${total} gespeicherte Spieler-Votes (letzte ${used} werden an Schratz-AI übergeben).`
+          : 'Few-Shot-Speicher: Noch keine Spieler-Votes gespeichert.';
+      }
 
       /* ----------------------------------------------------------------------
        * 3b. Authoritative Online Match State & Supabase Realtime Sync
@@ -3047,10 +4418,17 @@
       const EMPTY_SLOTS = () => ({ head: null, hair: null, torso: null, arms: null, legs: null });
 
       const matchState = {
+        matchId: createMatchId('online'),
         round: 1,
         phase: 'lobby', // 'lobby' | 'spinning' | 'picking' | 'evaluation'
         activePlayer: 1, // 1 = host, 2 = guest
-        filter: 'all',
+        filter: pregameSettings.filter,
+        timerSec: pregameSettings.timerSec,
+        seriesTarget: pregameSettings.seriesTarget,
+        seriesScore: { 1: 0, 2: 0 },
+        seriesAwardedMatchId: null,
+        p1Profile: { name: 'Spieler 1', emoji: '⚡', profileId: null },
+        p2Profile: { name: 'Spieler 2', emoji: '🔥', profileId: null },
         seed: null,
         templateId: 'gojo',
         p1Parts: EMPTY_SLOTS(),
@@ -3060,8 +4438,75 @@
         p1Ready: false,
         p2Ready: false,
         verdict: null,
+        votes: {}, // { [voterId]: { player: 1|2, role: 'host'|'guest', name?, emoji?, ts } }
         spinId: 0,
       };
+
+      function getPlayerDisplay(playerNum, withEmoji = true) {
+        const p = playerNum === 2 ? 2 : 1;
+        if (netMode === 'online') {
+          const prof = p === 1 ? matchState.p1Profile : matchState.p2Profile;
+          const fallbackName = `Spieler ${p}`;
+          const name = (prof?.name || '').trim() || fallbackName;
+          const emoji = (prof?.emoji || '').trim();
+          return withEmoji && emoji ? `${emoji} ${name}` : name;
+        }
+        if (p === 1 && playerProfile?.hasCustomized) {
+          return withEmoji ? `${playerProfile.emoji} ${playerProfile.name}` : playerProfile.name;
+        }
+        return `Spieler ${p}`;
+      }
+
+      function syncProfilesFromPresence(sess) {
+        const members = Array.isArray(sess?.members) ? sess.members : [];
+        const hostMem = members.find((m) => m.role === 'host');
+        const guestMem = members.find((m) => m.role === 'guest');
+        if (hostMem) {
+          matchState.p1Profile = {
+            name: String(hostMem.displayName || 'Spieler 1').slice(0, 18),
+            emoji: String(hostMem.emoji || '⚡').slice(0, 4),
+            profileId: hostMem.profileId || null,
+          };
+        } else if (netSync.isHost()) {
+          matchState.p1Profile = {
+            name: playerProfile.name,
+            emoji: playerProfile.emoji,
+            profileId: playerProfile.playerId,
+          };
+        }
+        if (guestMem) {
+          matchState.p2Profile = {
+            name: String(guestMem.displayName || 'Spieler 2').slice(0, 18),
+            emoji: String(guestMem.emoji || '🔥').slice(0, 4),
+            profileId: guestMem.profileId || null,
+          };
+        } else if (netSync.getSession()?.role === 'guest') {
+          matchState.p2Profile = {
+            name: playerProfile.name,
+            emoji: playerProfile.emoji,
+            profileId: playerProfile.playerId,
+          };
+        }
+      }
+
+      function sanitizeVotesMap(rawVotes) {
+        const out = {};
+        if (!rawVotes || typeof rawVotes !== 'object' || Array.isArray(rawVotes)) return out;
+        for (const [key, val] of Object.entries(rawVotes)) {
+          const safeKey = String(key || '').slice(0, 64);
+          if (!safeKey || !val || typeof val !== 'object') continue;
+          const player = Number(val.player);
+          if (player !== 1 && player !== 2) continue;
+          out[safeKey] = {
+            player,
+            role: val.role === 'host' ? 'host' : 'guest',
+            name: typeof val.name === 'string' ? val.name.slice(0, 20) : '',
+            emoji: typeof val.emoji === 'string' ? val.emoji.slice(0, 4) : '',
+            ts: Number(val.ts) || Date.now(),
+          };
+        }
+        return out;
+      }
 
       function getLocalPlayerNumber() {
         if (netMode !== 'online') return gameState.activePlayer;
@@ -3075,10 +4520,17 @@
 
       function cloneMatchState() {
         return {
+          matchId: matchState.matchId,
           round: matchState.round,
           phase: matchState.phase,
           activePlayer: matchState.activePlayer,
           filter: matchState.filter,
+          timerSec: matchState.timerSec,
+          seriesTarget: matchState.seriesTarget,
+          seriesScore: { 1: Number(matchState.seriesScore?.[1]) || 0, 2: Number(matchState.seriesScore?.[2]) || 0 },
+          seriesAwardedMatchId: matchState.seriesAwardedMatchId || null,
+          p1Profile: matchState.p1Profile ? { ...matchState.p1Profile } : null,
+          p2Profile: matchState.p2Profile ? { ...matchState.p2Profile } : null,
           seed: matchState.seed,
           templateId: matchState.templateId,
           p1Parts: { ...matchState.p1Parts },
@@ -3088,26 +4540,35 @@
           p1Ready: Boolean(matchState.p1Ready),
           p2Ready: Boolean(matchState.p2Ready),
           verdict: matchState.verdict ? JSON.parse(JSON.stringify(matchState.verdict)) : null,
+          votes: sanitizeVotesMap(matchState.votes),
           spinId: matchState.spinId,
         };
       }
 
       function syncGameStateFromMatchState() {
+        gameState.matchId = matchState.matchId || gameState.matchId;
         gameState.round = Math.max(1, Math.min(5, Number(matchState.round) || 1));
         gameState.activePlayer = matchState.activePlayer === 2 ? 2 : 1;
         gameState.filter = ['all', 'male', 'female'].includes(matchState.filter) ? matchState.filter : 'all';
+        gameState.timerSec = [0, 15, 20, 30].includes(Number(matchState.timerSec)) ? Number(matchState.timerSec) : 0;
+        gameState.seriesTarget = [1, 2, 3].includes(Number(matchState.seriesTarget)) ? Number(matchState.seriesTarget) : 1;
+        gameState.seriesScore = {
+          1: Number(matchState.seriesScore?.[1]) || 0,
+          2: Number(matchState.seriesScore?.[2]) || 0,
+        };
+        gameState.seriesAwardedMatchId = matchState.seriesAwardedMatchId || null;
         gameState.currentDraftId = matchState.templateId || gameState.currentDraftId;
         gameState.p1 = { ...matchState.p1Parts };
         gameState.p2 = { ...matchState.p2Parts };
+        const p1Locked = hasUsedReroll(matchState.matchId, 1, true);
+        const p2Locked = hasUsedReroll(matchState.matchId, 2, true);
+        matchState.p1Rerolls = p1Locked ? 0 : Math.max(0, Math.min(1, Number(matchState.p1Rerolls) || 0));
+        matchState.p2Rerolls = p2Locked ? 0 : Math.max(0, Math.min(1, Number(matchState.p2Rerolls) || 0));
         gameState.rerollsLeft = {
-          1: Math.max(0, Math.min(1, Number(matchState.p1Rerolls) || 0)),
-          2: Math.max(0, Math.min(1, Number(matchState.p2Rerolls) || 0)),
+          1: matchState.p1Rerolls,
+          2: matchState.p2Rerolls,
         };
         gameState.phase = matchState.phase === 'evaluation' ? 'evaluation' : 'playing';
-
-        document.querySelectorAll('.filter-btn[data-filter]').forEach((b) => {
-          b.classList.toggle('active', b.dataset.filter === gameState.filter);
-        });
       }
 
       function createSeed() {
@@ -3476,6 +4937,32 @@
             });
             tone({ freq: 523.25, type: 'sine', start: 0.29, dur: 0.55, gain: 0.04 });
           },
+          playReroll() {
+            noiseBurst({ start: 0, dur: 0.14, filterFreq: 800, endFreq: 2800, gain: 0.032 });
+            tone({ freq: 340, endFreq: 780, type: 'triangle', start: 0, dur: 0.09, gain: 0.055 });
+            tone({ freq: 620, endFreq: 1120, type: 'sine', start: 0.07, dur: 0.12, gain: 0.045 });
+          },
+          playTimerTick(urgent = false) {
+            if (urgent) {
+              tone({ freq: 880, endFreq: 740, type: 'square', start: 0, dur: 0.055, gain: 0.028, attack: 0.003 });
+            } else {
+              tone({ freq: 640, type: 'sine', start: 0, dur: 0.032, gain: 0.016, attack: 0.003 });
+            }
+          },
+          playDrumrollReveal() {
+            const hits = 8;
+            for (let i = 0; i < hits; i++) {
+              const t = i * (0.48 / hits);
+              const f = 135 + i * 24;
+              tone({ freq: f, endFreq: f * 0.72, type: 'triangle', start: t, dur: 0.06, gain: 0.028 + i * 0.004, attack: 0.004 });
+            }
+            noiseBurst({ start: 0.05, dur: 0.45, filterFreq: 600, endFreq: 2400, gain: 0.025 });
+            tone({ freq: 523.25, endFreq: 1046.5, type: 'sine', start: 0.46, dur: 0.14, gain: 0.048 });
+          },
+          playReaction() {
+            tone({ freq: 520, endFreq: 880, type: 'sine', start: 0, dur: 0.08, gain: 0.045, attack: 0.005 });
+            tone({ freq: 980, endFreq: 1320, type: 'triangle', start: 0.04, dur: 0.09, gain: 0.03 });
+          },
         };
       })();
 
@@ -3495,27 +4982,27 @@
 
       function animateScoreCountUp(el, targetScore, delayMs = 0, onComplete = null) {
         const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const safeTarget = Math.max(1, Math.min(10, Math.round(targetScore)));
+        const safeTarget = round1(targetScore);
         el.classList.remove('pop');
         if (prefersReduced) {
-          el.textContent = `${safeTarget}/10`;
+          el.textContent = `${formatScore(safeTarget)}/10`;
           if (onComplete) onComplete();
           return;
         }
-        el.textContent = '0/10';
+        el.textContent = '0,0/10';
         window.setTimeout(() => {
           SoundManager.playRevealPop();
-          const duration = 560;
+          const duration = 580;
           const startTime = performance.now();
           function tick(now) {
             const t = Math.min(1, (now - startTime) / duration);
             const eased = 1 - Math.pow(1 - t, 3);
-            const val = Math.round(eased * safeTarget);
-            el.textContent = `${val}/10`;
+            const val = Math.round(eased * safeTarget * 10) / 10;
+            el.textContent = `${val.toFixed(1).replace('.', ',')}/10`;
             if (t < 1) {
               requestAnimationFrame(tick);
             } else {
-              el.textContent = `${safeTarget}/10`;
+              el.textContent = `${formatScore(safeTarget)}/10`;
               el.classList.add('pop');
               if (onComplete) onComplete();
             }
@@ -4376,6 +5863,9 @@
           }, 720);
 
           requestRender();
+          if (gameState.mode === 'battle' && gameState.phase === 'playing') {
+            startPickTimer();
+          }
           if (onLock) onLock(targetId);
         };
 
@@ -4438,12 +5928,124 @@
         });
       }
 
+      let pickTimerIntervalId = 0;
+      let pickTimerRemaining = 0;
+
+      function updatePickTimerUi(remaining, visible) {
+        const badges = [
+          document.getElementById('pickTimerBadge'),
+          document.getElementById('deckTimerBadge'),
+        ];
+        const sec = Math.max(0, Math.ceil(remaining));
+        const isUrgent = visible && sec <= 5;
+        badges.forEach((el) => {
+          if (!el) return;
+          el.classList.toggle('visible', visible);
+          el.classList.toggle('urgent', isUrgent);
+          el.style.display = visible ? 'inline-flex' : 'none';
+          if (visible) el.textContent = `${sec}s`;
+        });
+      }
+
+      function stopPickTimer() {
+        if (pickTimerIntervalId) {
+          clearInterval(pickTimerIntervalId);
+          pickTimerIntervalId = 0;
+        }
+        updatePickTimerUi(0, false);
+      }
+
+      function handlePickTimeout() {
+        stopPickTimer();
+        if (gameState.mode !== 'battle' || gameState.phase !== 'playing' || gameState.isSpinning) return;
+        const isOnline = netMode === 'online';
+        const openParts = ['head', 'hair', 'torso', 'arms', 'legs'];
+
+        if (isOnline) {
+          if (!netSync.isHost()) return;
+          const activeP = matchState.activePlayer;
+          const slots = activeP === 1 ? matchState.p1Parts : matchState.p2Parts;
+          const available = openParts.filter((k) => slots[k] === null);
+          if (!available.length) return;
+          const chosen = available[Math.floor(Math.random() * available.length)];
+          showRoundToast(`Zeit abgelaufen! Auto-Pick für ${getPlayerDisplay(activeP, false)}`, activeP === 1 ? 'p1' : 'p2');
+          const ok = applyAuthoritativePartPick(activeP, chosen, matchState.templateId);
+          if (!ok) return;
+          if (getFilledCount(matchState.p1Parts) === 5 && getFilledCount(matchState.p2Parts) === 5) {
+            matchState.phase = 'evaluation';
+            matchState.p1Ready = false;
+            matchState.p2Ready = false;
+            matchState.verdict = null;
+            matchState.votes = {};
+            enterEvaluationPhase();
+            netSync.sendEvent('eval:enter', { matchState: cloneMatchState() });
+            return;
+          }
+          if (activeP === 1) {
+            matchState.activePlayer = 2;
+            hostBroadcastTurnAdvance(false);
+          } else {
+            matchState.activePlayer = 1;
+            matchState.round = Math.min(5, matchState.round + 1);
+            showRoundToast(`Runde ${matchState.round} startet!`, 'p1');
+            SoundManager.playRoundStart();
+            hostBroadcastTurnAdvance(true);
+          }
+          return;
+        }
+
+        const slots = getActivePlayerSlots();
+        const available = openParts.filter((k) => slots[k] === null);
+        if (!available.length) return;
+        const chosen = available[Math.floor(Math.random() * available.length)];
+        showRoundToast(`Zeit abgelaufen! Auto-Pick: ${getPartGermanName(chosen)}`, gameState.activePlayer === 1 ? 'p1' : 'p2');
+        pickPart(chosen);
+      }
+
+      function startPickTimer() {
+        stopPickTimer();
+        const duration = Number(netMode === 'online' ? matchState.timerSec : gameState.timerSec) || 0;
+        if (duration <= 0) return;
+        if (gameState.mode !== 'battle' || gameState.phase !== 'playing' || gameState.isSpinning) return;
+        if (netMode === 'online' && matchState.phase !== 'picking') return;
+
+        pickTimerRemaining = duration;
+        updatePickTimerUi(pickTimerRemaining, true);
+        let hostGraceTicks = 0;
+
+        pickTimerIntervalId = window.setInterval(() => {
+          if (gameState.mode !== 'battle' || gameState.phase !== 'playing' || gameState.isSpinning) {
+            stopPickTimer();
+            return;
+          }
+          if (pickTimerRemaining > 0) {
+            pickTimerRemaining -= 1;
+            updatePickTimerUi(pickTimerRemaining, true);
+            if (pickTimerRemaining > 0 && pickTimerRemaining <= 5) {
+              SoundManager.playTimerTick(true);
+            }
+            return;
+          }
+          // Brief grace window on host when waiting for Guest so Guest clicks win races
+          if (netMode === 'online' && netSync.isHost() && matchState.activePlayer === 2 && hostGraceTicks < 1) {
+            hostGraceTicks += 1;
+            return;
+          }
+          if (netMode === 'online' && !netSync.isHost()) {
+            stopPickTimer();
+            return;
+          }
+          handlePickTimeout();
+        }, 1000);
+      }
+
       function pickPart(partName) {
         if (gameState.isSpinning || gameState.phase !== 'playing') return;
+        stopPickTimer();
 
         if (netMode === 'online') {
           if (!netSync.isActive() || !isLocalTurn() || matchState.phase !== 'picking') {
-            showRoundToast(`Warte auf Spieler ${matchState.activePlayer}!`, matchState.activePlayer === 1 ? 'p1' : 'p2');
+            showRoundToast(`Warte auf ${getPlayerDisplay(matchState.activePlayer, false)}!`, matchState.activePlayer === 1 ? 'p1' : 'p2');
             return;
           }
           const myPlayer = getLocalPlayerNumber();
@@ -4459,6 +6061,7 @@
               matchState.p1Ready = false;
               matchState.p2Ready = false;
               matchState.verdict = null;
+              matchState.votes = {};
               enterEvaluationPhase();
               netSync.sendEvent('eval:enter', { matchState: cloneMatchState() });
               return;
@@ -4506,7 +6109,7 @@
         } else {
           gameState.activePlayer = 1;
           gameState.round = Math.min(5, gameState.round + 1);
-          gameState.rerollsLeft = { 1: 1, 2: 1 };
+          // Reroll is strictly 1× per match per player — never reset on new rounds!
           isNewRound = true;
           showRoundToast(`Runde ${gameState.round} startet!`, 'p1');
           SoundManager.playRoundStart();
@@ -4517,6 +6120,7 @@
       }
 
       function enterEvaluationPhase() {
+        stopPickTimer();
         cancelDraftRoulette();
         gameState.phase = 'evaluation';
         matchState.phase = 'evaluation';
@@ -4539,23 +6143,41 @@
 
         syncMatchUi();
         syncOnlineEvalUi();
+        renderPlayerVoteBox();
+        updateSeriesUi();
         document.getElementById('evalOverlay').classList.add('visible');
         document.getElementById('actionDeck').style.display = 'none';
-        document.getElementById('postEvalActions').classList.remove('visible');
+        const hasVote = netMode === 'online'
+          ? Object.keys(matchState.votes || {}).length > 0
+          : Object.keys(gameState.localVotes || {}).length > 0;
+        document.getElementById('postEvalActions').classList.toggle('visible', Boolean(matchState.verdict || hasVote));
         if (!matchState.verdict) {
           document.getElementById('aiVerdictBox').classList.remove('visible');
         }
         requestRender();
       }
 
-      function resetMatch({ spin = false } = {}) {
+      function resetMatch({ spin = false, preserveSeries = false } = {}) {
+        stopPickTimer();
         cancelDraftRoulette();
         gameState.phase = 'playing';
         gameState.round = 1;
         gameState.activePlayer = 1;
         gameState.winner = null;
         gameState.aiJudging = false;
+        gameState.matchId = createMatchId('local');
         gameState.rerollsLeft = { 1: 1, 2: 1 };
+        gameState.localVotes = {};
+        if (!preserveSeries) {
+          gameState.filter = pregameSettings.filter;
+          gameState.timerSec = pregameSettings.timerSec;
+          gameState.seriesTarget = pregameSettings.seriesTarget;
+          gameState.seriesScore = { 1: 0, 2: 0 };
+        }
+        gameState.seriesAwardedMatchId = null;
+        matchState.verdict = null;
+        matchState.votes = {};
+        matchState.seriesAwardedMatchId = null;
 
         gameState.p1 = { head: null, hair: null, torso: null, arms: null, legs: null };
         gameState.p2 = { head: null, hair: null, torso: null, arms: null, legs: null };
@@ -4587,6 +6209,13 @@
 
         document.getElementById('evalOverlay').classList.remove('visible');
         document.getElementById('aiVerdictBox').classList.remove('visible');
+        document.getElementById('aiVerdictBox').classList.remove('is-fallback');
+        const noteEl = document.getElementById('aiStatusNote');
+        if (noteEl) {
+          noteEl.textContent = '';
+          noteEl.classList.remove('visible');
+        }
+        document.getElementById('playerVoteBox').classList.remove('visible');
         document.getElementById('postEvalActions').classList.remove('visible');
         document.getElementById('actionDeck').style.display = 'flex';
 
@@ -4594,6 +6223,7 @@
         rebuildRigModel(rigP2, gameState.p2);
         syncMatchUi();
         syncOnlineEvalUi();
+        renderPlayerVoteBox();
 
         if (spin) {
           startDraftRoulette({ mode: 'full' });
@@ -4603,11 +6233,14 @@
       }
 
       function returnToMainMenu() {
+        stopPickTimer();
         cancelDraftRoulette();
         gameState.mode = 'menu';
         document.getElementById('mainMenuOverlay').classList.remove('hidden');
         document.getElementById('galleryModal').classList.remove('visible');
         document.getElementById('juryTrainingModal').classList.remove('visible');
+        document.getElementById('historyModal')?.classList.remove('visible');
+        document.getElementById('profileModal')?.classList.remove('visible');
         document.getElementById('onlineLobbyModal')?.classList.remove('visible');
         document.getElementById('evalOverlay').classList.remove('visible');
         document.getElementById('galleryViewerHud').classList.remove('visible');
@@ -4649,6 +6282,87 @@
       const draftName = document.getElementById('draftName');
       const draftSeries = document.getElementById('draftSeries');
 
+      function getCurrentSeriesTarget() {
+        return netMode === 'online' ? (Number(matchState.seriesTarget) || 1) : (Number(gameState.seriesTarget) || 1);
+      }
+
+      function getCurrentSeriesScore() {
+        return netMode === 'online'
+          ? { 1: Number(matchState.seriesScore?.[1]) || 0, 2: Number(matchState.seriesScore?.[2]) || 0 }
+          : { 1: Number(gameState.seriesScore?.[1]) || 0, 2: Number(gameState.seriesScore?.[2]) || 0 };
+      }
+
+      function awardSeriesPointIfNeeded(winner, matchId) {
+        const target = getCurrentSeriesTarget();
+        if (target <= 1 || !matchId) return;
+        if (winner !== 'p1' && winner !== 'p2') return;
+        const awardedId = netMode === 'online' ? matchState.seriesAwardedMatchId : gameState.seriesAwardedMatchId;
+        if (awardedId === matchId) return;
+        const winNum = winner === 'p1' ? 1 : 2;
+        if (netMode === 'online') {
+          matchState.seriesScore = {
+            1: (Number(matchState.seriesScore?.[1]) || 0) + (winNum === 1 ? 1 : 0),
+            2: (Number(matchState.seriesScore?.[2]) || 0) + (winNum === 2 ? 1 : 0),
+          };
+          matchState.seriesAwardedMatchId = matchId;
+        }
+        gameState.seriesScore = {
+          1: (Number(gameState.seriesScore?.[1]) || 0) + (winNum === 1 ? 1 : 0),
+          2: (Number(gameState.seriesScore?.[2]) || 0) + (winNum === 2 ? 1 : 0),
+        };
+        gameState.seriesAwardedMatchId = matchId;
+        updateSeriesUi();
+      }
+
+      function updateSeriesUi() {
+        const target = getCurrentSeriesTarget();
+        const score = getCurrentSeriesScore();
+        const badge = document.getElementById('seriesScoreBadge');
+        const badgeText = document.getElementById('seriesScoreText');
+        const evalBanner = document.getElementById('evalSeriesBanner');
+        const btnPlayAgain = document.getElementById('btnPlayAgain');
+
+        const showSeries = target > 1;
+        if (badge && badgeText) {
+          badge.classList.toggle('visible', showSeries);
+          badge.style.display = showSeries ? 'inline-flex' : 'none';
+          badgeText.textContent = `${score[1]} : ${score[2]} · ${getSeriesLabel(target)}`;
+        }
+
+        const seriesWinner = showSeries
+          ? (score[1] >= target ? 1 : score[2] >= target ? 2 : 0)
+          : 0;
+
+        if (evalBanner) {
+          if (showSeries) {
+            evalBanner.classList.add('visible');
+            evalBanner.style.display = 'flex';
+            evalBanner.textContent = seriesWinner
+              ? `SERIE ENTSCHIEDEN! ${getPlayerDisplay(seriesWinner, true)} gewinnt ${score[1]} : ${score[2]} (${getSeriesLabel(target)})`
+              : `Serienstand (${getSeriesLabel(target)}): ${getPlayerDisplay(1, false)} ${score[1]} : ${score[2]} ${getPlayerDisplay(2, false)}`;
+          } else {
+            evalBanner.classList.remove('visible');
+            evalBanner.style.display = 'none';
+          }
+        }
+
+        if (btnPlayAgain) {
+          if (showSeries && !seriesWinner) {
+            btnPlayAgain.textContent = netMode === 'online' && !netSync.isHost()
+              ? 'Nächste Runde anfragen'
+              : 'Nächste Runde (Serie)';
+          } else if (showSeries && seriesWinner) {
+            btnPlayAgain.textContent = netMode === 'online' && !netSync.isHost()
+              ? 'Neue Serie anfragen'
+              : 'Neue Serie starten';
+          } else {
+            btnPlayAgain.textContent = netMode === 'online' && !netSync.isHost()
+              ? 'Rematch anfragen'
+              : 'Nochmal spielen';
+          }
+        }
+      }
+
       function syncMatchUi() {
         const pips = document.querySelectorAll('.round-pip');
         pips.forEach((pip) => {
@@ -4658,26 +6372,48 @@
           else if (r === gameState.round) pip.classList.add('active');
         });
 
+        const p1LabelEl = document.getElementById('p1TagLabel');
+        const p2LabelEl = document.getElementById('p2TagLabel');
+        if (p1LabelEl) p1LabelEl.textContent = getPlayerDisplay(1, true);
+        if (p2LabelEl) p2LabelEl.textContent = getPlayerDisplay(2, true);
+
+        const modeBadgeText = document.getElementById('matchModeBadgeText');
+        if (modeBadgeText) {
+          modeBadgeText.textContent = getModeLabel(gameState.filter);
+        }
+
+        updateSeriesUi();
+
+        const isOnline = netMode === 'online';
+        const myNum = getLocalPlayerNumber();
+        const myTurn = !isOnline || gameState.activePlayer === myNum;
+
         if (gameState.phase === 'playing') {
-          const isOnline = netMode === 'online';
-          const myNum = getLocalPlayerNumber();
-          const roleTag = isOnline ? (gameState.activePlayer === myNum ? ' · DU' : ' · Gegner') : '';
+          const activeName = getPlayerDisplay(gameState.activePlayer, false);
           if (gameState.activePlayer === 1) {
-            turnBanner.className = 'turn-banner p1';
-            turnBannerText.textContent = `Runde ${gameState.round} · Spieler 1 wählt${roleTag}`;
+            turnBanner.className = `turn-banner p1 ${myTurn ? 'is-your-turn' : 'is-waiting'}`;
+            turnBannerText.textContent = isOnline
+              ? (myTurn ? `DU BIST DRAN! · Runde ${gameState.round}` : `${activeName.toUpperCase()} IST DRAN – WARTE AUF PICK`)
+              : `Runde ${gameState.round} · ${activeName} IST DRAN!`;
             cardP1.classList.add('active-p1');
+            cardP1.classList.remove('inactive-turn');
             cardP2.classList.remove('active-p2');
+            cardP2.classList.add('inactive-turn');
           } else {
-            turnBanner.className = 'turn-banner p2';
-            turnBannerText.textContent = `Runde ${gameState.round} · Spieler 2 wählt${roleTag}`;
+            turnBanner.className = `turn-banner p2 ${myTurn ? 'is-your-turn' : 'is-waiting'}`;
+            turnBannerText.textContent = isOnline
+              ? (myTurn ? `DU BIST DRAN! · Runde ${gameState.round}` : `${activeName.toUpperCase()} IST DRAN – WARTE AUF PICK`)
+              : `Runde ${gameState.round} · ${activeName} IST DRAN!`;
             cardP1.classList.remove('active-p1');
+            cardP1.classList.add('inactive-turn');
             cardP2.classList.add('active-p2');
+            cardP2.classList.remove('inactive-turn');
           }
         } else {
           turnBanner.className = 'turn-banner';
           turnBannerText.textContent = 'Match Beendet · Finale';
-          cardP1.classList.remove('active-p1');
-          cardP2.classList.remove('active-p2');
+          cardP1.classList.remove('active-p1', 'inactive-turn');
+          cardP2.classList.remove('active-p2', 'inactive-turn');
         }
 
         const parts = ['head', 'hair', 'torso', 'arms', 'legs'];
@@ -4731,13 +6467,32 @@
         const isOnline = netMode === 'online';
         const myTurn = isLocalTurn();
         const activeSlots = getActivePlayerSlots();
-        const remainingRerolls = gameState.rerollsLeft[gameState.activePlayer] ?? 0;
+        const activeId = isOnline ? matchState.matchId : gameState.matchId;
+        const persistedSpent = hasUsedReroll(activeId, gameState.activePlayer, isOnline);
+        const rawRemaining = gameState.rerollsLeft[gameState.activePlayer] ?? 0;
+        const remainingRerolls = persistedSpent ? 0 : rawRemaining;
+        if (persistedSpent) {
+          gameState.rerollsLeft[gameState.activePlayer] = 0;
+        }
 
-        // Lock filter controls on guest in online mode (host is authoritative)
-        document.querySelectorAll('.filter-btn[data-filter]').forEach((fb) => {
-          fb.disabled = isOnline && !netSync.isHost();
-          fb.title = isOnline && !netSync.isHost() ? 'Nur der Host darf den Filter ändern' : '';
-        });
+        const actionDeckEl = document.getElementById('actionDeck');
+        const deckTurnPill = document.getElementById('deckTurnPill');
+        if (actionDeckEl) {
+          actionDeckEl.classList.toggle('waiting-opponent', isOnline && !myTurn && gameState.phase === 'playing');
+        }
+        if (deckTurnPill) {
+          const activeName = getPlayerDisplay(gameState.activePlayer, false);
+          if (gameState.isSpinning) {
+            deckTurnPill.className = 'deck-turn-pill waiting';
+            deckTurnPill.textContent = 'ROULETTE LÄUFT …';
+          } else if (isOnline && !myTurn) {
+            deckTurnPill.className = 'deck-turn-pill waiting';
+            deckTurnPill.textContent = `WARTE AUF ${activeName.toUpperCase()}`;
+          } else {
+            deckTurnPill.className = `deck-turn-pill ${isP1 ? '' : 'p2'}`.trim();
+            deckTurnPill.textContent = isOnline ? 'DU BIST DRAN!' : `${activeName.toUpperCase()} DRAN!`;
+          }
+        }
 
         const btnReroll = document.getElementById('btnReroll');
         const rerollLabel = document.getElementById('rerollLabel');
@@ -4758,8 +6513,8 @@
           btnReroll.title = lockedByOpponent
             ? 'Du kannst nur in deinem eigenen Zug neu würfeln'
             : isSpent
-              ? 'Neu würfeln für diese Runde bereits verbraucht'
-              : 'Neuen zufälligen Charakter ziehen (1× pro Runde)';
+              ? 'Neu würfeln für dieses Match bereits verbraucht (1× pro Match)'
+              : 'Neuen zufälligen Charakter ziehen (1× pro Match)';
         }
 
         const pickBtns = document.querySelectorAll('.pick-part-card');
@@ -4782,7 +6537,7 @@
             desc.textContent = 'Warte auf Vorlage';
           } else if (lockedByOpponent) {
             chip.textContent = `P${gameState.activePlayer}`;
-            desc.textContent = `Warte auf Spieler ${gameState.activePlayer}`;
+            desc.textContent = `Warte auf ${getPlayerDisplay(gameState.activePlayer, false)}`;
           } else {
             chip.textContent = isP1 ? 'P1' : 'P2';
             desc.textContent = `${info.name}-${getPartGermanName(part)}`;
@@ -4962,6 +6717,7 @@
       document.getElementById('btnOpenTraining').addEventListener('click', () => {
         mainMenuOverlay.classList.add('hidden'); // Fix: hide main menu!
         loadJuryRules();
+        updateSavedVotesHint();
         juryTrainingModal.classList.add('visible');
       });
       document.getElementById('btnCloseTraining').addEventListener('click', () => {
@@ -4974,6 +6730,7 @@
       });
       document.getElementById('btnTrainingFromEval').addEventListener('click', () => {
         loadJuryRules();
+        updateSavedVotesHint();
         juryTrainingModal.classList.add('visible');
       });
 
@@ -4988,40 +6745,68 @@
       document.getElementById('btnBackToMenuTop').addEventListener('click', returnToMainMenu);
       document.getElementById('btnEvalToMenu').addEventListener('click', returnToMainMenu);
       document.getElementById('btnPlayAgain').addEventListener('click', () => {
+        const target = getCurrentSeriesTarget();
+        const score = getCurrentSeriesScore();
+        const seriesOver = target > 1 && (score[1] >= target || score[2] >= target);
+        const keepSeries = target > 1 && !seriesOver;
+
         if (netMode === 'online') {
           if (netSync.isHost()) {
-            startAuthoritativeOnlineMatch();
+            startAuthoritativeOnlineMatch({ preserveSeries: keepSeries });
           } else {
-            netSync.sendEvent('match:rematch_request', { from: 2 });
-            showRoundToast('Rematch-Anfrage an Host gesendet!', 'p2');
+            netSync.sendEvent('match:rematch_request', { from: 2, keepSeries });
+            showRoundToast(keepSeries ? 'Anfrage für nächste Runde gesendet!' : 'Rematch-Anfrage an Host gesendet!', 'p2');
           }
           return;
         }
         SoundManager.playRoundStart();
         document.getElementById('evalOverlay').classList.remove('visible');
-        resetMatch({ spin: true });
-        showRoundToast('Neues Match · Runde 1!', 'p1');
+        resetMatch({ spin: true, preserveSeries: keepSeries });
+        showRoundToast(keepSeries ? `Nächste Runde (${score[1]}:${score[2]})!` : 'Neues Match · Runde 1!', 'p1');
       });
 
       /* ----------------------------------------------------------------------
-       * 10. Schratz-AI Integration (Text-Only, 6s Timeout, Instant Fallback)
+       * 10. Schratz-AI Integration (Live-API First, 1 Decimal, Real Fallback)
        * -------------------------------------------------------------------- */
-      function evaluateLocally(p1Slots, p2Slots) {
+      const JUDGE_TIMEOUT_MS = 12000;
+
+      function describeFallbackReason(reason, detail = '') {
+        const map = {
+          empty_response: 'Edge Function lieferte eine leere Antwort ({}) – bitte Supabase Function "judge" & GEMINI_API_KEY prüfen.',
+          missing_api_key: 'Kein GEMINI_API_KEY auf dem Server hinterlegt.',
+          invalid_model_scores: 'Modellantwort enthielt keine gültigen Dezimal-Scores.',
+          invalid_scores: 'API-Antwort enthielt keine gültigen Felder scoreP1/scoreP2.',
+          invalid_json: 'API-Antwort war kein gültiges JSON.',
+          empty_model_output: 'Gemini lieferte keinen Ausgabetext zurück.',
+          gemini_error: 'Gemini-API-Aufruf fehlgeschlagen.',
+          timeout: 'Zeitüberschreitung (12s) bei der Live-API-Anfrage.',
+          network_error: 'Netzwerkfehler oder CORS-Blockade beim API-Aufruf.',
+          server_fallback: 'Backend meldete selbst einen Fallback.',
+        };
+        if (reason && /^http_\d+/.test(reason)) {
+          return `Live-API antwortete mit ${reason.toUpperCase().replace('_', ' ')}.`;
+        }
+        const base = map[reason] || `Live-API nicht verfügbar (${reason || 'unbekannt'}).`;
+        return detail ? `${base} (${detail})` : base;
+      }
+
+      function evaluateLocally(p1Slots, p2Slots, fallbackReason = 'network_error', fallbackDetail = '') {
         function makeCritique(names, score) {
           const list = names.length ? names.slice(0, 3).join(', ') : 'den leeren Dummy-Slots';
-          if (score <= 3) {
-            return `Echte Katastrophe mit ${list}: kaum Harmonie, unruhiger Look und null Aura – der Laufsteg weint (${score}/10).`;
+          const scoreStr = formatScore(score);
+          if (score < 3.5) {
+            return `Echte Baustelle mit ${list}: kaum Harmonie, unruhiger Look und wenig Aura (${scoreStr}/10).`;
           }
-          if (score <= 5) {
-            return `Schwach bis okay: ${list} haben einzelne gute Ansätze, aber Attraktivität und Konzept zünden noch nicht ganz (${score}/10).`;
+          if (score < 5.5) {
+            return `Noch Luft nach oben: ${list} haben einzelne gute Ansätze, aber Konzept und Stimmigkeit zünden nicht voll (${scoreStr}/10).`;
           }
-          if (score <= 7) {
-            return `Solide bis stark! ${list} wirken überraschend clean und bringen ordentliche Main-Character-Aura mit (${score}/10).`;
+          if (score < 7.5) {
+            return `Solider bis starker Look: ${list} wirken clean und bringen ordentliche Präsenz auf die Bühne (${scoreStr}/10).`;
           }
-          if (score === 8) {
-            return `Richtig starkes Fit! ${list} ziehen harmonisch an einem Strang und liefern mächtig Drip und Präsenz (${score}/10).`;
+          if (score < 8.7) {
+            return `Richtig starkes Fit: ${list} harmonieren sauber und liefern spürbar Drip und Aura (${scoreStr}/10).`;
           }
-          return `Absolutes Meisterwerk! ${list} sitzen bei Harmonie, Attraktivität und Aura so perfekt, dass das Museum schließen kann (${score}/10)!`;
+          return `Ausnahme-Look: ${list} sitzen bei Harmonie, Attraktivität und Aura nahezu perfekt (${scoreStr}/10)!`;
         }
 
         function scorePlayer(slots) {
@@ -5041,17 +6826,17 @@
           }
           if (filled === 0) {
             return {
-              score: 1,
+              score: 1.0,
               names,
-              critique: 'Kompletter Totalausfall! Kein einziges Teil gewählt – reine graue Dummy-Energie und null Aura (1/10).',
+              critique: 'Kompletter Totalausfall: Kein einziges Teil gewählt – reine Dummy-Energie (1,0/10).',
             };
           }
 
           // 3 gleichgewichtete Kriterien: Harmonie & Konzept, Attraktivität, Aura / Präsenz
-          const harmony = filled <= 2 ? filled * 1.4 : (seriesSet.size === 1 ? 8.2 : seriesSet.size === 2 ? 6.8 : 5.4) + (filled - 5) * 0.9;
-          const attractiveness = Math.min(9.5, 3.2 + filled * 0.72 + (Math.random() * 1.6 - 0.8));
-          const aura = Math.min(9.5, 3.0 + filled * 0.75 + (seriesSet.size <= 2 ? 0.6 : 0) + (Math.random() * 2.0 - 1.0));
-          const score = Math.max(1, Math.min(10, Math.round((harmony + attractiveness + aura) / 3)));
+          const harmony = filled <= 2 ? filled * 1.4 : (seriesSet.size === 1 ? 8.1 : seriesSet.size === 2 ? 6.7 : 5.5) + (filled - 5) * 0.85;
+          const attractiveness = Math.min(9.4, 3.3 + filled * 0.7 + (Math.random() * 1.4 - 0.7));
+          const aura = Math.min(9.4, 3.1 + filled * 0.72 + (seriesSet.size <= 2 ? 0.5 : 0) + (Math.random() * 1.6 - 0.8));
+          const score = round1((harmony + attractiveness + aura) / 3);
 
           return { score, names, critique: makeCritique(names, score) };
         }
@@ -5059,12 +6844,8 @@
         const resP1 = scorePlayer(p1Slots);
         const resP2 = scorePlayer(p2Slots);
 
-        if (resP1.score === resP2.score && resP1.names.length > 0 && resP2.names.length > 0 && Math.random() > 0.25) {
-          if (resP2.score >= 8) {
-            resP2.score -= 1;
-          } else {
-            resP2.score += 1;
-          }
+        if (resP1.score === resP2.score && resP1.names.length > 0 && resP2.names.length > 0) {
+          resP2.score = round1(resP2.score >= 8.2 ? resP2.score - 0.3 : resP2.score + 0.3);
           resP2.critique = makeCritique(resP2.names, resP2.score);
         }
 
@@ -5072,13 +6853,16 @@
 
         return {
           winner,
-          winnerTitle: winner === 'p1' ? 'Spieler 1 liegt bei Aura & Stil vorn! 👑' : winner === 'p2' ? 'Spieler 2 holt den besseren Fit-Score! 👑' : 'Wirklich gleich starkes Duell! ⚖️',
+          winnerTitle: winner === 'p1' ? 'Spieler 1 liegt knapp vorn!' : winner === 'p2' ? 'Spieler 2 holt den besseren Score!' : 'Exaktes Unentschieden!',
           scoreP1: resP1.score,
           scoreP2: resP2.score,
           critiqueP1: resP1.critique,
           critiqueP2: resP2.critique,
-          overallVerdict: 'Schratz-AI bewertet fair nach Harmonie & Konzept, Attraktivität und Aura / Präsenz.',
+          overallVerdict: 'Notfall-Fallback genutzt – Score wurde lokal geschätzt.',
           isFallback: true,
+          fallbackReason,
+          fallbackDetail,
+          source: 'client-fallback',
         };
       }
 
@@ -5105,89 +6889,198 @@
         const critiqueP1El = document.getElementById('aiCritiqueP1');
         const critiqueP2El = document.getElementById('aiCritiqueP2');
         const footerEl = document.getElementById('aiVerdictFooter');
+        const statusNoteEl = document.getElementById('aiStatusNote');
         const cardP1 = document.getElementById('aiScoreCardP1');
         const cardP2 = document.getElementById('aiScoreCardP2');
         const postEvalActions = document.getElementById('postEvalActions');
 
+        const safeP1 = round1(result.scoreP1);
+        const safeP2 = round1(result.scoreP2);
+        const safeWinner = safeP1 > safeP2 ? 'p1' : safeP1 < safeP2 ? 'p2' : 'tie';
+        const isFallback = Boolean(result.isFallback);
+
         cancelBtn.style.display = 'none';
         verdictBox.classList.add('visible');
+        verdictBox.classList.toggle('is-fallback', isFallback);
         verdictHead.textContent = result.winnerTitle || 'Urteil von Schratz-AI';
-        winnerBadge.textContent = result.isFallback ? 'Schratz-AI (Instant-Fallback)' : (isOnline ? 'Schratz-AI (Online-Jury)' : 'Schratz-AI (Live)');
-        critiqueP1El.textContent = result.critiqueP1;
-        critiqueP2El.textContent = result.critiqueP2;
-        footerEl.textContent = `${result.overallVerdict || ''} (Modus: ${result.isFallback ? 'Instant-Fallback' : 'Live-API'})`;
+        winnerBadge.textContent = isFallback
+          ? 'Notfall-Fallback (Offline-Schätzung)'
+          : (isOnline ? 'Schratz-AI · Live (Online-Jury)' : 'Schratz-AI · Live');
+        critiqueP1El.textContent = result.critiqueP1 || '';
+        critiqueP2El.textContent = result.critiqueP2 || '';
+        footerEl.textContent = `${result.overallVerdict || 'Faires Urteil nach Harmonie, Attraktivität und Aura.'} · Eingefrorenes AI-Urteil (${formatScore(safeP1)} vs. ${formatScore(safeP2)})`;
+
+        if (statusNoteEl) {
+          if (isFallback) {
+            statusNoteEl.textContent = `⚠ Fallback aktiv (${result.fallbackReason || 'unbekannt'}): ${describeFallbackReason(result.fallbackReason, result.fallbackDetail)}`;
+            statusNoteEl.classList.add('visible');
+          } else {
+            statusNoteEl.textContent = '';
+            statusNoteEl.classList.remove('visible');
+          }
+        }
 
         cardP1.className = 'ai-score-card';
         cardP2.className = 'ai-score-card';
-        animateScoreCountUp(scoreP1El, result.scoreP1, 60);
-        animateScoreCountUp(scoreP2El, result.scoreP2, 240, () => {
-          cardP1.className = `ai-score-card ${result.winner === 'p1' ? 'winner-p1' : ''}`;
-          cardP2.className = `ai-score-card ${result.winner === 'p2' ? 'winner-p2' : ''}`;
-          gameState.winner = result.winner;
-          focusWinnerCamera(result.winner);
+        SoundManager.playDrumrollReveal();
+        animateScoreCountUp(scoreP1El, safeP1, 520);
+        animateScoreCountUp(scoreP2El, safeP2, 700, () => {
+          cardP1.className = `ai-score-card ${safeWinner === 'p1' ? 'winner-p1' : ''}`;
+          cardP2.className = `ai-score-card ${safeWinner === 'p2' ? 'winner-p2' : ''}`;
+          gameState.winner = safeWinner;
+          focusWinnerCamera(safeWinner);
           SoundManager.playWinnerJingle();
-          if (result.winner === 'p1') triggerEquipBounce(rigP1, 0.9);
-          else if (result.winner === 'p2') triggerEquipBounce(rigP2, 0.9);
+          if (safeWinner === 'p1') triggerEquipBounce(rigP1, 0.9);
+          else if (safeWinner === 'p2') triggerEquipBounce(rigP2, 0.9);
+        });
+
+        const activeMatchId = isOnline ? matchState.matchId : gameState.matchId;
+        awardSeriesPointIfNeeded(safeWinner, activeMatchId);
+        recordMatchHistory({
+          matchId: activeMatchId,
+          mode: isOnline ? 'online' : 'local',
+          filter: isOnline ? matchState.filter : gameState.filter,
+          p1Name: getPlayerDisplay(1, true),
+          p2Name: getPlayerDisplay(2, true),
+          p1Slots: isOnline ? matchState.p1Parts : gameState.p1,
+          p2Slots: isOnline ? matchState.p2Parts : gameState.p2,
+          scoreP1: safeP1,
+          scoreP2: safeP2,
+          aiWinner: safeWinner,
+          isFallback,
         });
 
         btn.disabled = isOnline && !netSync.isHost();
         btn.textContent = isOnline
           ? (netSync.isHost() ? 'Nochmal bewerten' : 'Urteil erhalten')
-          : 'Nochmal Live versuchen';
+          : (isFallback ? 'Nochmal Live versuchen' : 'Nochmal bewerten');
         postEvalActions.classList.add('visible');
+        updateSeriesUi();
       }
 
-      async function requestJudgeVerdict(endpointUrl, p1Slots, p2Slots) {
+      async function fetchJudgeEndpoint(endpointUrl, payload, signal) {
+        const supaKey = netSync.SUPABASE_ANON_KEY;
+        const reqHeaders = {
+          'Content-Type': 'application/json',
+          apikey: supaKey,
+          Authorization: `Bearer ${supaKey}`,
+        };
+
+        let res;
+        try {
+          res = await fetch(endpointUrl, {
+            method: 'POST',
+            headers: reqHeaders,
+            body: JSON.stringify(payload),
+            signal,
+          });
+        } catch (err) {
+          if (err?.name === 'AbortError') {
+            return { ok: false, reason: 'timeout', detail: `${JUDGE_TIMEOUT_MS / 1000}s Timeout überschritten.` };
+          }
+          return { ok: false, reason: 'network_error', detail: String(err?.message || err || '') };
+        }
+
+        if (!res.ok) {
+          return { ok: false, reason: `http_${res.status}`, detail: res.statusText || '' };
+        }
+
+        let rawText = '';
+        try {
+          rawText = await res.text();
+        } catch (err) {
+          return { ok: false, reason: 'network_error', detail: String(err?.message || '') };
+        }
+
+        let parsed;
+        try {
+          parsed = JSON.parse(rawText);
+        } catch {
+          return { ok: false, reason: 'invalid_json', detail: rawText.slice(0, 80) };
+        }
+
+        if (!parsed || typeof parsed !== 'object' || Object.keys(parsed).length === 0) {
+          return { ok: false, reason: 'empty_response', detail: `${endpointUrl} gab {} zurück.` };
+        }
+
+        const s1 = Number(parsed.scoreP1);
+        const s2 = Number(parsed.scoreP2);
+        if (!Number.isFinite(s1) || !Number.isFinite(s2)) {
+          return { ok: false, reason: 'invalid_scores', detail: 'scoreP1/scoreP2 fehlen oder sind ungültig.' };
+        }
+
+        const scoreP1 = round1(s1);
+        const scoreP2 = round1(s2);
+        const isServerFallback = Boolean(parsed.isFallback);
+        return {
+          ok: true,
+          verdict: {
+            winner: scoreP1 > scoreP2 ? 'p1' : scoreP1 < scoreP2 ? 'p2' : 'tie',
+            winnerTitle: typeof parsed.winnerTitle === 'string' && parsed.winnerTitle.trim() ? parsed.winnerTitle.trim() : '',
+            scoreP1,
+            scoreP2,
+            critiqueP1: typeof parsed.critiqueP1 === 'string' ? parsed.critiqueP1.trim() : '',
+            critiqueP2: typeof parsed.critiqueP2 === 'string' ? parsed.critiqueP2.trim() : '',
+            overallVerdict: typeof parsed.overallVerdict === 'string' ? parsed.overallVerdict.trim() : '',
+            isFallback: isServerFallback,
+            fallbackReason: isServerFallback ? (parsed.fallbackReason || 'server_fallback') : null,
+            fallbackDetail: isServerFallback ? (parsed.fallbackDetail || '') : '',
+            source: parsed.source || 'supabase-judge',
+          },
+        };
+      }
+
+      async function requestJudgeVerdict(primaryEndpoint, p1Slots, p2Slots) {
         const buildP1 = formatBuildForJudge(p1Slots);
         const buildP2 = formatBuildForJudge(p2Slots);
         const customRules = localStorage.getItem(SAVED_RULES_KEY) || '';
+        const fewShotVotes = getFewShotVotesForJudge();
+        const payload = {
+          buildP1,
+          buildP2,
+          customRules,
+          filter: gameState.filter || 'all',
+          fewShotVotes,
+        };
+
+        const endpoints = [primaryEndpoint || SUPABASE_JUDGE_URL];
 
         aiAbortController = new AbortController();
         const timeoutId = setTimeout(() => {
           if (aiAbortController) aiAbortController.abort();
-        }, 6000); // 6 seconds hard timeout
+        }, JUDGE_TIMEOUT_MS);
 
-        let result = null;
+        let lastFailure = { reason: 'network_error', detail: '' };
+        let liveResult = null;
         try {
-          const reqHeaders = { 'Content-Type': 'application/json' };
-          if (endpointUrl === SUPABASE_JUDGE_URL) {
-            const supaKey = netSync.SUPABASE_ANON_KEY;
-            reqHeaders.apikey = supaKey;
-            reqHeaders.Authorization = `Bearer ${supaKey}`;
-          }
-          const res = await fetch(endpointUrl, {
-            method: 'POST',
-            headers: reqHeaders,
-            body: JSON.stringify({ buildP1, buildP2, customRules }),
-            signal: aiAbortController.signal,
-          });
-          clearTimeout(timeoutId);
-          if (res.ok) {
-            const parsed = await res.json();
-            if (parsed && typeof parsed.scoreP1 === 'number' && typeof parsed.scoreP2 === 'number') {
-              result = { ...parsed, isFallback: false };
+          for (const url of endpoints) {
+            const attempt = await fetchJudgeEndpoint(url, payload, aiAbortController.signal);
+            if (attempt.ok) {
+              liveResult = attempt.verdict;
+              if (liveResult.isFallback) {
+                console.warn('[Schratz-AI] Server-Fallback gemeldet:', url, liveResult.fallbackReason, liveResult.fallbackDetail);
+              }
+              break;
             }
+            lastFailure = attempt;
+            console.warn('[Schratz-AI] Endpunkt fehlgeschlagen:', url, attempt.reason, attempt.detail);
+            if (attempt.reason === 'timeout') break;
           }
-        } catch (err) {
+        } finally {
           clearTimeout(timeoutId);
-          console.warn('[AI Judge fetch failed or timed out, switching to instant fallback]:', err);
+          aiAbortController = null;
         }
 
-        aiAbortController = null;
-        const localFallback = evaluateLocally(p1Slots, p2Slots);
-        if (!result) {
+        const localFallback = evaluateLocally(p1Slots, p2Slots, lastFailure.reason, lastFailure.detail);
+        if (!liveResult) {
+          console.warn('[Schratz-AI] Client-Notfall-Fallback aktiviert:', lastFailure.reason, lastFailure.detail);
           return localFallback;
         }
-        result.scoreP1 = Math.max(1, Math.min(10, Math.round(result.scoreP1)));
-        result.scoreP2 = Math.max(1, Math.min(10, Math.round(result.scoreP2)));
-        result.winner = result.scoreP1 > result.scoreP2 ? 'p1' : result.scoreP1 < result.scoreP2 ? 'p2' : 'tie';
-        if (!result.critiqueP1 || !String(result.critiqueP1).trim()) {
-          result.critiqueP1 = localFallback.critiqueP1;
-        }
-        if (!result.critiqueP2 || !String(result.critiqueP2).trim()) {
-          result.critiqueP2 = localFallback.critiqueP2;
-        }
-        return result;
+        if (!liveResult.critiqueP1) liveResult.critiqueP1 = localFallback.critiqueP1;
+        if (!liveResult.critiqueP2) liveResult.critiqueP2 = localFallback.critiqueP2;
+        if (!liveResult.winnerTitle) liveResult.winnerTitle = localFallback.winnerTitle;
+        if (!liveResult.overallVerdict) liveResult.overallVerdict = 'Faires Urteil nach Harmonie, Attraktivität und Aura.';
+        return liveResult;
       }
 
       async function hostRunOnlineJudgeIfBothReady() {
@@ -5201,13 +7094,19 @@
         const winnerBadge = document.getElementById('aiWinnerBadge');
         const critiqueP1El = document.getElementById('aiCritiqueP1');
         const critiqueP2El = document.getElementById('aiCritiqueP2');
+        const statusNoteEl = document.getElementById('aiStatusNote');
         const noteEl = document.getElementById('onlineReadyNote');
         verdictBox.classList.add('visible');
+        verdictBox.classList.remove('is-fallback');
+        if (statusNoteEl) {
+          statusNoteEl.textContent = '';
+          statusNoteEl.classList.remove('visible');
+        }
         verdictHead.textContent = 'Host ruft zentrale Schratz-AI-Jury auf …';
         winnerBadge.textContent = 'Live-Anfrage';
         critiqueP1El.textContent = 'Prüfe Harmonie, Attraktivität & Aura …';
         critiqueP2El.textContent = 'Bewerte Silhouette, Stil & Präsenz …';
-        if (noteEl) noteEl.textContent = 'Beide bereit! Host fragt /functions/v1/judge ab (6s Timeout) …';
+        if (noteEl) noteEl.textContent = 'Beide bereit! Host fragt /functions/v1/judge ab (12s Timeout) …';
 
         netSync.sendEvent('eval:judging', { round: matchState.round });
 
@@ -5229,6 +7128,7 @@
         const critiqueP1El = document.getElementById('aiCritiqueP1');
         const critiqueP2El = document.getElementById('aiCritiqueP2');
         const footerEl = document.getElementById('aiVerdictFooter');
+        const statusNoteEl = document.getElementById('aiStatusNote');
 
         if (netMode === 'online') {
           const myNum = getLocalPlayerNumber();
@@ -5252,18 +7152,25 @@
           return;
         }
 
-        // Local 2P Mode (/api/ai-judge with 6s timeout + local fallback)
+        // Local 2P Mode (including "Nochmal Live versuchen"): always call Supabase Edge Function directly
+        const primaryEndpoint = SUPABASE_JUDGE_URL;
         btn.disabled = true;
         btn.textContent = '⏳ Schratz-AI berät (Live)...';
         cancelBtn.style.display = 'inline-flex';
         verdictBox.classList.add('visible');
-        verdictHead.textContent = 'Schratz-AI analysiert den Text-Drip...';
+        verdictBox.classList.remove('is-fallback');
+        if (statusNoteEl) {
+          statusNoteEl.textContent = '';
+          statusNoteEl.classList.remove('visible');
+        }
+        verdictHead.textContent = 'Schratz-AI analysiert beide Fits...';
         winnerBadge.textContent = 'Live-Anfrage';
         critiqueP1El.textContent = 'Prüfe Harmonie, Attraktivität & Aura...';
         critiqueP2El.textContent = 'Bewerte Silhouette, Stil & Präsenz...';
         footerEl.textContent = '';
 
-        const result = await requestJudgeVerdict(SUPABASE_JUDGE_URL, gameState.p1, gameState.p2);
+        const result = await requestJudgeVerdict(primaryEndpoint, gameState.p1, gameState.p2);
+        matchState.verdict = result;
         renderJudgeVerdict(result, { isOnline: false });
       }
 
@@ -5290,13 +7197,19 @@
           if (!isLocalTurn() || matchState.phase !== 'picking') return;
           const myNum = getLocalPlayerNumber();
           const left = myNum === 1 ? matchState.p1Rerolls : matchState.p2Rerolls;
-          if (left <= 0) {
-            showRoundToast('Reroll bereits verbraucht (1× pro Runde)!', myNum === 1 ? 'p1' : 'p2');
+          if (left <= 0 || hasUsedReroll(matchState.matchId, myNum, true)) {
+            if (myNum === 1) matchState.p1Rerolls = 0;
+            else matchState.p2Rerolls = 0;
+            syncGameStateFromMatchState();
+            syncActionDeckUi();
+            showRoundToast('Reroll bereits verbraucht (1× pro Match)!', myNum === 1 ? 'p1' : 'p2');
             return;
           }
-          SoundManager.playClick();
+          SoundManager.playReroll();
+          stopPickTimer();
+          markRerollUsed(matchState.matchId, myNum, true);
           if (netSync.isHost()) {
-            matchState.p1Rerolls = Math.max(0, matchState.p1Rerolls - 1);
+            matchState.p1Rerolls = 0;
             const pool = getFilteredRosterFor(matchState.filter);
             const seed = createSeed();
             const templateId = pickSeededDraftId(pool, matchState.templateId, seed);
@@ -5313,11 +7226,14 @@
             });
             startDraftRoulette({ mode: 'snappy', seed, forcedTargetId: templateId });
           } else {
-            // Guest asks Host to authorize & broadcast the reroll (Host strictly enforces 1× limit)
+            // Guest asks Host to authorize & broadcast the reroll (Host strictly enforces 1× per match limit)
+            matchState.p2Rerolls = 0;
             matchState.phase = 'spinning';
+            syncGameStateFromMatchState();
             syncActionDeckUi();
             netSync.sendEvent('reroll:request', {
               player: 2,
+              matchId: matchState.matchId,
               round: matchState.round,
               spinId: matchState.spinId,
             });
@@ -5325,37 +7241,20 @@
           return;
         }
 
-        const left = gameState.rerollsLeft[gameState.activePlayer] ?? 0;
-        if (left <= 0) return;
+        const p = gameState.activePlayer;
+        const left = gameState.rerollsLeft[p] ?? 0;
+        if (left <= 0 || hasUsedReroll(gameState.matchId, p, false)) {
+          gameState.rerollsLeft[p] = 0;
+          syncActionDeckUi();
+          showRoundToast('Reroll bereits verbraucht (1× pro Match)!', p === 1 ? 'p1' : 'p2');
+          return;
+        }
 
-        gameState.rerollsLeft[gameState.activePlayer] = left - 1;
-        SoundManager.playClick();
+        gameState.rerollsLeft[p] = 0;
+        markRerollUsed(gameState.matchId, p, false);
+        stopPickTimer();
+        SoundManager.playReroll();
         startDraftRoulette({ mode: 'snappy' });
-      });
-
-      document.querySelectorAll('.filter-btn[data-filter]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          if (netMode === 'online' && !netSync.isHost()) return;
-          SoundManager.playClick();
-          document.querySelectorAll('.filter-btn[data-filter]').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          gameState.filter = btn.dataset.filter;
-          if (netMode === 'online' && netSync.isHost() && gameState.phase === 'playing') {
-            matchState.filter = gameState.filter;
-            const pool = getFilteredRosterFor(matchState.filter);
-            const seed = createSeed();
-            const templateId = pickSeededDraftId(pool, matchState.templateId, seed);
-            matchState.seed = seed;
-            matchState.templateId = templateId;
-            matchState.spinId += 1;
-            matchState.phase = 'spinning';
-            syncGameStateFromMatchState();
-            netSync.sendEvent('filter:update', { matchState: cloneMatchState(), mode: 'snappy' });
-            startDraftRoulette({ mode: 'snappy', seed, forcedTargetId: templateId });
-            return;
-          }
-          rollNewDraft();
-        });
       });
 
       document.getElementById('btnNewMatchTop').addEventListener('click', () => {
@@ -5437,6 +7336,145 @@
         onlineHudText.textContent = `${sess.roomCode} · ${you}`;
       }
 
+      function getActiveVotesMap() {
+        return netMode === 'online' ? sanitizeVotesMap(matchState.votes) : sanitizeVotesMap(gameState.localVotes);
+      }
+
+      function renderPlayerVoteBox() {
+        const box = document.getElementById('playerVoteBox');
+        const headEl = document.getElementById('playerVoteHeading');
+        const metaEl = document.getElementById('playerVoteMeta');
+        const countP1El = document.getElementById('voteCountP1');
+        const countP2El = document.getElementById('voteCountP2');
+        const pillP1 = document.getElementById('votePillP1');
+        const pillP2 = document.getElementById('votePillP2');
+        const listEl = document.getElementById('voteVotersList');
+        const resEl = document.getElementById('playerVoteResult');
+        const btnP1 = document.getElementById('btnP1Win');
+        const btnP2 = document.getElementById('btnP2Win');
+        if (!box || !metaEl || !countP1El || !countP2El || !listEl || !resEl) return;
+
+        const isOnline = netMode === 'online';
+        const votes = getActiveVotesMap();
+        const entries = Object.entries(votes);
+        let c1 = 0;
+        let c2 = 0;
+        entries.forEach(([, v]) => {
+          if (v.player === 1) c1 += 1;
+          else if (v.player === 2) c2 += 1;
+        });
+
+        const total = c1 + c2;
+        box.classList.toggle('visible', isOnline || total > 0);
+        if (headEl) headEl.textContent = isOnline ? 'Online Spieler-Voting' : 'Spieler-Wertung';
+        metaEl.textContent = `${total} ${total === 1 ? 'Stimme' : 'Stimmen'}`;
+        countP1El.textContent = String(c1);
+        countP2El.textContent = String(c2);
+        pillP1?.classList.toggle('leading', c1 > c2);
+        pillP2?.classList.toggle('leading', c2 > c1);
+
+        listEl.textContent = '';
+        entries.forEach(([, v]) => {
+          const span = document.createElement('span');
+          const who = isOnline
+            ? (v.name ? `${v.emoji ? v.emoji + ' ' : ''}${v.name}` : (v.role === 'host' ? getPlayerDisplay(1, false) : getPlayerDisplay(2, false)))
+            : 'Lokal';
+          span.textContent = `${who} → P${v.player}`;
+          span.style.color = v.player === 1 ? 'var(--p1-cyan)' : 'var(--p2-magenta)';
+          listEl.appendChild(span);
+        });
+
+        if (total === 0) {
+          resEl.textContent = isOnline
+            ? 'Jeder Spieler kann genau 1× abstimmen (unabhängig vom AI-Urteil).'
+            : 'Noch keine manuelle Spieler-Wertung abgegeben.';
+        } else if (c1 > c2) {
+          resEl.textContent = `Spieler-Votum: ${getPlayerDisplay(1, false)} führt (${c1}:${c2})`;
+        } else if (c2 > c1) {
+          resEl.textContent = `Spieler-Votum: ${getPlayerDisplay(2, false)} führt (${c2}:${c1})`;
+        } else {
+          resEl.textContent = `Spieler-Votum: Gleichstand (${c1}:${c2})`;
+        }
+
+        const myVoterId = isOnline
+          ? (playerProfile?.playerId || netSync.getSession()?.playerId || '')
+          : 'local_table';
+        const myVote = myVoterId ? votes[myVoterId] : null;
+        if (btnP1 && btnP2) {
+          btnP1.style.display = '';
+          btnP2.style.display = '';
+          btnP1.classList.toggle('is-voted', Boolean(myVote && myVote.player === 1));
+          btnP2.classList.toggle('is-voted', Boolean(myVote && myVote.player === 2));
+          btnP1.disabled = Boolean(myVote);
+          btnP2.disabled = Boolean(myVote);
+          btnP1.textContent = myVote?.player === 1 ? `✓ Stimme: ${getPlayerDisplay(1, false)}` : `Stimme: ${getPlayerDisplay(1, false)}`;
+          btnP2.textContent = myVote?.player === 2 ? `✓ Stimme: ${getPlayerDisplay(2, false)}` : `Stimme: ${getPlayerDisplay(2, false)}`;
+        }
+      }
+
+      function castPlayerVote(playerNum) {
+        if (playerNum !== 1 && playerNum !== 2) return;
+        const isOnline = netMode === 'online';
+        const activeMatchId = isOnline ? matchState.matchId : gameState.matchId;
+        const sess = netSync.getSession();
+        const voterId = isOnline
+          ? (playerProfile?.playerId || sess?.playerId || `seat_${getLocalPlayerNumber()}`)
+          : 'local_table';
+        const role = isOnline ? (netSync.isHost() ? 'host' : 'guest') : 'host';
+        const votesMap = isOnline ? matchState.votes : gameState.localVotes;
+
+        if (votesMap[voterId]) {
+          showRoundToast('Du hast für dieses Match bereits abgestimmt!', votesMap[voterId].player === 1 ? 'p1' : 'p2');
+          return;
+        }
+
+        const voteRecord = {
+          player: playerNum,
+          role,
+          name: playerProfile.name,
+          emoji: playerProfile.emoji,
+          ts: Date.now(),
+        };
+        if (isOnline) {
+          matchState.votes = { ...sanitizeVotesMap(matchState.votes), [voterId]: voteRecord };
+          netSync.sendEvent('eval:vote', {
+            matchId: activeMatchId,
+            voterId,
+            role,
+            name: playerProfile.name,
+            emoji: playerProfile.emoji,
+            player: playerNum,
+            ts: voteRecord.ts,
+          });
+        } else {
+          gameState.localVotes = { ...sanitizeVotesMap(gameState.localVotes), [voterId]: voteRecord };
+        }
+
+        // Persist player decision for Few-Shot Schratz-AI context (never overwrites AI rating!)
+        savePlayerVote({
+          matchId: activeMatchId,
+          voterId,
+          winner: playerNum === 1 ? 'p1' : 'p2',
+          filter: isOnline ? matchState.filter : gameState.filter,
+          mode: isOnline ? 'online' : 'local',
+          p1: isOnline ? matchState.p1Parts : gameState.p1,
+          p2: isOnline ? matchState.p2Parts : gameState.p2,
+        });
+
+        updateHistoryPlayerVote(activeMatchId);
+        renderPlayerVoteBox();
+        syncOnlineEvalUi();
+        document.getElementById('postEvalActions')?.classList.add('visible');
+        SoundManager.playClick();
+        showRoundToast(`Stimme für ${getPlayerDisplay(playerNum, false)} gezählt!`, playerNum === 1 ? 'p1' : 'p2');
+
+        // Gentle stage feedback only when no AI verdict is frozen on screen
+        if (!matchState.verdict) {
+          focusWinnerCamera(playerNum === 1 ? 'p1' : 'p2');
+          triggerEquipBounce(playerNum === 1 ? rigP1 : rigP2, 0.75);
+        }
+      }
+
       function syncOnlineEvalUi() {
         const bar = document.getElementById('onlineReadyBar');
         const btnP1 = document.getElementById('btnP1Win');
@@ -5447,16 +7485,30 @@
         const stP1 = document.getElementById('readyStateP1');
         const stP2 = document.getElementById('readyStateP2');
         const noteEl = document.getElementById('onlineReadyNote');
+        const evalHintEl = document.getElementById('evalTurnHint');
         const isOnline = netMode === 'online';
 
         if (bar) bar.classList.toggle('visible', isOnline);
-        if (btnP1) btnP1.style.display = isOnline ? 'none' : '';
-        if (btnP2) btnP2.style.display = isOnline ? 'none' : '';
+        if (btnP1) btnP1.style.display = '';
+        if (btnP2) btnP2.style.display = '';
+        renderPlayerVoteBox();
+        updateSeriesUi();
 
         if (!isOnline) {
+          if (evalHintEl) {
+            if (matchState.verdict) {
+              evalHintEl.className = 'eval-turn-hint done';
+              evalHintEl.textContent = 'Urteil steht! Starte die nächste Runde oder stimme zusätzlich ab.';
+            } else {
+              evalHintEl.className = 'eval-turn-hint';
+              evalHintEl.textContent = 'Nächster Schritt: Schratz-AI befragen oder eigene Stimme abgeben.';
+            }
+          }
           if (btnJudge && !aiAbortController) {
             btnJudge.disabled = false;
-            btnJudge.textContent = 'Schratz-AI fragen';
+            btnJudge.textContent = matchState.verdict
+              ? (matchState.verdict.isFallback ? 'Nochmal Live versuchen' : 'Nochmal bewerten')
+              : 'Schratz-AI fragen';
           }
           return;
         }
@@ -5473,25 +7525,45 @@
         const myNum = getLocalPlayerNumber();
         const iAmReady = myNum === 1 ? matchState.p1Ready : matchState.p2Ready;
         if (matchState.verdict) {
-          if (noteEl) noteEl.textContent = 'Urteil synchronisiert! Beide Spieler sehen dasselbe Ergebnis.';
+          if (noteEl) noteEl.textContent = matchState.verdict.isFallback
+            ? 'Urteil synchronisiert (Notfall-Fallback genutzt – siehe Hinweis unten).'
+            : 'Urteil synchronisiert! Beide Spieler sehen dasselbe Live-Ergebnis.';
+          if (evalHintEl) {
+            evalHintEl.className = 'eval-turn-hint done';
+            evalHintEl.textContent = netSync.isHost()
+              ? 'Fertig! Du kannst jetzt abstimmen oder die nächste Runde starten.'
+              : 'Fertig! Stimme ab oder warte auf die nächste Runde des Hosts.';
+          }
           if (btnJudge) {
             btnJudge.disabled = !netSync.isHost();
             btnJudge.textContent = netSync.isHost() ? 'Nochmal bewerten' : 'Urteil erhalten';
           }
         } else if (matchState.p1Ready && matchState.p2Ready) {
           if (noteEl) noteEl.textContent = 'Beide bereit! Host ruft zentrale Schratz-AI-Jury ab …';
+          if (evalHintEl) {
+            evalHintEl.className = 'eval-turn-hint waiting';
+            evalHintEl.textContent = 'Schratz-AI bewertet gerade … bitte kurz warten.';
+          }
           if (btnJudge) {
             btnJudge.disabled = true;
             btnJudge.textContent = 'Jury läuft …';
           }
         } else if (iAmReady) {
           if (noteEl) noteEl.textContent = 'Du bist bereit – warte auf den anderen Spieler …';
+          if (evalHintEl) {
+            evalHintEl.className = 'eval-turn-hint waiting';
+            evalHintEl.textContent = `Warte auf ${getPlayerDisplay(myNum === 1 ? 2 : 1, false)} für Schratz-AI …`;
+          }
           if (btnJudge) {
             btnJudge.disabled = true;
             btnJudge.textContent = 'Bereit ✓ (Warte …)';
           }
         } else {
           if (noteEl) noteEl.textContent = 'Sobald beide Spieler bereit sind, ruft der Host /functions/v1/judge ab.';
+          if (evalHintEl) {
+            evalHintEl.className = 'eval-turn-hint';
+            evalHintEl.textContent = 'DU BIST DRAN: Klicke auf „Bereit für Schratz-AI“ oder gib deine Stimme ab!';
+          }
           if (btnJudge) {
             btnJudge.disabled = false;
             btnJudge.textContent = 'Bereit für Schratz-AI';
@@ -5514,21 +7586,43 @@
 
       function applyFullMatchState(incoming, { triggerSpin = false, spinMode = 'full', forceReset = false } = {}) {
         if (!incoming) return;
+        const incomingMatchId = typeof incoming.matchId === 'string' && incoming.matchId.trim()
+          ? incoming.matchId.trim().slice(0, 48)
+          : matchState.matchId;
+        matchState.matchId = incomingMatchId;
         matchState.round = Math.max(1, Math.min(5, Number(incoming.round) || 1));
         matchState.phase = incoming.phase || 'picking';
         matchState.activePlayer = incoming.activePlayer === 2 ? 2 : 1;
         matchState.filter = ['all', 'male', 'female'].includes(incoming.filter) ? incoming.filter : 'all';
+        matchState.timerSec = [0, 15, 20, 30].includes(Number(incoming.timerSec)) ? Number(incoming.timerSec) : 0;
+        matchState.seriesTarget = [1, 2, 3].includes(Number(incoming.seriesTarget)) ? Number(incoming.seriesTarget) : 1;
+        if (incoming.seriesScore && typeof incoming.seriesScore === 'object') {
+          matchState.seriesScore = {
+            1: Number(incoming.seriesScore[1]) || 0,
+            2: Number(incoming.seriesScore[2]) || 0,
+          };
+        }
+        matchState.seriesAwardedMatchId = incoming.seriesAwardedMatchId || null;
+        if (incoming.p1Profile && typeof incoming.p1Profile === 'object') {
+          matchState.p1Profile = { ...incoming.p1Profile };
+        }
+        if (incoming.p2Profile && typeof incoming.p2Profile === 'object') {
+          matchState.p2Profile = { ...incoming.p2Profile };
+        }
         matchState.seed = incoming.seed ?? null;
         if (incoming.templateId && CHARACTER_INFO[incoming.templateId]) {
           matchState.templateId = incoming.templateId;
         }
         matchState.p1Parts = { ...EMPTY_SLOTS(), ...(incoming.p1Parts || {}) };
         matchState.p2Parts = { ...EMPTY_SLOTS(), ...(incoming.p2Parts || {}) };
-        matchState.p1Rerolls = Math.max(0, Math.min(1, Number(incoming.p1Rerolls ?? 1)));
-        matchState.p2Rerolls = Math.max(0, Math.min(1, Number(incoming.p2Rerolls ?? 1)));
+        const p1Locked = hasUsedReroll(matchState.matchId, 1, true);
+        const p2Locked = hasUsedReroll(matchState.matchId, 2, true);
+        matchState.p1Rerolls = p1Locked ? 0 : Math.max(0, Math.min(1, Number(incoming.p1Rerolls ?? 1)));
+        matchState.p2Rerolls = p2Locked ? 0 : Math.max(0, Math.min(1, Number(incoming.p2Rerolls ?? 1)));
         matchState.p1Ready = Boolean(incoming.p1Ready);
         matchState.p2Ready = Boolean(incoming.p2Ready);
         matchState.verdict = incoming.verdict || null;
+        matchState.votes = sanitizeVotesMap(incoming.votes);
         matchState.spinId = Number(incoming.spinId) || matchState.spinId;
 
         syncGameStateFromMatchState();
@@ -5541,6 +7635,7 @@
           if (matchState.verdict) {
             renderJudgeVerdict(matchState.verdict, { isOnline: true });
           }
+          renderPlayerVoteBox();
           return;
         }
 
@@ -5564,6 +7659,13 @@
           lastTime = performance.now();
           document.getElementById('evalOverlay').classList.remove('visible');
           document.getElementById('aiVerdictBox').classList.remove('visible');
+          document.getElementById('aiVerdictBox').classList.remove('is-fallback');
+          const statusNoteEl = document.getElementById('aiStatusNote');
+          if (statusNoteEl) {
+            statusNoteEl.textContent = '';
+            statusNoteEl.classList.remove('visible');
+          }
+          document.getElementById('playerVoteBox').classList.remove('visible');
           document.getElementById('postEvalActions').classList.remove('visible');
           document.getElementById('actionDeck').style.display = 'flex';
         }
@@ -5587,18 +7689,26 @@
         }
       }
 
-      function startAuthoritativeOnlineMatch() {
+      function startAuthoritativeOnlineMatch({ preserveSeries = false } = {}) {
         if (!netSync.isHost()) return;
         netMode = 'online';
         judgeInFlight = false;
+        syncProfilesFromPresence(netSync.getSession());
+        if (!preserveSeries) {
+          matchState.filter = pregameSettings.filter;
+          matchState.timerSec = pregameSettings.timerSec;
+          matchState.seriesTarget = pregameSettings.seriesTarget;
+          matchState.seriesScore = { 1: 0, 2: 0 };
+        }
         const pool = getFilteredRosterFor(matchState.filter || 'all');
         const seed = createSeed();
         const templateId = pickSeededDraftId(pool, matchState.templateId, seed);
 
+        matchState.matchId = createMatchId('online');
         matchState.round = 1;
         matchState.phase = 'spinning';
         matchState.activePlayer = 1;
-        matchState.filter = gameState.filter || 'all';
+        matchState.seriesAwardedMatchId = null;
         matchState.seed = seed;
         matchState.templateId = templateId;
         matchState.p1Parts = EMPTY_SLOTS();
@@ -5608,16 +7718,64 @@
         matchState.p1Ready = false;
         matchState.p2Ready = false;
         matchState.verdict = null;
+        matchState.votes = {};
         matchState.spinId += 1;
 
         applyFullMatchState(matchState, { triggerSpin: true, spinMode: 'full', forceReset: true });
         SoundManager.playRoundStart();
-        showRoundToast('Online-Match · Runde 1!', 'p1');
-        netSync.sendEvent('match:start', { matchState: cloneMatchState(), mode: 'full' });
+        showRoundToast(preserveSeries ? `Nächste Runde (${matchState.seriesScore[1]}:${matchState.seriesScore[2]})!` : 'Online-Match · Runde 1!', 'p1');
+        netSync.sendEvent(preserveSeries ? 'series:next_round' : 'match:start', { matchState: cloneMatchState(), mode: 'full' });
+      }
+
+      function syncLobbySettingsUi() {
+        const sess = netSync.getSession();
+        const isOnlineLobby = Boolean(sess?.roomCode);
+        const canEdit = !isOnlineLobby || sess.role === 'host';
+        const roleEl = document.getElementById('lobbySettingsRole');
+        if (roleEl) {
+          roleEl.textContent = canEdit ? 'Host wählt' : 'Nur Ansicht (Host)';
+          roleEl.classList.toggle('readonly', !canEdit);
+        }
+        const activeFilter = isOnlineLobby && sess.role !== 'host' ? matchState.filter : pregameSettings.filter;
+        const activeTimer = isOnlineLobby && sess.role !== 'host' ? matchState.timerSec : pregameSettings.timerSec;
+        const activeSeries = isOnlineLobby && sess.role !== 'host' ? matchState.seriesTarget : pregameSettings.seriesTarget;
+
+        document.querySelectorAll('[data-pregame-filter]').forEach((b) => b.classList.toggle('active', b.dataset.pregameFilter === pregameSettings.filter));
+        document.querySelectorAll('[data-pregame-timer]').forEach((b) => b.classList.toggle('active', Number(b.dataset.pregameTimer) === pregameSettings.timerSec));
+        document.querySelectorAll('[data-pregame-series]').forEach((b) => b.classList.toggle('active', Number(b.dataset.pregameSeries) === pregameSettings.seriesTarget));
+
+        document.querySelectorAll('[data-lobby-filter]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.lobbyFilter === activeFilter);
+          b.disabled = !canEdit;
+        });
+        document.querySelectorAll('[data-lobby-timer]').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.lobbyTimer) === activeTimer);
+          b.disabled = !canEdit;
+        });
+        document.querySelectorAll('[data-lobby-series]').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.lobbySeries) === activeSeries);
+          b.disabled = !canEdit;
+        });
+      }
+
+      function broadcastLobbySettingsIfHost() {
+        if (netSync.isActive() && netSync.isHost()) {
+          matchState.filter = pregameSettings.filter;
+          matchState.timerSec = pregameSettings.timerSec;
+          matchState.seriesTarget = pregameSettings.seriesTarget;
+          netSync.sendEvent('lobby:settings', {
+            filter: pregameSettings.filter,
+            timerSec: pregameSettings.timerSec,
+            seriesTarget: pregameSettings.seriesTarget,
+          });
+        }
       }
 
       function updateLobbyStatusUi(sess) {
         if (!lobbyStatusBadge || !lobbyStatusText) return;
+        syncProfilesFromPresence(sess);
+        syncLobbySettingsUi();
+
         const stateCls =
           sess.status === 'connected' && sess.peerConnected
             ? 'connected'
@@ -5636,8 +7794,12 @@
 
         presenceHostSlot.classList.toggle('present', Boolean(sess.hostPresent));
         presenceGuestSlot.classList.toggle('present', Boolean(sess.guestPresent));
-        presenceHostState.textContent = sess.hostPresent ? 'Online' : 'Frei';
-        presenceGuestState.textContent = sess.guestPresent ? 'Online' : 'Wartet …';
+        presenceHostState.textContent = sess.hostPresent
+          ? `${matchState.p1Profile?.emoji || '⚡'} ${matchState.p1Profile?.name || 'Spieler 1'}`
+          : 'Frei';
+        presenceGuestState.textContent = sess.guestPresent
+          ? `${matchState.p2Profile?.emoji || '🔥'} ${matchState.p2Profile?.name || 'Spieler 2'}`
+          : 'Wartet …';
 
         const saved = netSync.getSavedSession();
         btnOnlineReconnect.style.display = saved && (!sess.roomCode || sess.status === 'error' || sess.status === 'disconnected') ? 'inline-flex' : 'none';
@@ -5662,15 +7824,61 @@
 
       netSync.onEvent((type, payload) => {
         if (type === 'presence:update') {
-          if (payload.reason === 'join' && netSync.isHost() && payload.peerConnected && gameState.mode === 'battle' && netMode === 'online') {
-            netSync.sendEvent('state:sync', { matchState: cloneMatchState() });
+          syncProfilesFromPresence(netSync.getSession());
+          if (payload.reason === 'join' && netSync.isHost() && payload.peerConnected) {
+            if (gameState.mode === 'battle' && netMode === 'online') {
+              netSync.sendEvent('state:sync', { matchState: cloneMatchState() });
+            } else {
+              broadcastLobbySettingsIfHost();
+            }
+          }
+          if (gameState.mode === 'battle') syncMatchUi();
+          return;
+        }
+
+        if (type === 'profile:update') {
+          if (payload?.role === 'host') {
+            matchState.p1Profile = {
+              name: String(payload.displayName || 'Spieler 1').slice(0, 18),
+              emoji: String(payload.emoji || '⚡').slice(0, 4),
+              profileId: payload.profileId || null,
+            };
+          } else if (payload?.role === 'guest') {
+            matchState.p2Profile = {
+              name: String(payload.displayName || 'Spieler 2').slice(0, 18),
+              emoji: String(payload.emoji || '🔥').slice(0, 4),
+              profileId: payload.profileId || null,
+            };
+          }
+          updateLobbyStatusUi(netSync.getSession());
+          if (gameState.mode === 'battle') syncMatchUi();
+          return;
+        }
+
+        if (type === 'lobby:settings') {
+          if (!netSync.isHost() && payload) {
+            if (['all', 'male', 'female'].includes(payload.filter)) matchState.filter = payload.filter;
+            if ([0, 15, 20, 30].includes(Number(payload.timerSec))) matchState.timerSec = Number(payload.timerSec);
+            if ([1, 2, 3].includes(Number(payload.seriesTarget))) matchState.seriesTarget = Number(payload.seriesTarget);
+            syncLobbySettingsUi();
+          }
+          return;
+        }
+
+        if (type === 'reaction:send') {
+          if (payload?.emoji) {
+            spawnReactionBurst(payload.emoji, payload.senderName || 'Gegner', payload.senderEmoji || '');
           }
           return;
         }
 
         if (type === 'sync:request') {
-          if (netSync.isHost() && netMode === 'online') {
-            netSync.sendEvent('state:sync', { matchState: cloneMatchState() });
+          if (netSync.isHost()) {
+            if (netMode === 'online' && gameState.mode === 'battle') {
+              netSync.sendEvent('state:sync', { matchState: cloneMatchState() });
+            } else {
+              broadcastLobbySettingsIfHost();
+            }
           }
           return;
         }
@@ -5695,7 +7903,7 @@
           return;
         }
 
-        if (type === 'match:start') {
+        if (type === 'match:start' || type === 'series:next_round') {
           if (payload?.matchState) {
             netMode = 'online';
             SoundManager.playRoundStart();
@@ -5704,7 +7912,12 @@
               spinMode: payload.mode || 'full',
               forceReset: true,
             });
-            showRoundToast('Online-Match · Runde 1!', 'p1');
+            showRoundToast(
+              type === 'series:next_round'
+                ? `Nächste Runde (${payload.matchState.seriesScore?.[1] || 0}:${payload.matchState.seriesScore?.[2] || 0})!`
+                : 'Online-Match · Runde 1!',
+              'p1'
+            );
           }
           return;
         }
@@ -5736,14 +7949,14 @@
             matchState.p1Ready = false;
             matchState.p2Ready = false;
             matchState.verdict = null;
+            matchState.votes = {};
             enterEvaluationPhase();
             netSync.sendEvent('eval:enter', { matchState: cloneMatchState() });
             return;
           }
           matchState.activePlayer = 1;
           matchState.round = Math.min(5, matchState.round + 1);
-          matchState.p1Rerolls = 1;
-          matchState.p2Rerolls = 1;
+          // Reroll is strictly 1× per match per player — never reset on new rounds!
           showRoundToast(`Runde ${matchState.round} startet!`, 'p1');
           SoundManager.playRoundStart();
           hostBroadcastTurnAdvance(true);
@@ -5764,16 +7977,27 @@
         }
 
         if (type === 'reroll:request') {
-          // Host strictly enforces 1× reroll limit per player & round on remote events!
+          // Host strictly enforces 1× reroll limit per player & match on remote events!
           if (!netSync.isHost() || netMode !== 'online') return;
           const reqPlayer = Number(payload?.player);
           const round = Number(payload?.round);
+          const reqMatchId = typeof payload?.matchId === 'string' ? payload.matchId : matchState.matchId;
           const left = reqPlayer === 2 ? matchState.p2Rerolls : 0;
-          if (reqPlayer !== 2 || matchState.activePlayer !== 2 || matchState.phase !== 'picking' || round !== matchState.round || left <= 0) {
+          if (
+            reqPlayer !== 2 ||
+            reqMatchId !== matchState.matchId ||
+            matchState.activePlayer !== 2 ||
+            matchState.phase !== 'picking' ||
+            round !== matchState.round ||
+            left <= 0 ||
+            hasUsedReroll(matchState.matchId, 2, true)
+          ) {
+            matchState.p2Rerolls = 0;
             netSync.sendEvent('state:sync', { matchState: cloneMatchState() });
             return;
           }
-          matchState.p2Rerolls = Math.max(0, left - 1);
+          matchState.p2Rerolls = 0;
+          markRerollUsed(matchState.matchId, 2, true);
           const pool = getFilteredRosterFor(matchState.filter);
           const seed = createSeed();
           const templateId = pickSeededDraftId(pool, matchState.templateId, seed);
@@ -5842,12 +8066,54 @@
           return;
         }
 
+        if (type === 'eval:vote') {
+          if (netMode !== 'online' || !payload) return;
+          if (payload.matchId && payload.matchId !== matchState.matchId) return;
+          const p = Number(payload.player);
+          const voterId = String(payload.voterId || '').slice(0, 64);
+          if ((p !== 1 && p !== 2) || !voterId) return;
+          const role = payload.role === 'host' ? 'host' : 'guest';
+          const currentVotes = sanitizeVotesMap(matchState.votes);
+          if (!currentVotes[voterId]) {
+            currentVotes[voterId] = {
+              player: p,
+              role,
+              name: typeof payload.name === 'string' ? payload.name.slice(0, 20) : '',
+              emoji: typeof payload.emoji === 'string' ? payload.emoji.slice(0, 4) : '',
+              ts: Number(payload.ts) || Date.now(),
+            };
+            matchState.votes = currentVotes;
+            savePlayerVote({
+              matchId: matchState.matchId,
+              voterId,
+              winner: p === 1 ? 'p1' : 'p2',
+              filter: matchState.filter,
+              mode: 'online',
+              p1: matchState.p1Parts,
+              p2: matchState.p2Parts,
+            });
+            updateHistoryPlayerVote(matchState.matchId);
+            // Strictly update only the player voting UI — never touch frozen AI verdict!
+            renderPlayerVoteBox();
+            syncOnlineEvalUi();
+            document.getElementById('postEvalActions')?.classList.add('visible');
+            const voterTag = currentVotes[voterId].name || (role === 'host' ? 'Spieler 1' : 'Spieler 2');
+            showRoundToast(`${voterTag} stimmt für P${p}!`, p === 1 ? 'p1' : 'p2');
+          }
+          return;
+        }
+
         if (type === 'eval:verdict') {
           if (payload?.verdict) {
-            matchState.verdict = payload.verdict;
+            const v = payload.verdict;
+            matchState.verdict = {
+              ...v,
+              scoreP1: round1(v.scoreP1),
+              scoreP2: round1(v.scoreP2),
+            };
             matchState.p1Ready = true;
             matchState.p2Ready = true;
-            renderJudgeVerdict(payload.verdict, { isOnline: true });
+            renderJudgeVerdict(matchState.verdict, { isOnline: true });
             syncOnlineEvalUi();
           }
           return;
@@ -5855,7 +8121,10 @@
 
         if (type === 'match:rematch_request') {
           if (netSync.isHost()) {
-            showRoundToast('Spieler 2 möchte ein Rematch!', 'p2');
+            showRoundToast(
+              payload?.keepSeries ? 'Spieler 2 möchte die nächste Runde starten!' : 'Spieler 2 möchte ein Rematch!',
+              'p2'
+            );
           }
         }
       });
@@ -6035,43 +8304,9 @@
         SoundManager.playClick();
       });
 
-      document.getElementById('btnP1Win').addEventListener('click', () => {
-        const box = document.getElementById('aiVerdictBox');
-        box.classList.add('visible');
-        document.getElementById('aiVerdictHeading').textContent = '👑 Spieler 1 zum Sieger gekürt!';
-        document.getElementById('aiWinnerBadge').textContent = 'Manuelle Wertung';
-        document.getElementById('aiCritiqueP1').textContent = 'Solider Auftritt, der die Jury trotz Strenge überzeugen konnte.';
-        document.getElementById('aiCritiqueP2').textContent = 'Zu viele Stilbrüche für eine Top-Platzierung.';
-        document.getElementById('aiVerdictFooter').textContent = 'Spieler 1 gewinnt das Match!';
-        document.getElementById('aiScoreCardP1').className = 'ai-score-card winner-p1';
-        document.getElementById('aiScoreCardP2').className = 'ai-score-card';
-        document.getElementById('postEvalActions').classList.add('visible');
-        animateScoreCountUp(document.getElementById('aiScoreP1'), 9, 40);
-        animateScoreCountUp(document.getElementById('aiScoreP2'), 6, 180, () => {
-          SoundManager.playWinnerJingle();
-          focusWinnerCamera('p1');
-          triggerEquipBounce(rigP1, 0.95);
-        });
-      });
-
-      document.getElementById('btnP2Win').addEventListener('click', () => {
-        const box = document.getElementById('aiVerdictBox');
-        box.classList.add('visible');
-        document.getElementById('aiVerdictHeading').textContent = '👑 Spieler 2 zum Sieger gekürt!';
-        document.getElementById('aiWinnerBadge').textContent = 'Manuelle Wertung';
-        document.getElementById('aiCritiqueP1').textContent = 'Zu unstrukturiert für den Gesamtsieg.';
-        document.getElementById('aiCritiqueP2').textContent = 'Bessere Silhouette und gelungene Akzente!';
-        document.getElementById('aiVerdictFooter').textContent = 'Spieler 2 gewinnt das Match!';
-        document.getElementById('aiScoreCardP1').className = 'ai-score-card';
-        document.getElementById('aiScoreCardP2').className = 'ai-score-card winner-p2';
-        document.getElementById('postEvalActions').classList.add('visible');
-        animateScoreCountUp(document.getElementById('aiScoreP1'), 6, 40);
-        animateScoreCountUp(document.getElementById('aiScoreP2'), 9, 180, () => {
-          SoundManager.playWinnerJingle();
-          focusWinnerCamera('p2');
-          triggerEquipBounce(rigP2, 0.95);
-        });
-      });
+      // Player voting strictly decoupled from frozen AI verdict box
+      document.getElementById('btnP1Win').addEventListener('click', () => castPlayerVote(1));
+      document.getElementById('btnP2Win').addEventListener('click', () => castPlayerVote(2));
 
       document.getElementById('btnAIJudge').addEventListener('click', askAIJudge);
 
@@ -6309,6 +8544,442 @@
       });
 
       /* ----------------------------------------------------------------------
+       * 12b. Soft-Profile, Match History, Hall of Fame & Reaction Emotes
+       * -------------------------------------------------------------------- */
+      function loadMatchHistory() {
+        const list = readJsonStorage(MATCH_HISTORY_KEY, []);
+        return Array.isArray(list) ? list : [];
+      }
+
+      function computeVoteMajority(votesMap) {
+        const votes = sanitizeVotesMap(votesMap);
+        let c1 = 0;
+        let c2 = 0;
+        Object.values(votes).forEach((v) => {
+          if (v.player === 1) c1 += 1;
+          else if (v.player === 2) c2 += 1;
+        });
+        if (c1 === 0 && c2 === 0) return null;
+        return c1 > c2 ? 'p1' : c2 > c1 ? 'p2' : 'tie';
+      }
+
+      function recordMatchHistory({ matchId, mode, filter, p1Name, p2Name, p1Slots, p2Slots, scoreP1, scoreP2, aiWinner, isFallback }) {
+        if (!matchId) return;
+        const list = loadMatchHistory();
+        const existingIdx = list.findIndex((item) => item?.matchId === matchId);
+        const voteWinner = computeVoteMajority(mode === 'online' ? matchState.votes : gameState.localVotes);
+        const p1Ids = Object.values(p1Slots || {}).filter(Boolean);
+        const p2Ids = Object.values(p2Slots || {}).filter(Boolean);
+        const record = {
+          matchId,
+          ts: Date.now(),
+          mode: mode === 'online' ? 'online' : 'local',
+          filter: ['all', 'male', 'female'].includes(filter) ? filter : 'all',
+          p1Name: String(p1Name || 'Spieler 1').slice(0, 24),
+          p2Name: String(p2Name || 'Spieler 2').slice(0, 24),
+          p1CharIds: Array.from(new Set(p1Ids)),
+          p2CharIds: Array.from(new Set(p2Ids)),
+          p1Summary: p1Ids.map((id) => CHARACTER_INFO[id]?.name || id).join(', '),
+          p2Summary: p2Ids.map((id) => CHARACTER_INFO[id]?.name || id).join(', '),
+          scoreP1: round1(scoreP1),
+          scoreP2: round1(scoreP2),
+          aiWinner: aiWinner === 'p1' || aiWinner === 'p2' ? aiWinner : 'tie',
+          voteWinner,
+          isFallback: Boolean(isFallback),
+        };
+        if (existingIdx >= 0) {
+          list[existingIdx] = { ...list[existingIdx], ...record };
+        } else {
+          list.unshift(record);
+        }
+        writeJsonStorage(MATCH_HISTORY_KEY, list.slice(0, MAX_HISTORY_ENTRIES));
+        syncProfileStats();
+      }
+
+      function updateHistoryPlayerVote(matchId) {
+        if (!matchId) return;
+        const list = loadMatchHistory();
+        const idx = list.findIndex((item) => item?.matchId === matchId);
+        if (idx < 0) return;
+        const mode = list[idx].mode === 'online' ? 'online' : 'local';
+        list[idx].voteWinner = computeVoteMajority(mode === 'online' ? matchState.votes : gameState.localVotes);
+        writeJsonStorage(MATCH_HISTORY_KEY, list);
+      }
+
+      function getHallOfFameStats() {
+        const list = loadMatchHistory();
+        const map = new Map();
+        const ensure = (id) => {
+          if (!map.has(id)) {
+            map.set(id, { id, wins: 0, voteWins: 0, picks: 0, maxScore: 0 });
+          }
+          return map.get(id);
+        };
+        for (const item of list) {
+          const p1Chars = Array.isArray(item.p1CharIds) ? item.p1CharIds : [];
+          const p2Chars = Array.isArray(item.p2CharIds) ? item.p2CharIds : [];
+          p1Chars.forEach((id) => {
+            const st = ensure(id);
+            st.picks += 1;
+            st.maxScore = Math.max(st.maxScore, Number(item.scoreP1) || 0);
+            if (item.aiWinner === 'p1') st.wins += 1;
+            if (item.voteWinner === 'p1') st.voteWins += 1;
+          });
+          p2Chars.forEach((id) => {
+            const st = ensure(id);
+            st.picks += 1;
+            st.maxScore = Math.max(st.maxScore, Number(item.scoreP2) || 0);
+            if (item.aiWinner === 'p2') st.wins += 1;
+            if (item.voteWinner === 'p2') st.voteWins += 1;
+          });
+        }
+        return Array.from(map.values())
+          .sort((a, b) => (b.wins + b.voteWins) - (a.wins + a.voteWins) || b.maxScore - a.maxScore || b.picks - a.picks)
+          .slice(0, 20);
+      }
+
+      function renderHistoryModal() {
+        const recentEl = document.getElementById('historyRecentList');
+        const hofEl = document.getElementById('historyHofList');
+        if (!recentEl || !hofEl) return;
+
+        const list = loadMatchHistory();
+        recentEl.textContent = '';
+        if (!list.length) {
+          const empty = document.createElement('div');
+          empty.className = 'history-empty';
+          empty.textContent = 'Noch keine abgeschlossenen Battles gespeichert. Spiel ein Match und frag Schratz-AI!';
+          recentEl.appendChild(empty);
+        } else {
+          list.forEach((item) => {
+            const card = document.createElement('div');
+            card.className = 'history-item';
+            const dt = new Date(item.ts || Date.now());
+            const dateStr = dt.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+            const aiTag = item.aiWinner === 'p1' ? `AI: ${item.p1Name}` : item.aiWinner === 'p2' ? `AI: ${item.p2Name}` : 'AI: Gleichstand';
+            const voteTag = item.voteWinner === 'p1' ? ` · Vote: ${item.p1Name}` : item.voteWinner === 'p2' ? ` · Vote: ${item.p2Name}` : item.voteWinner === 'tie' ? ' · Vote: Gleichstand' : '';
+
+            const top = document.createElement('div');
+            top.className = 'history-item-top';
+            top.textContent = `${dateStr} · ${item.mode === 'online' ? 'Online' : 'Lokal'} · ${getModeLabel(item.filter)}${item.isFallback ? ' · Fallback' : ''}`;
+
+            const scores = document.createElement('div');
+            scores.className = 'history-item-scores';
+            const left = document.createElement('span');
+            left.style.color = 'var(--p1-cyan)';
+            left.textContent = `${item.p1Name}: ${formatScore(item.scoreP1)}/10`;
+            const mid = document.createElement('span');
+            mid.style.fontSize = '0.72rem';
+            mid.style.color = '#fde047';
+            mid.textContent = `${aiTag}${voteTag}`;
+            const right = document.createElement('span');
+            right.style.color = 'var(--p2-magenta)';
+            right.textContent = `${item.p2Name}: ${formatScore(item.scoreP2)}/10`;
+            scores.append(left, mid, right);
+
+            const builds = document.createElement('div');
+            builds.className = 'history-item-builds';
+            builds.textContent = `P1: ${item.p1Summary || '—'} | P2: ${item.p2Summary || '—'}`;
+
+            card.append(top, scores, builds);
+            recentEl.appendChild(card);
+          });
+        }
+
+        const hof = getHallOfFameStats();
+        hofEl.textContent = '';
+        if (!hof.length) {
+          const empty = document.createElement('div');
+          empty.className = 'history-empty';
+          empty.textContent = 'Noch keine Charaktere im Ranking – spiel ein Match für die Hall of Fame!';
+          hofEl.appendChild(empty);
+        } else {
+          hof.forEach((st, idx) => {
+            const info = CHARACTER_INFO[st.id] || { name: st.id, series: 'Anime' };
+            const row = document.createElement('div');
+            row.className = 'hof-row';
+            const rank = document.createElement('div');
+            rank.className = 'hof-rank';
+            rank.textContent = `#${idx + 1}`;
+            const meta = document.createElement('div');
+            const name = document.createElement('div');
+            name.className = 'hof-name';
+            name.textContent = info.name;
+            const series = document.createElement('div');
+            series.className = 'hof-series';
+            series.textContent = `${info.series} · ${st.picks}× gepickt`;
+            meta.append(name, series);
+            const wins = document.createElement('div');
+            wins.className = 'hof-metric';
+            wins.textContent = `${st.wins} AI / ${st.voteWins} Vote`;
+            const best = document.createElement('div');
+            best.className = 'hof-metric hof-metric-score hof-metric-extra';
+            best.textContent = `Top ${formatScore(st.maxScore)}`;
+            row.append(rank, meta, wins, best);
+            hofEl.appendChild(row);
+          });
+        }
+      }
+
+      function syncProfileStats() {
+        const list = loadMatchHistory();
+        const myName = (playerProfile.name || '').toLowerCase();
+        const myMatches = list.filter((it) => {
+          const n1 = String(it.p1Name || '').toLowerCase();
+          const n2 = String(it.p2Name || '').toLowerCase();
+          return (myName && (n1.includes(myName) || n2.includes(myName))) || it.mode === 'local';
+        });
+        let wins = 0;
+        let best = 0;
+        myMatches.forEach((it) => {
+          const isP2 = myName && String(it.p2Name || '').toLowerCase().includes(myName) && !String(it.p1Name || '').toLowerCase().includes(myName);
+          const sc = Number(isP2 ? it.scoreP2 : it.scoreP1) || 0;
+          if (sc > best) best = sc;
+          if ((isP2 && it.aiWinner === 'p2') || (!isP2 && it.aiWinner === 'p1')) wins += 1;
+        });
+        const mEl = document.getElementById('profStatMatches');
+        const wEl = document.getElementById('profStatWins');
+        const bEl = document.getElementById('profStatBest');
+        if (mEl) mEl.textContent = String(myMatches.length);
+        if (wEl) wEl.textContent = String(wins);
+        if (bEl) bEl.textContent = best > 0 ? formatScore(best) : '--';
+      }
+
+      function syncProfileUi() {
+        const menuEmoji = document.getElementById('menuProfileEmoji');
+        const menuName = document.getElementById('menuProfileName');
+        const menuCode = document.getElementById('menuProfileCode');
+        const codeDisplay = document.getElementById('profileCodeDisplay');
+        const nameInput = document.getElementById('inputProfileName');
+        if (menuEmoji) menuEmoji.textContent = playerProfile.emoji;
+        if (menuName) menuName.textContent = playerProfile.name;
+        if (menuCode) menuCode.textContent = playerProfile.playerId;
+        if (codeDisplay) codeDisplay.textContent = playerProfile.playerId;
+        if (nameInput && document.activeElement !== nameInput) nameInput.value = playerProfile.name;
+        document.querySelectorAll('#profileEmojiPicker .emoji-opt').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.emoji === playerProfile.emoji);
+        });
+        syncProfileStats();
+        netSync.setPlayerIdentity({
+          profileId: playerProfile.playerId,
+          name: playerProfile.name,
+          emoji: playerProfile.emoji,
+        });
+      }
+
+      const profileModal = document.getElementById('profileModal');
+      const profileFeedback = document.getElementById('profileFeedback');
+      const historyModal = document.getElementById('historyModal');
+
+      function setProfileFeedback(msg, isError = false) {
+        if (!profileFeedback) return;
+        profileFeedback.textContent = msg || '';
+        profileFeedback.classList.toggle('error', Boolean(isError));
+      }
+
+      function openProfileModal() {
+        setProfileFeedback('');
+        syncProfileUi();
+        profileModal?.classList.add('visible');
+      }
+
+      document.getElementById('btnOpenProfile')?.addEventListener('click', openProfileModal);
+      document.getElementById('btnCloseProfile')?.addEventListener('click', () => {
+        profileModal?.classList.remove('visible');
+      });
+
+      document.querySelectorAll('#profileEmojiPicker .emoji-opt').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          playerProfile.emoji = btn.dataset.emoji || '🔥';
+          document.querySelectorAll('#profileEmojiPicker .emoji-opt').forEach((b) => {
+            b.classList.toggle('active', b === btn);
+          });
+        });
+      });
+
+      document.getElementById('btnSaveProfile')?.addEventListener('click', () => {
+        const rawName = (document.getElementById('inputProfileName')?.value || '').trim();
+        playerProfile.name = rawName.slice(0, 18) || 'Spieler';
+        playerProfile.hasCustomized = true;
+        playerProfile.savedAt = Date.now();
+        writeJsonStorage(PROFILE_STORAGE_KEY, playerProfile);
+        syncProfileUi();
+        setProfileFeedback(`Profil gespeichert: ${playerProfile.emoji} ${playerProfile.name} (${playerProfile.playerId})`);
+        if (gameState.mode === 'battle') syncMatchUi();
+        window.setTimeout(() => profileModal?.classList.remove('visible'), 520);
+      });
+
+      document.getElementById('btnCopyProfileCode')?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(playerProfile.playerId);
+          setProfileFeedback(`Profil-Code ${playerProfile.playerId} kopiert!`);
+        } catch {
+          setProfileFeedback(`Profil-Code: ${playerProfile.playerId}`);
+        }
+      });
+
+      document.getElementById('btnRestoreProfile')?.addEventListener('click', () => {
+        const raw = document.getElementById('inputRestoreProfileCode')?.value || '';
+        const normalized = normalizeProfileCode(raw);
+        if (!normalized) {
+          setProfileFeedback('Bitte gültigen Code eingeben (z. B. AB-7F92).', true);
+          return;
+        }
+        playerProfile.playerId = normalized;
+        playerProfile.hasCustomized = true;
+        playerProfile.savedAt = Date.now();
+        writeJsonStorage(PROFILE_STORAGE_KEY, playerProfile);
+        syncProfileUi();
+        setProfileFeedback(`Profil-Code ${normalized} wiederhergestellt!`);
+      });
+
+      function openHistoryModal() {
+        document.getElementById('historyClearConfirm').style.display = 'none';
+        renderHistoryModal();
+        historyModal?.classList.add('visible');
+      }
+
+      document.getElementById('btnOpenHistory')?.addEventListener('click', openHistoryModal);
+      document.getElementById('btnOpenMenuHistory')?.addEventListener('click', openHistoryModal);
+      document.getElementById('btnHistoryFromEval')?.addEventListener('click', openHistoryModal);
+      document.getElementById('btnCloseHistory')?.addEventListener('click', () => {
+        historyModal?.classList.remove('visible');
+      });
+
+      document.querySelectorAll('.history-tab[data-history-tab]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.historyTab;
+          document.querySelectorAll('.history-tab').forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle('active', active);
+            t.setAttribute('aria-selected', String(active));
+          });
+          document.getElementById('historyRecentList').style.display = target === 'recent' ? 'flex' : 'none';
+          document.getElementById('historyHofList').style.display = target === 'hof' ? 'flex' : 'none';
+        });
+      });
+
+      document.getElementById('btnClearHistory')?.addEventListener('click', () => {
+        document.getElementById('historyClearConfirm').style.display = 'flex';
+      });
+      document.getElementById('btnCancelClearHistory')?.addEventListener('click', () => {
+        document.getElementById('historyClearConfirm').style.display = 'none';
+      });
+      document.getElementById('btnConfirmClearHistory')?.addEventListener('click', () => {
+        writeJsonStorage(MATCH_HISTORY_KEY, []);
+        document.getElementById('historyClearConfirm').style.display = 'none';
+        renderHistoryModal();
+        syncProfileStats();
+      });
+
+      // Pre-game settings buttons (Main Menu)
+      document.querySelectorAll('[data-pregame-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pregameSettings.filter = btn.dataset.pregameFilter;
+          gameState.filter = pregameSettings.filter;
+          persistPregameSettings();
+          syncLobbySettingsUi();
+          rollNewDraft();
+        });
+      });
+      document.querySelectorAll('[data-pregame-timer]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pregameSettings.timerSec = Number(btn.dataset.pregameTimer) || 0;
+          gameState.timerSec = pregameSettings.timerSec;
+          persistPregameSettings();
+          syncLobbySettingsUi();
+        });
+      });
+      document.querySelectorAll('[data-pregame-series]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          pregameSettings.seriesTarget = Number(btn.dataset.pregameSeries) || 1;
+          gameState.seriesTarget = pregameSettings.seriesTarget;
+          persistPregameSettings();
+          syncLobbySettingsUi();
+        });
+      });
+
+      // Pre-game settings buttons (Online Lobby — Host only)
+      document.querySelectorAll('[data-lobby-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (netSync.isActive() && !netSync.isHost()) return;
+          pregameSettings.filter = btn.dataset.lobbyFilter;
+          matchState.filter = pregameSettings.filter;
+          gameState.filter = pregameSettings.filter;
+          persistPregameSettings();
+          syncLobbySettingsUi();
+          broadcastLobbySettingsIfHost();
+        });
+      });
+      document.querySelectorAll('[data-lobby-timer]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (netSync.isActive() && !netSync.isHost()) return;
+          pregameSettings.timerSec = Number(btn.dataset.lobbyTimer) || 0;
+          matchState.timerSec = pregameSettings.timerSec;
+          gameState.timerSec = pregameSettings.timerSec;
+          persistPregameSettings();
+          syncLobbySettingsUi();
+          broadcastLobbySettingsIfHost();
+        });
+      });
+      document.querySelectorAll('[data-lobby-series]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (netSync.isActive() && !netSync.isHost()) return;
+          pregameSettings.seriesTarget = Number(btn.dataset.lobbySeries) || 1;
+          matchState.seriesTarget = pregameSettings.seriesTarget;
+          gameState.seriesTarget = pregameSettings.seriesTarget;
+          persistPregameSettings();
+          syncLobbySettingsUi();
+          broadcastLobbySettingsIfHost();
+        });
+      });
+
+      // Reaction Emotes (anti-spam 900ms cooldown)
+      const REACTION_COOLDOWN_MS = 900;
+      let lastReactionSentAt = 0;
+
+      function spawnReactionBurst(emoji, senderName = '', senderEmoji = '') {
+        const layer = document.getElementById('reactionLayer');
+        if (!layer) return;
+        SoundManager.playReaction();
+        const burst = document.createElement('div');
+        burst.className = 'reaction-burst';
+        burst.style.left = `${20 + Math.random() * 60}%`;
+        const eEl = document.createElement('div');
+        eEl.className = 'reaction-burst-emoji';
+        eEl.textContent = String(emoji || '🔥').slice(0, 4);
+        const tag = document.createElement('div');
+        tag.className = 'reaction-burst-tag';
+        tag.textContent = senderName ? `${senderEmoji ? senderEmoji + ' ' : ''}${senderName}` : '';
+        burst.appendChild(eEl);
+        if (tag.textContent) burst.appendChild(tag);
+        layer.appendChild(burst);
+        window.setTimeout(() => burst.remove(), 1950);
+      }
+
+      document.querySelectorAll('.reaction-btn[data-reaction]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const now = Date.now();
+          if (now - lastReactionSentAt < REACTION_COOLDOWN_MS) return;
+          lastReactionSentAt = now;
+          const emoji = btn.dataset.reaction || '🔥';
+          spawnReactionBurst(emoji, playerProfile.name, playerProfile.emoji);
+          if (netSync.isActive()) {
+            netSync.sendEvent('reaction:send', {
+              emoji,
+              senderName: playerProfile.name,
+              senderEmoji: playerProfile.emoji,
+              role: netSync.getSession()?.role || 'host',
+            });
+          }
+          document.querySelectorAll('.reaction-btn').forEach((rb) => { rb.disabled = true; });
+          window.setTimeout(() => {
+            document.querySelectorAll('.reaction-btn').forEach((rb) => { rb.disabled = false; });
+          }, REACTION_COOLDOWN_MS);
+        });
+      });
+
+      /* ----------------------------------------------------------------------
        * 13. Initial Game Boot
        * -------------------------------------------------------------------- */
       // Initially hide match HUD while in menu
@@ -6319,6 +8990,8 @@
       document.getElementById('actionDeck').style.display = 'none';
       document.querySelector('.stage-toolbar').style.display = 'none';
 
+      syncProfileUi();
+      syncLobbySettingsUi();
       rebuildRigModel(rigP1, gameState.p1);
       rebuildRigModel(rigP2, gameState.p2);
       rollNewDraft();
@@ -6328,6 +9001,12 @@
         renderer.compile(scene, camera);
       }
       requestRender();
+
+      if (!playerProfile.hasCustomized) {
+        window.setTimeout(() => {
+          if (gameState.mode === 'menu') openProfileModal();
+        }, 380);
+      }
 
       window.addEventListener('beforeunload', () => {
         cancelAnimationFrame(frameId);
