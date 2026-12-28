@@ -5263,7 +5263,7 @@
         critiqueP2El.textContent = 'Bewerte Silhouette, Stil & Präsenz...';
         footerEl.textContent = '';
 
-        const result = await requestJudgeVerdict('/api/ai-judge', gameState.p1, gameState.p2);
+        const result = await requestJudgeVerdict(SUPABASE_JUDGE_URL, gameState.p1, gameState.p2);
         renderJudgeVerdict(result, { isOnline: false });
       }
 
