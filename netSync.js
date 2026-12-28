@@ -1,8 +1,8 @@
 /* ============================================================================
  * Fit-Battle — Supabase Realtime Multiplayer Sync Module (Broadcast + Presence)
  * ============================================================================
- * Public client-side configuration for room-code based 2-player online play.
- * Uses ESM CDN dynamic import (@supabase/supabase-js v2) so local 2P mode
+ * Public client-side configuration for room-code based 2-4 player online play.
+ * Uses ESM CDN dynamic import (@supabase/supabase-js v2) so local mode
  * always boots instantaneously even offline.
  */
 
@@ -15,14 +15,20 @@ const STORAGE_KEYS = {
   role: "fitbattle_net_role",
   playerId: "fitbattle_net_playerId",
   profile: "fitbattle_player_profile",
+  maxPlayers: "fitbattle_net_maxPlayers",
 };
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Excludes 0/O/1/I
-const MAX_SEEN_EVENT_IDS = 300;
+const MAX_SEEN_EVENT_IDS = 360;
 const SUPABASE_CDN_URLS = [
   "https://esm.sh/@supabase/supabase-js@2",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm",
 ];
+
+function clampMaxPlayers(val) {
+  const n = Number(val);
+  return [2, 3, 4].includes(n) ? n : 2;
+}
 
 function generateRoomCode(length = 6) {
   const bytes = new Uint8Array(length);
@@ -92,7 +98,7 @@ function writeStorage(key, value) {
 }
 
 function ensurePlayerId() {
-  // Prefer sessionStorage first so two tabs in the same browser stay distinct players
+  // Prefer sessionStorage first so multiple tabs in the same browser stay distinct players
   try {
     const existingTabId = window.sessionStorage.getItem(STORAGE_KEYS.playerId);
     if (existingTabId) return existingTabId;
@@ -135,6 +141,7 @@ export function createNetSync() {
   let channel = null;
   let clientPromise = null;
   let connectGeneration = 0;
+  let joinedAtStamp = Date.now();
 
   const eventListeners = new Set();
   const statusListeners = new Set();
@@ -161,10 +168,12 @@ export function createNetSync() {
   }
 
   const initialIdentity = readStoredIdentity();
+  const savedMaxPlayers = clampMaxPlayers(readStorage(STORAGE_KEYS.maxPlayers) || 2);
 
   const session = {
     roomCode: null,
     role: null, // 'host' | 'guest'
+    maxPlayers: savedMaxPlayers,
     playerId: ensurePlayerId(),
     profileId: initialIdentity.profileId,
     displayName: initialIdentity.displayName,
@@ -203,13 +212,15 @@ export function createNetSync() {
     return true;
   }
 
-  function persistSession(roomCode, role, playerId) {
+  function persistSession(roomCode, role, playerId, maxPlayers = session.maxPlayers) {
     session.roomCode = roomCode;
     session.role = role;
     session.playerId = playerId;
+    session.maxPlayers = clampMaxPlayers(maxPlayers);
     writeStorage(STORAGE_KEYS.roomCode, roomCode);
     writeStorage(STORAGE_KEYS.role, role);
     writeStorage(STORAGE_KEYS.playerId, playerId);
+    writeStorage(STORAGE_KEYS.maxPlayers, session.maxPlayers);
   }
 
   function clearPersistedSession() {
@@ -227,7 +238,7 @@ export function createNetSync() {
         supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
           realtime: {
             params: {
-              eventsPerSecond: 20,
+              eventsPerSecond: 25,
             },
           },
           auth: {
@@ -258,9 +269,19 @@ export function createNetSync() {
     }
     const uniqueById = new Map();
     for (const m of members) {
-      uniqueById.set(m.playerId, m);
+      const prev = uniqueById.get(m.playerId);
+      if (!prev || (Number(m.updatedAt) || 0) >= (Number(prev.updatedAt) || 0)) {
+        uniqueById.set(m.playerId, m);
+      }
     }
-    const uniqueList = Array.from(uniqueById.values());
+    const uniqueList = Array.from(uniqueById.values()).sort((a, b) => {
+      if (a.role === "host" && b.role !== "host") return -1;
+      if (b.role === "host" && a.role !== "host") return 1;
+      const ja = Number(a.joinedAt) || 0;
+      const jb = Number(b.joinedAt) || 0;
+      if (ja !== jb) return ja - jb;
+      return String(a.playerId).localeCompare(String(b.playerId));
+    });
     const hostPresent = uniqueList.some((m) => m.role === "host");
     const guestPresent = uniqueList.some((m) => m.role === "guest");
     const peerConnected =
@@ -275,6 +296,17 @@ export function createNetSync() {
       hostPresent,
       guestPresent,
     };
+  }
+
+  function formatPresenceStatusMessage(p, role) {
+    const cap = clampMaxPlayers(session.maxPlayers);
+    const activeCount = Math.min(cap, Math.max(p.peerCount, role === "host" ? 1 : 0));
+    if (p.peerConnected) {
+      return `Verbunden · ${p.peerCount}/${cap} Spieler`;
+    }
+    return role === "host"
+      ? `Host · Warte (${activeCount}/${cap})`
+      : "Gast · Suche Host …";
   }
 
   async function teardownChannel() {
@@ -299,6 +331,7 @@ export function createNetSync() {
 
   async function attachChannel({ roomCode, role, isReconnect = false }) {
     const myGen = ++connectGeneration;
+    joinedAtStamp = Date.now();
     await teardownChannel();
 
     emitStatus({
@@ -329,11 +362,7 @@ export function createNetSync() {
     const refreshPresence = (reason) => {
       if (myGen !== connectGeneration || channel !== ch) return;
       const p = computePresenceState(ch);
-      const statusMessage = p.peerConnected
-        ? "Verbunden · 2/2 Spieler"
-        : role === "host"
-          ? "Host · Warte auf Gast"
-          : "Gast · Suche Host …";
+      const statusMessage = formatPresenceStatusMessage(p, role);
 
       emitStatus({
         peerCount: p.peerCount,
@@ -411,11 +440,12 @@ export function createNetSync() {
             await ch.track({
               playerId: session.playerId,
               profileId: session.profileId || session.playerId,
-              displayName: session.displayName || (role === "host" ? "Spieler 1" : "Spieler 2"),
+              displayName: session.displayName || (role === "host" ? "Spieler 1" : "Gast"),
               emoji: session.emoji || "⚡",
               role,
               roomCode,
-              joinedAt: Date.now(),
+              joinedAt: joinedAtStamp,
+              updatedAt: Date.now(),
             });
           } catch (trackErr) {
             console.warn("[netSync] presence track failed:", trackErr);
@@ -434,17 +464,12 @@ export function createNetSync() {
             hostPresent: p.hostPresent,
             guestPresent: p.guestPresent,
             members: p.members,
-            statusMessage: p.peerConnected
-              ? "Verbunden · 2/2 Spieler"
-              : role === "host"
-                ? "Host · Warte auf Gast"
-                : "Gast · Verbunden",
+            statusMessage: formatPresenceStatusMessage(p, role),
             lastError: null,
           });
 
-          // Announce presence / ask host for authoritative matchState on join or reconnect
           if (role === "guest") {
-            sendEvent("sync:request", { reason: isReconnect ? "reconnect" : "join" });
+            sendEvent("sync:request", { reason: isReconnect ? "reconnect" : "join", playerId: session.playerId });
           } else if (isReconnect) {
             sendEvent("host:reconnected", { roomCode });
           }
@@ -474,10 +499,11 @@ export function createNetSync() {
     });
   }
 
-  async function createRoom() {
+  async function createRoom({ maxPlayers = 2 } = {}) {
     const roomCode = generateRoomCode(6);
     const playerId = ensurePlayerId();
-    persistSession(roomCode, "host", playerId);
+    const cap = clampMaxPlayers(maxPlayers);
+    persistSession(roomCode, "host", playerId, cap);
     seenEventIds.clear();
     seenEventOrder.length = 0;
     return attachChannel({ roomCode, role: "host", isReconnect: false });
@@ -489,7 +515,7 @@ export function createNetSync() {
       throw new Error("Bitte einen gültigen 6-stelligen Raum-Code eingeben.");
     }
     const playerId = ensurePlayerId();
-    persistSession(roomCode, "guest", playerId);
+    persistSession(roomCode, "guest", playerId, session.maxPlayers);
     seenEventIds.clear();
     seenEventOrder.length = 0;
     return attachChannel({ roomCode, role: "guest", isReconnect: false });
@@ -499,12 +525,13 @@ export function createNetSync() {
     const savedRoom = normalizeRoomCode(session.roomCode || readStorage(STORAGE_KEYS.roomCode));
     const savedRole = session.role || readStorage(STORAGE_KEYS.role);
     const savedPlayerId = readStorage(STORAGE_KEYS.playerId) || ensurePlayerId();
+    const savedCap = clampMaxPlayers(session.maxPlayers || readStorage(STORAGE_KEYS.maxPlayers) || 2);
 
     if (!savedRoom || savedRoom.length !== 6 || (savedRole !== "host" && savedRole !== "guest")) {
       throw new Error("Kein gespeicherter Raum für Reconnect gefunden.");
     }
 
-    persistSession(savedRoom, savedRole, savedPlayerId);
+    persistSession(savedRoom, savedRole, savedPlayerId, savedCap);
     return attachChannel({ roomCode: savedRoom, role: savedRole, isReconnect: true });
   }
 
@@ -567,6 +594,7 @@ export function createNetSync() {
       peerConnected: false,
       hostPresent: false,
       guestPresent: false,
+      members: [],
       lastError: null,
     });
   }
@@ -576,9 +604,28 @@ export function createNetSync() {
     const role = readStorage(STORAGE_KEYS.role);
     const playerId = readStorage(STORAGE_KEYS.playerId);
     if (roomCode.length === 6 && (role === "host" || role === "guest")) {
-      return { roomCode, role, playerId: playerId || session.playerId };
+      return {
+        roomCode,
+        role,
+        playerId: playerId || session.playerId,
+        maxPlayers: clampMaxPlayers(readStorage(STORAGE_KEYS.maxPlayers) || 2),
+      };
     }
     return null;
+  }
+
+  function setMaxPlayers(count) {
+    const nextCap = clampMaxPlayers(count);
+    if (nextCap === session.maxPlayers) return nextCap;
+    session.maxPlayers = nextCap;
+    writeStorage(STORAGE_KEYS.maxPlayers, nextCap);
+    let nextStatusMsg = session.statusMessage;
+    if (session.status === "connected" && channel) {
+      const p = computePresenceState(channel);
+      nextStatusMsg = formatPresenceStatusMessage(p, session.role);
+    }
+    emitStatus({ maxPlayers: nextCap, statusMessage: nextStatusMsg });
+    return nextCap;
   }
 
   async function setPlayerIdentity({ profileId, name, emoji } = {}) {
@@ -597,16 +644,18 @@ export function createNetSync() {
         await channel.track({
           playerId: session.playerId,
           profileId: session.profileId || session.playerId,
-          displayName: session.displayName || (session.role === "host" ? "Spieler 1" : "Spieler 2"),
+          displayName: session.displayName || (session.role === "host" ? "Spieler 1" : "Gast"),
           emoji: session.emoji || "⚡",
           role: session.role,
           roomCode: session.roomCode,
-          joinedAt: Date.now(),
+          joinedAt: joinedAtStamp, // Keep original join timestamp so seats never reorder on rename!
+          updatedAt: Date.now(),
         });
       } catch (err) {
         console.warn("[netSync] presence identity refresh failed:", err);
       }
       sendEvent("profile:update", {
+        playerId: session.playerId,
         profileId: session.profileId,
         displayName: session.displayName,
         emoji: session.emoji,
@@ -627,6 +676,7 @@ export function createNetSync() {
     return {
       roomCode: session.roomCode,
       role: session.role,
+      maxPlayers: clampMaxPlayers(session.maxPlayers),
       playerId: session.playerId,
       profileId: session.profileId,
       displayName: session.displayName,
@@ -654,6 +704,7 @@ export function createNetSync() {
     onStatus,
     reconnect,
     leaveRoom,
+    setMaxPlayers,
     setPlayerIdentity,
     getPlayerIdentity,
     getSession,
