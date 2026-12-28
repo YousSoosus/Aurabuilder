@@ -2643,6 +2643,40 @@
         display: inline-flex;
       }
 
+      .session-score-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 28px;
+        padding: 0 11px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.34);
+        background: rgba(15, 23, 42, 0.72);
+        color: #e2e8f0;
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .session-score-badge .session-label {
+        font-family: var(--font-body);
+        font-size: 0.66rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-secondary);
+      }
+
+      .session-score-badge .session-p1 {
+        color: var(--p1-cyan);
+      }
+
+      .session-score-badge .session-p2 {
+        color: var(--p2-magenta);
+      }
+
       /* Enhanced unmistakable Turn Indicator */
       @keyframes turnPulseCyan {
         0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.40), 0 0 22px rgba(56, 189, 248, 0.24); }
@@ -2777,6 +2811,44 @@
       }
       .eval-series-banner.visible {
         display: flex;
+      }
+
+      .eval-session-banner {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 10px;
+        background: rgba(15, 23, 42, 0.76);
+        border: 1px solid rgba(148, 163, 184, 0.30);
+        font-size: 0.80rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+
+      .eval-session-banner .eval-session-tag {
+        font-size: 0.68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-secondary);
+      }
+
+      .eval-session-banner .eval-session-score {
+        font-family: var(--font-mono);
+        font-size: 0.92rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .eval-session-banner .eval-session-score .p1 {
+        color: var(--p1-cyan);
+      }
+
+      .eval-session-banner .eval-session-score .p2 {
+        color: var(--p2-magenta);
       }
 
       /* Soft-Profile Modal */
@@ -3223,9 +3295,9 @@
           <div class="pregame-row">
             <span class="pregame-label">Modus</span>
             <div class="seg-group" role="group" aria-label="Charakter-Modus">
-              <button type="button" class="seg-btn active" data-pregame-filter="all">Alle (112)</button>
+              <button type="button" class="seg-btn active" data-pregame-filter="all">Alle (113)</button>
               <button type="button" class="seg-btn" data-pregame-filter="male">Männlich (65)</button>
-              <button type="button" class="seg-btn" data-pregame-filter="female">Weiblich (47)</button>
+              <button type="button" class="seg-btn" data-pregame-filter="female">Weiblich (48)</button>
             </div>
           </div>
           <div class="pregame-row">
@@ -3258,7 +3330,7 @@
           </button>
           <button type="button" class="menu-btn secondary" id="btnOpenGallery">
             <span>Charakter-Übersicht</span>
-            <span class="menu-btn-meta">112</span>
+            <span class="menu-btn-meta" id="menuGalleryCountBadge">113</span>
           </button>
           <button type="button" class="menu-btn secondary" id="btnOpenHistory">
             <span>Verlauf &amp; Hall of Fame</span>
@@ -3272,7 +3344,7 @@
       </main>
 
       <div class="menu-bottom-meta">
-        <span>112 Charaktere</span>
+        <span id="menuRosterTotalLabel">113 Charaktere</span>
         <span aria-hidden="true">·</span>
         <span>5 Slots</span>
         <span aria-hidden="true">·</span>
@@ -3284,7 +3356,7 @@
     <div class="modal-overlay" id="galleryModal">
       <div class="modal-card">
         <div class="modal-header">
-          <h2 class="modal-title">Charakter-Übersicht · 112 Legenden</h2>
+          <h2 class="modal-title" id="galleryModalTitle">Charakter-Übersicht · 113 Legenden</h2>
           <div style="display: flex; gap: 8px; align-items: center;">
             <button type="button" class="btn-ghost" id="btnGalleryToMenu">Menü</button>
             <button type="button" class="modal-close-btn" id="btnCloseGallery" aria-label="Schließen">✕</button>
@@ -3292,9 +3364,9 @@
         </div>
         <div class="top-actions" style="justify-content: flex-start;">
           <div class="filter-group" role="group" aria-label="Galerie Filter">
-            <button type="button" class="filter-btn active" data-gal-filter="all">Alle (112)</button>
+            <button type="button" class="filter-btn active" data-gal-filter="all">Alle (113)</button>
             <button type="button" class="filter-btn" data-gal-filter="male">Männlich (65)</button>
-            <button type="button" class="filter-btn" data-gal-filter="female">Weiblich (47)</button>
+            <button type="button" class="filter-btn" data-gal-filter="female">Weiblich (48)</button>
           </div>
         </div>
         <div class="modal-body">
@@ -3498,9 +3570,9 @@
             <div class="pregame-row">
               <span class="pregame-label">Modus</span>
               <div class="seg-group" role="group" aria-label="Lobby Charakter-Modus">
-                <button type="button" class="seg-btn active" data-lobby-filter="all">Alle (112)</button>
+                <button type="button" class="seg-btn active" data-lobby-filter="all">Alle (113)</button>
                 <button type="button" class="seg-btn" data-lobby-filter="male">Männlich (65)</button>
-                <button type="button" class="seg-btn" data-lobby-filter="female">Weiblich (47)</button>
+                <button type="button" class="seg-btn" data-lobby-filter="female">Weiblich (48)</button>
               </div>
             </div>
             <div class="pregame-row">
@@ -3588,12 +3660,19 @@
           <span id="onlineHudText">OFFLINE</span>
         </button>
 
+        <span class="session-score-badge" id="sessionScoreBadge" title="Gesamtstand der aktuellen Session (Lokal &amp; Online)">
+          <span class="session-label">Session</span>
+          <span class="session-p1" id="sessionScoreP1">0</span>
+          <span aria-hidden="true">:</span>
+          <span class="session-p2" id="sessionScoreP2">0</span>
+        </span>
+
         <span class="series-score-badge" id="seriesScoreBadge" style="display: none;" title="Serienstand">
           <span id="seriesScoreText">0 : 0</span>
         </span>
 
         <span class="mode-locked-badge" id="matchModeBadge" title="Modus ist während des Matches gesperrt">
-          🔒 <span id="matchModeBadgeText">Alle (112)</span>
+          🔒 <span id="matchModeBadgeText">Alle (113)</span>
         </span>
 
         <button type="button" class="btn-ghost" id="btnBackToMenuTop" title="Zurück zum Hauptmenü">Menü</button>
@@ -3835,6 +3914,7 @@
           </p>
         </div>
 
+        <div class="eval-session-banner" id="evalSessionBanner"></div>
         <div class="eval-series-banner" id="evalSeriesBanner" style="display: none;"></div>
         <div class="eval-turn-hint" id="evalTurnHint" role="status" aria-live="polite"></div>
 
@@ -4165,6 +4245,9 @@
         seriesTarget: 1,
         seriesScore: { 1: 0, 2: 0 },
         seriesAwardedMatchId: null,
+        sessionScore: { 1: 0, 2: 0 },
+        sessionAwardedMatchId: null,
+        sessionAwardedWinner: 0,
       };
 
       /* ----------------------------------------------------------------------
@@ -4293,9 +4376,32 @@
       }
 
       function getModeLabel(filterVal) {
-        if (filterVal === 'male') return 'Männlich (65)';
-        if (filterVal === 'female') return 'Weiblich (47)';
-        return 'Alle (112)';
+        if (filterVal === 'male') return `Männlich (${MALE_IDS.length})`;
+        if (filterVal === 'female') return `Weiblich (${FEMALE_IDS.length})`;
+        return `Alle (${ALL_CHARACTER_IDS.length})`;
+      }
+
+      function syncRosterCountLabels() {
+        const allCount = ALL_CHARACTER_IDS.length;
+        const maleCount = MALE_IDS.length;
+        const femaleCount = FEMALE_IDS.length;
+        const applyFilterBtnText = (selector, attr) => {
+          document.querySelectorAll(selector).forEach((btn) => {
+            const val = btn.dataset[attr];
+            if (val === 'all') btn.textContent = `Alle (${allCount})`;
+            else if (val === 'male') btn.textContent = `Männlich (${maleCount})`;
+            else if (val === 'female') btn.textContent = `Weiblich (${femaleCount})`;
+          });
+        };
+        applyFilterBtnText('[data-pregame-filter]', 'pregameFilter');
+        applyFilterBtnText('[data-gal-filter]', 'galFilter');
+        applyFilterBtnText('[data-lobby-filter]', 'lobbyFilter');
+        const galMeta = document.getElementById('menuGalleryCountBadge');
+        if (galMeta) galMeta.textContent = String(allCount);
+        const totalMeta = document.getElementById('menuRosterTotalLabel');
+        if (totalMeta) totalMeta.textContent = `${allCount} Charaktere`;
+        const galTitle = document.getElementById('galleryModalTitle');
+        if (galTitle) galTitle.textContent = `Charakter-Übersicht · ${allCount} Legenden`;
       }
 
       function getSeriesLabel(target) {
@@ -4427,6 +4533,10 @@
         seriesTarget: pregameSettings.seriesTarget,
         seriesScore: { 1: 0, 2: 0 },
         seriesAwardedMatchId: null,
+        sessionScore: { 1: 0, 2: 0 },
+        sessionAwardedMatchId: null,
+        sessionAwardedWinner: 0,
+        sessionGuestProfileId: null,
         p1Profile: { name: 'Spieler 1', emoji: '⚡', profileId: null },
         p2Profile: { name: 'Spieler 2', emoji: '🔥', profileId: null },
         seed: null,
@@ -4475,10 +4585,23 @@
           };
         }
         if (guestMem) {
+          const nextGuestPid = guestMem.profileId || null;
+          if (
+            nextGuestPid &&
+            matchState.sessionGuestProfileId &&
+            matchState.sessionGuestProfileId !== nextGuestPid
+          ) {
+            matchState.sessionScore = { 1: 0, 2: 0 };
+            matchState.sessionAwardedMatchId = null;
+            matchState.sessionAwardedWinner = 0;
+          }
+          if (nextGuestPid) {
+            matchState.sessionGuestProfileId = nextGuestPid;
+          }
           matchState.p2Profile = {
             name: String(guestMem.displayName || 'Spieler 2').slice(0, 18),
             emoji: String(guestMem.emoji || '🔥').slice(0, 4),
-            profileId: guestMem.profileId || null,
+            profileId: nextGuestPid,
           };
         } else if (netSync.getSession()?.role === 'guest') {
           matchState.p2Profile = {
@@ -4529,6 +4652,9 @@
           seriesTarget: matchState.seriesTarget,
           seriesScore: { 1: Number(matchState.seriesScore?.[1]) || 0, 2: Number(matchState.seriesScore?.[2]) || 0 },
           seriesAwardedMatchId: matchState.seriesAwardedMatchId || null,
+          sessionScore: { 1: Number(matchState.sessionScore?.[1]) || 0, 2: Number(matchState.sessionScore?.[2]) || 0 },
+          sessionAwardedMatchId: matchState.sessionAwardedMatchId || null,
+          sessionAwardedWinner: Number(matchState.sessionAwardedWinner) || 0,
           p1Profile: matchState.p1Profile ? { ...matchState.p1Profile } : null,
           p2Profile: matchState.p2Profile ? { ...matchState.p2Profile } : null,
           seed: matchState.seed,
@@ -6175,6 +6301,8 @@
           gameState.seriesScore = { 1: 0, 2: 0 };
         }
         gameState.seriesAwardedMatchId = null;
+        gameState.sessionAwardedMatchId = null;
+        gameState.sessionAwardedWinner = 0;
         matchState.verdict = null;
         matchState.votes = {};
         matchState.seriesAwardedMatchId = null;
@@ -6292,6 +6420,91 @@
           : { 1: Number(gameState.seriesScore?.[1]) || 0, 2: Number(gameState.seriesScore?.[2]) || 0 };
       }
 
+      function getCurrentSessionScore() {
+        return netMode === 'online'
+          ? { 1: Number(matchState.sessionScore?.[1]) || 0, 2: Number(matchState.sessionScore?.[2]) || 0 }
+          : { 1: Number(gameState.sessionScore?.[1]) || 0, 2: Number(gameState.sessionScore?.[2]) || 0 };
+      }
+
+      function awardSessionPointIfNeeded(winner, matchId) {
+        if (!matchId) return;
+        const winNum = winner === 'p1' ? 1 : winner === 'p2' ? 2 : 0;
+        const targetState = netMode === 'online' ? matchState : gameState;
+        const prevAwardedId = targetState.sessionAwardedMatchId;
+        const prevWinNum = Number(targetState.sessionAwardedWinner) || 0;
+
+        if (prevAwardedId === matchId) {
+          if (prevWinNum === winNum) return;
+          // If an emergency fallback verdict was retried and flipped winner for this same match, adjust cleanly
+          const cur = {
+            1: Math.max(0, (Number(targetState.sessionScore?.[1]) || 0) - (prevWinNum === 1 ? 1 : 0)),
+            2: Math.max(0, (Number(targetState.sessionScore?.[2]) || 0) - (prevWinNum === 2 ? 1 : 0)),
+          };
+          if (winNum === 1 || winNum === 2) cur[winNum] += 1;
+          targetState.sessionScore = cur;
+          targetState.sessionAwardedWinner = winNum;
+          updateSessionUi();
+          return;
+        }
+
+        if (winNum !== 1 && winNum !== 2) return;
+        targetState.sessionScore = {
+          1: (Number(targetState.sessionScore?.[1]) || 0) + (winNum === 1 ? 1 : 0),
+          2: (Number(targetState.sessionScore?.[2]) || 0) + (winNum === 2 ? 1 : 0),
+        };
+        targetState.sessionAwardedMatchId = matchId;
+        targetState.sessionAwardedWinner = winNum;
+        updateSessionUi();
+      }
+
+      function updateSessionUi() {
+        const score = getCurrentSessionScore();
+        const p1El = document.getElementById('sessionScoreP1');
+        const p2El = document.getElementById('sessionScoreP2');
+        const badgeEl = document.getElementById('sessionScoreBadge');
+        if (p1El) p1El.textContent = String(score[1]);
+        if (p2El) p2El.textContent = String(score[2]);
+        if (badgeEl) {
+          badgeEl.title = `Session-Gesamtstand: ${getPlayerDisplay(1, false)} ${score[1]} : ${score[2]} ${getPlayerDisplay(2, false)}`;
+        }
+
+        const evalSessionBanner = document.getElementById('evalSessionBanner');
+        if (evalSessionBanner) {
+          const p1Name = getPlayerDisplay(1, true);
+          const p2Name = getPlayerDisplay(2, true);
+          evalSessionBanner.textContent = '';
+
+          const tag = document.createElement('span');
+          tag.className = 'eval-session-tag';
+          tag.textContent = 'Gesamtstand (Session):';
+
+          const namesWrap = document.createElement('span');
+          namesWrap.className = 'eval-session-score';
+
+          const leftName = document.createElement('span');
+          leftName.className = 'p1';
+          leftName.textContent = `${p1Name} `;
+
+          const p1Num = document.createElement('span');
+          p1Num.className = 'p1';
+          p1Num.textContent = String(score[1]);
+
+          const colon = document.createElement('span');
+          colon.textContent = ' : ';
+
+          const p2Num = document.createElement('span');
+          p2Num.className = 'p2';
+          p2Num.textContent = String(score[2]);
+
+          const rightName = document.createElement('span');
+          rightName.className = 'p2';
+          rightName.textContent = ` ${p2Name}`;
+
+          namesWrap.append(leftName, p1Num, colon, p2Num, rightName);
+          evalSessionBanner.append(tag, namesWrap);
+        }
+      }
+
       function awardSeriesPointIfNeeded(winner, matchId) {
         const target = getCurrentSeriesTarget();
         if (target <= 1 || !matchId) return;
@@ -6345,6 +6558,8 @@
             evalBanner.style.display = 'none';
           }
         }
+
+        updateSessionUi();
 
         if (btnPlayAgain) {
           if (showSeries && !seriesWinner) {
@@ -6936,6 +7151,7 @@
 
         const activeMatchId = isOnline ? matchState.matchId : gameState.matchId;
         awardSeriesPointIfNeeded(safeWinner, activeMatchId);
+        awardSessionPointIfNeeded(safeWinner, activeMatchId);
         recordMatchHistory({
           matchId: activeMatchId,
           mode: isOnline ? 'online' : 'local',
@@ -6956,6 +7172,17 @@
           : (isFallback ? 'Nochmal Live versuchen' : 'Nochmal bewerten');
         postEvalActions.classList.add('visible');
         updateSeriesUi();
+      }
+
+      function parseJudgeNumericScore(val) {
+        if (typeof val === 'number') return Number.isFinite(val) ? val : NaN;
+        if (typeof val === 'string') {
+          const normalized = val.trim().replace(',', '.');
+          if (!normalized) return NaN;
+          const n = Number(normalized);
+          return Number.isFinite(n) ? n : NaN;
+        }
+        return NaN;
       }
 
       async function fetchJudgeEndpoint(endpointUrl, payload, signal) {
@@ -6981,10 +7208,6 @@
           return { ok: false, reason: 'network_error', detail: String(err?.message || err || '') };
         }
 
-        if (!res.ok) {
-          return { ok: false, reason: `http_${res.status}`, detail: res.statusText || '' };
-        }
-
         let rawText = '';
         try {
           rawText = await res.text();
@@ -6992,40 +7215,66 @@
           return { ok: false, reason: 'network_error', detail: String(err?.message || '') };
         }
 
+        if (!res.ok) {
+          console.warn('[Schratz-AI] Judge HTTP-Fehler:', res.status, rawText);
+          return { ok: false, reason: `http_${res.status}`, detail: res.statusText || '' };
+        }
+
         let parsed;
         try {
           parsed = JSON.parse(rawText);
         } catch {
+          console.warn('[Schratz-AI] Judge-Antwort kein gültiges JSON. Roher Body:', rawText);
           return { ok: false, reason: 'invalid_json', detail: rawText.slice(0, 80) };
         }
 
         if (!parsed || typeof parsed !== 'object' || Object.keys(parsed).length === 0) {
+          console.warn('[Schratz-AI] Judge-Antwort leer. Roher Body:', rawText);
           return { ok: false, reason: 'empty_response', detail: `${endpointUrl} gab {} zurück.` };
         }
 
-        const s1 = Number(parsed.scoreP1);
-        const s2 = Number(parsed.scoreP2);
+        const src =
+          (parsed.verdict && typeof parsed.verdict === 'object' ? parsed.verdict : null) ||
+          (parsed.data && typeof parsed.data === 'object' ? parsed.data : null) ||
+          (parsed.result && typeof parsed.result === 'object' ? parsed.result : null) ||
+          parsed;
+
+        const rawS1 = src.scoreP1 ?? src.p1Score ?? parsed.scoreP1 ?? parsed.p1Score;
+        const rawS2 = src.scoreP2 ?? src.p2Score ?? parsed.scoreP2 ?? parsed.p2Score;
+        const s1 = parseJudgeNumericScore(rawS1);
+        const s2 = parseJudgeNumericScore(rawS2);
+
         if (!Number.isFinite(s1) || !Number.isFinite(s2)) {
-          return { ok: false, reason: 'invalid_scores', detail: 'scoreP1/scoreP2 fehlen oder sind ungültig.' };
+          console.warn('[Schratz-AI] Ungültige oder fehlende Scores. Roher JSON-Body:', rawText);
+          return {
+            ok: false,
+            reason: 'invalid_scores',
+            detail: 'scoreP1/scoreP2 bzw. p1Score/p2Score fehlen oder sind ungültig.',
+          };
         }
 
         const scoreP1 = round1(s1);
         const scoreP2 = round1(s2);
-        const isServerFallback = Boolean(parsed.isFallback);
+        const isServerFallback = Boolean(src.isFallback ?? parsed.isFallback);
+        const rawWinnerTitle = src.winnerTitle ?? src.title ?? parsed.winnerTitle ?? parsed.title;
+        const rawCritiqueP1 = src.critiqueP1 ?? src.p1Critique ?? parsed.critiqueP1 ?? parsed.p1Critique;
+        const rawCritiqueP2 = src.critiqueP2 ?? src.p2Critique ?? parsed.critiqueP2 ?? parsed.p2Critique;
+        const rawOverall = src.overallVerdict ?? src.summary ?? src.verdictText ?? parsed.overallVerdict ?? parsed.summary;
+
         return {
           ok: true,
           verdict: {
             winner: scoreP1 > scoreP2 ? 'p1' : scoreP1 < scoreP2 ? 'p2' : 'tie',
-            winnerTitle: typeof parsed.winnerTitle === 'string' && parsed.winnerTitle.trim() ? parsed.winnerTitle.trim() : '',
+            winnerTitle: typeof rawWinnerTitle === 'string' && rawWinnerTitle.trim() ? rawWinnerTitle.trim() : '',
             scoreP1,
             scoreP2,
-            critiqueP1: typeof parsed.critiqueP1 === 'string' ? parsed.critiqueP1.trim() : '',
-            critiqueP2: typeof parsed.critiqueP2 === 'string' ? parsed.critiqueP2.trim() : '',
-            overallVerdict: typeof parsed.overallVerdict === 'string' ? parsed.overallVerdict.trim() : '',
+            critiqueP1: typeof rawCritiqueP1 === 'string' ? rawCritiqueP1.trim() : '',
+            critiqueP2: typeof rawCritiqueP2 === 'string' ? rawCritiqueP2.trim() : '',
+            overallVerdict: typeof rawOverall === 'string' ? rawOverall.trim() : '',
             isFallback: isServerFallback,
-            fallbackReason: isServerFallback ? (parsed.fallbackReason || 'server_fallback') : null,
-            fallbackDetail: isServerFallback ? (parsed.fallbackDetail || '') : '',
-            source: parsed.source || 'supabase-judge',
+            fallbackReason: isServerFallback ? (src.fallbackReason || parsed.fallbackReason || 'server_fallback') : null,
+            fallbackDetail: isServerFallback ? (src.fallbackDetail || parsed.fallbackDetail || '') : '',
+            source: src.source || parsed.source || 'supabase-judge',
           },
         };
       }
@@ -7114,8 +7363,14 @@
         matchState.verdict = result;
         judgeInFlight = false;
 
-        netSync.sendEvent('eval:verdict', { verdict: result });
         renderJudgeVerdict(result, { isOnline: true });
+        netSync.sendEvent('eval:verdict', {
+          verdict: result,
+          seriesScore: { ...matchState.seriesScore },
+          sessionScore: { ...matchState.sessionScore },
+          sessionAwardedMatchId: matchState.sessionAwardedMatchId,
+          sessionAwardedWinner: matchState.sessionAwardedWinner,
+        });
         syncOnlineEvalUi();
       }
 
@@ -7603,6 +7858,14 @@
           };
         }
         matchState.seriesAwardedMatchId = incoming.seriesAwardedMatchId || null;
+        if (incoming.sessionScore && typeof incoming.sessionScore === 'object') {
+          matchState.sessionScore = {
+            1: Number(incoming.sessionScore[1]) || 0,
+            2: Number(incoming.sessionScore[2]) || 0,
+          };
+        }
+        matchState.sessionAwardedMatchId = incoming.sessionAwardedMatchId || null;
+        matchState.sessionAwardedWinner = Number(incoming.sessionAwardedWinner) || 0;
         if (incoming.p1Profile && typeof incoming.p1Profile === 'object') {
           matchState.p1Profile = { ...incoming.p1Profile };
         }
@@ -7709,6 +7972,8 @@
         matchState.phase = 'spinning';
         matchState.activePlayer = 1;
         matchState.seriesAwardedMatchId = null;
+        matchState.sessionAwardedMatchId = null;
+        matchState.sessionAwardedWinner = 0;
         matchState.seed = seed;
         matchState.templateId = templateId;
         matchState.p1Parts = EMPTY_SLOTS();
@@ -8111,6 +8376,21 @@
               scoreP1: round1(v.scoreP1),
               scoreP2: round1(v.scoreP2),
             };
+            if (payload.seriesScore && typeof payload.seriesScore === 'object') {
+              matchState.seriesScore = {
+                1: Number(payload.seriesScore[1]) || 0,
+                2: Number(payload.seriesScore[2]) || 0,
+              };
+              matchState.seriesAwardedMatchId = matchState.matchId;
+            }
+            if (payload.sessionScore && typeof payload.sessionScore === 'object') {
+              matchState.sessionScore = {
+                1: Number(payload.sessionScore[1]) || 0,
+                2: Number(payload.sessionScore[2]) || 0,
+              };
+              matchState.sessionAwardedMatchId = payload.sessionAwardedMatchId || matchState.matchId;
+              matchState.sessionAwardedWinner = Number(payload.sessionAwardedWinner) || 0;
+            }
             matchState.p1Ready = true;
             matchState.p2Ready = true;
             renderJudgeVerdict(matchState.verdict, { isOnline: true });
@@ -8178,6 +8458,11 @@
         try {
           const sess = await netSync.createRoom();
           netMode = 'online';
+          matchState.sessionScore = { 1: 0, 2: 0 };
+          matchState.sessionAwardedMatchId = null;
+          matchState.sessionAwardedWinner = 0;
+          matchState.sessionGuestProfileId = null;
+          updateSessionUi();
           setOnlineFeedback(`Raum ${sess.roomCode} erstellt! Teile den Code mit Spieler 2.`, 'ok');
         } catch (err) {
           setOnlineFeedback(err?.message || 'Raum konnte nicht erstellt werden.', 'error');
@@ -8247,6 +8532,11 @@
         try {
           await netSync.joinRoom(code);
           netMode = 'online';
+          matchState.sessionScore = { 1: 0, 2: 0 };
+          matchState.sessionAwardedMatchId = null;
+          matchState.sessionAwardedWinner = 0;
+          matchState.sessionGuestProfileId = null;
+          updateSessionUi();
           setOnlineFeedback(`Verbunden mit Raum ${code}! Warte darauf, dass der Host startet …`, 'ok');
         } catch (err) {
           setOnlineFeedback(err?.message || 'Beitritt fehlgeschlagen.', 'error');
@@ -8276,6 +8566,11 @@
       btnOnlineLeave.addEventListener('click', async () => {
         await netSync.leaveRoom({ clearStorage: true });
         netMode = 'local';
+        matchState.sessionScore = { 1: 0, 2: 0 };
+        matchState.sessionAwardedMatchId = null;
+        matchState.sessionAwardedWinner = 0;
+        matchState.sessionGuestProfileId = null;
+        updateSessionUi();
         setOnlineFeedback('Raum verlassen. Lokaler 2P-Modus ist aktiv.');
         updateLobbyStatusUi(netSync.getSession());
       });
@@ -8990,6 +9285,7 @@
       document.getElementById('actionDeck').style.display = 'none';
       document.querySelector('.stage-toolbar').style.display = 'none';
 
+      syncRosterCountLabels();
       syncProfileUi();
       syncLobbySettingsUi();
       rebuildRigModel(rigP1, gameState.p1);
