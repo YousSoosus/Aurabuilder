@@ -3495,7 +3495,7 @@
           <textarea
             id="juryRulesInput"
             class="training-textarea"
-            placeholder="Beispiel:&#10;1. Bestrafe konzeptlose Mixes sofort mit Punktabzug unter 5.&#10;2. Belohne stimmige Farbpaletten (Rot-Schwarz, Weiß-Blau) mit über 8 Punkten.&#10;3. Achte streng auf Clipping und Anime-Aura!"
+            placeholder="Beispiel:&#10;1. Streng, ehrlich und fair (0.0–10.0, 1 Nachkommastelle).&#10;2. Kein Glazing und kein grundloses Haten – konkret sagen, was passt und was stört.&#10;3. Pro Spieler 1–2 kurze Sätze mit konkreten Teil-Namen; feste Noten wie 6.5/7.0 vermeiden."
           ></textarea>
           <p class="training-hint">
             Diese Regeln werden direkt an Schratz-AI beim End-Ranking übergeben.
@@ -4260,9 +4260,10 @@
       const FEW_SHOT_VOTE_LIMIT = 15;
 
       function round1(val, fallback = 5.0) {
+        if (val === null || val === undefined || (typeof val === 'string' && !val.trim())) return fallback;
         const num = Number(val);
         if (!Number.isFinite(num)) return fallback;
-        return Math.max(1.0, Math.min(10.0, Math.round(num * 10) / 10));
+        return Math.max(0.0, Math.min(10.0, Math.round(num * 10) / 10));
       }
 
       function formatScore(val) {
@@ -6919,14 +6920,31 @@
 
       const juryRulesInput = document.getElementById('juryRulesInput');
       const SAVED_RULES_KEY = 'fitbattle_jury_rules';
+      const LEGACY_DEFAULT_JURY_RULES = `1. Sei extrem kritisch und unerbittlich. Verleihe Noten von 8 bis 10 nur bei herausragender Farbharmonie und Stilsicherheit.\n2. Bestrafe konzeptlose, wilde Mixes hart (3-6 Punkte) und benenne Stilbrüche und Clipping humorvoll.\n3. Achte auf die Roblox-Anime-Aura!`;
+      const DEFAULT_JURY_RULES = [
+        'Bewerte streng, ehrlich und fair:',
+        '- Kein Glazing: Keine hohen Punkte einfach so oder aus Höflichkeit.',
+        '- Kein grundloses Haten: Nicht künstlich gemein sein, sondern konkret sagen, was passt und was stört.',
+        '- Volle Skala nutzen (0.0 bis 10.0 mit einer Nachkommastelle): Nutze echte Kommazahlen (z. B. 2.4, 5.8, 7.3, 8.9) und vermeide immer gleiche Noten wie 6.5 oder 7.0.',
+        '  * 0.0–2.4: Passt gar nicht zusammen / Chaos',
+        '  * 2.5–4.4: Schwach / deutliche Stilbrüche',
+        '  * 4.5–6.4: Okay / Mittelmaß',
+        '  * 6.5–8.4: Stark / stimmig',
+        '  * 8.5–10.0: Extrem stark / Ausnahmelook',
+        '- Begründung: Pro Spieler kurz und knackig (1–2 Sätze) mit konkreten Teil-Namen.',
+        '- Wichtig: Antworte zwingend als gültiges JSON mit numerischen Feldern scoreP1 und scoreP2.',
+      ].join('\n');
+
+      function getActiveJuryRules() {
+        const saved = localStorage.getItem(SAVED_RULES_KEY);
+        if (saved === null || !saved.trim() || saved.trim() === LEGACY_DEFAULT_JURY_RULES.trim()) {
+          return DEFAULT_JURY_RULES;
+        }
+        return saved;
+      }
 
       function loadJuryRules() {
-        const saved = localStorage.getItem(SAVED_RULES_KEY);
-        if (saved !== null) {
-          juryRulesInput.value = saved;
-        } else {
-          juryRulesInput.value = `1. Sei extrem kritisch und unerbittlich. Verleihe Noten von 8 bis 10 nur bei herausragender Farbharmonie und Stilsicherheit.\n2. Bestrafe konzeptlose, wilde Mixes hart (3-6 Punkte) und benenne Stilbrüche und Clipping humorvoll.\n3. Achte auf die Roblox-Anime-Aura!`;
-        }
+        juryRulesInput.value = getActiveJuryRules();
       }
 
       document.getElementById('btnOpenTraining').addEventListener('click', () => {
@@ -7006,28 +7024,52 @@
       }
 
       function evaluateLocally(p1Slots, p2Slots, fallbackReason = 'network_error', fallbackDetail = '') {
-        function makeCritique(names, score) {
-          const list = names.length ? names.slice(0, 3).join(', ') : 'den leeren Dummy-Slots';
-          const scoreStr = formatScore(score);
-          if (score < 3.5) {
-            return `Echte Baustelle mit ${list}: kaum Harmonie, unruhiger Look und wenig Aura (${scoreStr}/10).`;
-          }
-          if (score < 5.5) {
-            return `Noch Luft nach oben: ${list} haben einzelne gute Ansätze, aber Konzept und Stimmigkeit zünden nicht voll (${scoreStr}/10).`;
-          }
-          if (score < 7.5) {
-            return `Solider bis starker Look: ${list} wirken clean und bringen ordentliche Präsenz auf die Bühne (${scoreStr}/10).`;
-          }
-          if (score < 8.7) {
-            return `Richtig starkes Fit: ${list} harmonieren sauber und liefern spürbar Drip und Aura (${scoreStr}/10).`;
-          }
-          return `Ausnahme-Look: ${list} sitzen bei Harmonie, Attraktivität und Aura nahezu perfekt (${scoreStr}/10)!`;
+        const SLOT_LABELS = {
+          head: 'Kopf',
+          hair: 'Haare',
+          torso: 'Torso',
+          arms: 'Arme',
+          legs: 'Beine',
+        };
+
+        function avoidRepetitiveMidScore(rawScore, seed = 0) {
+          let s = round1(rawScore);
+          if (s === 6.5) s = seed % 2 === 0 ? 6.3 : 6.7;
+          else if (s === 7.0) s = seed % 2 === 0 ? 6.8 : 7.2;
+          return s;
         }
 
-        function scorePlayer(slots) {
+        function makeCritique(parts, seriesCount, filled, score) {
+          if (filled === 0) {
+            return 'Kein einziges Teil gewählt – mit leeren Dummy-Slots entsteht leider komplettes Chaos.';
+          }
+          const mainPart = parts[0] || 'Kopf';
+          const secondPart = parts[1] || mainPart;
+          const tailPart = parts[parts.length - 1] || secondPart;
+          const pairText = parts.length >= 2 ? `${mainPart} und ${secondPart}` : mainPart;
+
+          if (score < 2.5) {
+            return `${pairText} beißen sich stilistisch komplett und lassen die restlichen Slots unverbunden wirken. Hier fehlt ein roter Faden zwischen Farben und Silhouette.`;
+          }
+          if (score < 4.5) {
+            return `${mainPart} bringt zwar einen klaren Charakter-Vibe, mit ${tailPart} entsteht jedoch ein deutlicher Stilbruch. So wirken Übergänge und Proportionen noch unruhig.`;
+          }
+          if (score < 6.5) {
+            return `${pairText} ergeben eine solide Basis, bei ${tailPart} bleibt der Look aber eher mittelmäßig. Funktioniert insgesamt okay, setzt jedoch kein echtes Statement.`;
+          }
+          if (score < 8.5) {
+            const cohesionNote = seriesCount <= 2 ? 'ein sauberes Gesamtkonzept' : 'überraschend stimmige Kontraste';
+            return `${pairText} greifen sauber ineinander und holen mit ${tailPart} eine starke Silhouette heraus. Überzeugt durch ${cohesionNote}, ohne aufgesetzt zu wirken.`;
+          }
+          return `${pairText} bis hin zu ${tailPart} sitzen bei Farben, Form und Präsenz wie aus einem Guss. Ein extrem starker Ausnahmelook ohne echte Schwachstelle.`;
+        }
+
+        function scorePlayer(slots, seedOffset = 0) {
           let filled = 0;
           const seriesSet = new Set();
-          const names = [];
+          const parts = [];
+          let charHash = seedOffset;
+
           for (const k of ['head', 'hair', 'torso', 'arms', 'legs']) {
             const charId = slots[k];
             if (charId) {
@@ -7035,40 +7077,56 @@
               const info = CHARACTER_INFO[charId];
               if (info) {
                 seriesSet.add(info.series);
-                names.push(info.name);
+                parts.push(`${SLOT_LABELS[k]} (${info.name})`);
+                for (let i = 0; i < charId.length; i++) {
+                  charHash = (charHash + charId.charCodeAt(i) * (i + 1)) % 997;
+                }
               }
             }
           }
+
           if (filled === 0) {
             return {
-              score: 1.0,
-              names,
-              critique: 'Kompletter Totalausfall: Kein einziges Teil gewählt – reine Dummy-Energie (1,0/10).',
+              score: 0.0,
+              parts,
+              critique: makeCritique(parts, 0, 0, 0.0),
             };
           }
 
-          // 3 gleichgewichtete Kriterien: Harmonie & Konzept, Attraktivität, Aura / Präsenz
-          const harmony = filled <= 2 ? filled * 1.4 : (seriesSet.size === 1 ? 8.1 : seriesSet.size === 2 ? 6.7 : 5.5) + (filled - 5) * 0.85;
-          const attractiveness = Math.min(9.4, 3.3 + filled * 0.7 + (Math.random() * 1.4 - 0.7));
-          const aura = Math.min(9.4, 3.1 + filled * 0.72 + (seriesSet.size <= 2 ? 0.5 : 0) + (Math.random() * 1.6 - 0.8));
-          const score = round1((harmony + attractiveness + aura) / 3);
+          const jitter = ((charHash % 15) - 7) * 0.1; // deterministische Variation [-0.7 .. +0.7]
+          let base = 0;
+          if (filled <= 2) {
+            base = 0.8 + filled * 0.9;
+          } else {
+            const seriesScore = seriesSet.size === 1 ? 8.3 : seriesSet.size === 2 ? 6.8 : seriesSet.size === 3 ? 5.2 : seriesSet.size === 4 ? 3.8 : 2.6;
+            const slotPenalty = (5 - filled) * 1.15;
+            base = seriesScore - slotPenalty;
+          }
 
-          return { score, names, critique: makeCritique(names, score) };
+          const score = avoidRepetitiveMidScore(base + jitter, charHash);
+          return {
+            score,
+            parts,
+            critique: makeCritique(parts, seriesSet.size, filled, score),
+          };
         }
 
-        const resP1 = scorePlayer(p1Slots);
-        const resP2 = scorePlayer(p2Slots);
+        const resP1 = scorePlayer(p1Slots, 11);
+        const resP2 = scorePlayer(p2Slots, 29);
 
-        if (resP1.score === resP2.score && resP1.names.length > 0 && resP2.names.length > 0) {
-          resP2.score = round1(resP2.score >= 8.2 ? resP2.score - 0.3 : resP2.score + 0.3);
-          resP2.critique = makeCritique(resP2.names, resP2.score);
+        if (resP1.score === resP2.score && resP1.parts.length > 0 && resP2.parts.length > 0) {
+          const nudged = resP2.score >= 8.5 ? resP2.score - 0.2 : resP2.score + 0.2;
+          resP2.score = avoidRepetitiveMidScore(nudged, 7);
+          const p2Filled = resP2.parts.length;
+          const p2SeriesCount = new Set(Object.values(p2Slots).map((id) => CHARACTER_INFO[id]?.series).filter(Boolean)).size;
+          resP2.critique = makeCritique(resP2.parts, p2SeriesCount, p2Filled, resP2.score);
         }
 
         const winner = resP1.score > resP2.score ? 'p1' : resP1.score < resP2.score ? 'p2' : 'tie';
 
         return {
           winner,
-          winnerTitle: winner === 'p1' ? 'Spieler 1 liegt knapp vorn!' : winner === 'p2' ? 'Spieler 2 holt den besseren Score!' : 'Exaktes Unentschieden!',
+          winnerTitle: winner === 'p1' ? 'Spieler 1 liegt vorn!' : winner === 'p2' ? 'Spieler 2 liegt vorn!' : 'Exaktes Unentschieden!',
           scoreP1: resP1.score,
           scoreP2: resP2.score,
           critiqueP1: resP1.critique,
@@ -7282,7 +7340,7 @@
       async function requestJudgeVerdict(primaryEndpoint, p1Slots, p2Slots) {
         const buildP1 = formatBuildForJudge(p1Slots);
         const buildP2 = formatBuildForJudge(p2Slots);
-        const customRules = localStorage.getItem(SAVED_RULES_KEY) || '';
+        const customRules = getActiveJuryRules();
         const fewShotVotes = getFewShotVotesForJudge();
         const payload = {
           buildP1,
