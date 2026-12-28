@@ -5998,6 +5998,171 @@
         }
       }
 
+      const SNAPSHOT_WIDTH = 480;
+      const SNAPSHOT_HEIGHT = 576;
+      const SNAPSHOT_BG_COLOR = new THREE.Color(0x1b2333);
+      let snapshotCanvas = null;
+      let snapshotCtx = null;
+      let snapshotCam = null;
+
+      function captureAvatarSnapshots(playerCount = 2) {
+        const count = clampPlayerCount(playerCount);
+        const snapshots = {};
+        if (!renderer || !renderer.domElement) return snapshots;
+
+        if (!snapshotCanvas) {
+          snapshotCanvas = document.createElement('canvas');
+          snapshotCanvas.width = SNAPSHOT_WIDTH;
+          snapshotCanvas.height = SNAPSHOT_HEIGHT;
+          snapshotCtx = snapshotCanvas.getContext('2d');
+        }
+        if (!snapshotCam) {
+          snapshotCam = new THREE.PerspectiveCamera(34, SNAPSHOT_WIDTH / SNAPSHOT_HEIGHT, 0.1, 60);
+        }
+        if (!snapshotCtx) return snapshots;
+
+        const origPixelRatio = renderer.getPixelRatio();
+        const origSize = new THREE.Vector2();
+        renderer.getSize(origSize);
+        const origExposure = renderer.toneMappingExposure;
+        const origBg = scene.background;
+        const origFog = scene.fog;
+        const origBackdropVis = backdropDome.visible;
+
+        const origAmb = ambientLight.intensity;
+        const origHemi = hemiLight.intensity;
+        const origKeyInt = keyLight.intensity;
+        const origKeyPos = keyLight.position.clone();
+        const origKeyTgt = keyLight.target.position.clone();
+        const origRimInt = rimLight.intensity;
+        const origRimPos = rimLight.position.clone();
+        const origRimTgt = rimLight.target.position.clone();
+
+        const savedRigs = ALL_RIGS.map((r) => ({
+          rig: r,
+          vis: r.rootGroup.visible,
+          rotY: r.rootGroup.rotation.y,
+          turnY: r.turntable.rotation.y,
+          scale: r.charRoot.scale.clone(),
+        }));
+
+        try {
+          backdropDome.visible = false;
+          scene.background = SNAPSHOT_BG_COLOR;
+          scene.fog = null;
+          renderer.toneMappingExposure = 1.0;
+          ambientLight.intensity = 0.54;
+          hemiLight.intensity = 0.56;
+          keyLight.intensity = 1.85;
+          rimLight.intensity = 1.05;
+
+          renderer.setPixelRatio(1);
+          renderer.setSize(SNAPSHOT_WIDTH, SNAPSHOT_HEIGHT, false);
+
+          const box = new THREE.Box3();
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          const fovRad = THREE.MathUtils.degToRad(34);
+          const tanHalfV = Math.tan(fovRad * 0.5);
+          const tanHalfH = tanHalfV * (SNAPSHOT_WIDTH / SNAPSHOT_HEIGHT);
+
+          for (let p = 1; p <= count; p++) {
+            const rig = ALL_PLAYER_RIGS[p];
+            if (!rig) continue;
+
+            for (const r of ALL_RIGS) r.rootGroup.visible = false;
+            rig.rootGroup.visible = true;
+            rig.rootGroup.rotation.y = 0;
+            rig.turntable.rotation.y = 0;
+            rig.charRoot.scale.set(1, 1, 1);
+            rig.rootGroup.updateMatrixWorld(true);
+
+            const rx = rig.rootGroup.position.x;
+            const rz = rig.rootGroup.position.z;
+
+            keyLight.position.set(rx + 2.4, 5.6, rz + 6.8);
+            keyLight.target.position.set(rx, 2.3, rz);
+            keyLight.target.updateMatrixWorld();
+
+            rimLight.position.set(rx - 2.6, 5.2, rz - 5.2);
+            rimLight.target.position.set(rx, 2.3, rz);
+            rimLight.target.updateMatrixWorld();
+
+            box.setFromObject(rig.charRoot);
+            if (box.isEmpty()) {
+              box.min.set(rx - 1.4, RIG.PEDESTAL_TOP_Y, rz - 0.8);
+              box.max.set(rx + 1.4, 4.9, rz + 0.8);
+            } else {
+              box.min.y = Math.min(box.min.y, RIG.PEDESTAL_TOP_Y - 0.14);
+            }
+
+            box.getSize(size);
+            box.getCenter(center);
+
+            const framedW = Math.min(Math.max(size.x, 2.2), 4.8);
+            const framedH = Math.min(Math.max(size.y, 4.1), 6.2);
+            const distV = (framedH * 0.5 * 1.14) / tanHalfV;
+            const distH = (framedW * 0.5 * 1.16) / tanHalfH;
+            const dist = Math.max(distV, distH, 5.4);
+
+            snapshotCam.aspect = SNAPSHOT_WIDTH / SNAPSHOT_HEIGHT;
+            snapshotCam.updateProjectionMatrix();
+            snapshotCam.position.set(
+              center.x,
+              center.y + 0.06,
+              center.z + dist + Math.min(size.z, 2.4) * 0.28
+            );
+            snapshotCam.lookAt(center.x, center.y, center.z);
+
+            renderer.render(scene, snapshotCam);
+            snapshotCtx.clearRect(0, 0, SNAPSHOT_WIDTH, SNAPSHOT_HEIGHT);
+            snapshotCtx.drawImage(renderer.domElement, 0, 0, SNAPSHOT_WIDTH, SNAPSHOT_HEIGHT);
+
+            const dataUrl = snapshotCanvas.toDataURL('image/jpeg', 0.8);
+            const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
+            snapshots[p] = {
+              mimeType: 'image/jpeg',
+              data: base64,
+              width: SNAPSHOT_WIDTH,
+              height: SNAPSHOT_HEIGHT,
+            };
+          }
+        } catch (err) {
+          console.warn('[Schratz-AI] Snapshot-Erstellung fehlgeschlagen:', err);
+        } finally {
+          backdropDome.visible = origBackdropVis;
+          scene.background = origBg;
+          scene.fog = origFog;
+          renderer.toneMappingExposure = origExposure;
+
+          ambientLight.intensity = origAmb;
+          hemiLight.intensity = origHemi;
+          keyLight.intensity = origKeyInt;
+          keyLight.position.copy(origKeyPos);
+          keyLight.target.position.copy(origKeyTgt);
+          keyLight.target.updateMatrixWorld();
+
+          rimLight.intensity = origRimInt;
+          rimLight.position.copy(origRimPos);
+          rimLight.target.position.copy(origRimTgt);
+          rimLight.target.updateMatrixWorld();
+
+          for (const st of savedRigs) {
+            st.rig.rootGroup.visible = st.vis;
+            st.rig.rootGroup.rotation.y = st.rotY;
+            st.rig.turntable.rotation.y = st.turnY;
+            st.rig.charRoot.scale.copy(st.scale);
+            st.rig.rootGroup.updateMatrixWorld(true);
+          }
+
+          renderer.setPixelRatio(origPixelRatio);
+          renderer.setSize(origSize.x, origSize.y, false);
+          renderer.render(scene, camera);
+        }
+
+        return snapshots;
+      }
+
       function clearGroupChildren(group, preserveSet = new Set()) {
         const toRemove = group.children.filter((c) => !preserveSet.has(c));
         for (const child of toRemove) {
@@ -7524,19 +7689,18 @@
       const galleryModal = document.getElementById('galleryModal');
 
       const LOCKED_JURY_RULES = Object.freeze([
-        'Offizielle, unveränderliche Bewertungsregeln von Schratz-AI:',
-        '- Streng, ehrlich und fair bewerten.',
-        '- Kein Glazing: Keine hohen Punkte einfach so oder aus Höflichkeit.',
-        '- Kein grundloses Haten: Nicht künstlich gemein sein, sondern konkret sagen, was passt und was stört.',
-        '- Volle Skala nutzen (0.0 bis 10.0 mit einer Nachkommastelle): Nutze echte Kommazahlen (z. B. 2.4, 5.8, 7.3, 8.9) und vermeide immer gleiche Noten wie 6.5 oder 7.0.',
-        '  * 0.0–2.4: Passt gar nicht zusammen / Chaos',
-        '  * 2.5–4.4: Schwach / deutliche Stilbrüche',
-        '  * 4.5–6.4: Okay / Mittelmaß',
-        '  * 6.5–8.4: Stark / stimmig',
-        '  * 8.5–10.0: Extrem stark / Ausnahmelook',
-        '- Individuelle Kritik pro Spieler: Jede Begründung (critiqueP1, critiqueP2 bzw. p1Reason, p2Reason) muss völlig unterschiedlich und individuell formuliert sein – keine wiederholten Satzanfänge, keine identische Satzstruktur und keine Schablonen!',
-        '- Begründung: Pro Spieler kurz und knackig (1–2 Sätze) mit konkreten Teil-Namen.',
-        '- Wichtig: Antworte zwingend als gültiges JSON mit numerischen Feldern scoreP1 und scoreP2 (bzw. p1Score und p2Score).',
+        'Du bist Schratz-AI, eine strenge, ehrliche und faire Mode- & Charakter-Jury. Du bekommst echte Bilder der fertigen Avatare. Ignoriere reine Namen-Hype-Faktoren – bewerte ausschließlich das, was du wirklich im Gesamtbild siehst!',
+        '',
+        'Bewerte jeden Charakter nach genau drei Kriterien:',
+        '1. Harmonie & Passform (wie sehr alles zueinander passt): Passen Farben, Stil, Epoche, Proportionen, Übergänge zwischen Kopf/Torso/Armen/Beinen und die gesamte Silhouette zusammen? Oder sieht es zusammengewürfelt und unruhig aus?',
+        '2. Attraktivität & Ästhetik: Wirkt der Look optisch ansprechend, clean und stilvoll? Stimmen Gesichtsausdruck, Frisur, Outfit-Details und der visuelle Gesamteindruck?',
+        '3. Aura & Präsenz: Hat die Figur eine starke, einprägsame Ausstrahlung, Charakter und „Main-Character-Energie“ – oder wirkt sie langweilig, peinlich oder chaotisch?',
+        '',
+        'Bewertungsregeln:',
+        '- Nutze die volle Skala von 0.0 bis 10.0 mit einer Nachkommastelle (z. B. 2.3, 4.8, 6.1, 7.7, 9.2). Vermeide langweilige Standardwerte wie ständig 6.5 oder 7.0.',
+        '- Kein Glazing, kein grundloses Haten: Gute Builds verdienen starke Noten, unpassende Kombinationen werden klar abgestraft. Bleib sachlich und begründe alles konkret an dem, was im Bild zu sehen ist.',
+        '- Echte, individuelle Begründungen: Schreibe für jeden Spieler 2–3 kurze, völlig eigenständige Sätze (keine Schablonen, keine wiederholten Satzanfänge!). Nenne konkret, was optisch funktioniert (Farben, Silhouette, Aura) und was Punkte kostet (z. B. harter Stilbruch, unpassende Proportionen, beißende Farben).',
+        '- Sauberes JSON: Gib gültiges JSON zurück, das für 2 bis 4 Spieler funktioniert (scoreP1, scoreP2, ggf. scoreP3/scoreP4 als Zahlen 0.0–10.0 sowie kompatibel ein players-Array mit id, score, critique, rank und winner).',
       ].join('\n'));
 
       document.getElementById('btnStartGame').addEventListener('click', () => {
@@ -7608,7 +7772,7 @@
       /* ----------------------------------------------------------------------
        * 10. Schratz-AI Integration (Locked Official Rules, 2-4P Live + Fallback)
        * -------------------------------------------------------------------- */
-      const JUDGE_TIMEOUT_MS = 18000;
+      const JUDGE_TIMEOUT_MS = 28000;
 
       function describeFallbackReason(reason, detail = '') {
         const map = {
@@ -7619,7 +7783,7 @@
           invalid_json: 'API-Antwort war kein gültiges JSON.',
           empty_model_output: 'Gemini lieferte keinen Ausgabetext zurück.',
           gemini_error: 'Gemini-API-Aufruf fehlgeschlagen.',
-          timeout: 'Zeitüberschreitung (18s) bei der Live-API-Anfrage.',
+          timeout: 'Zeitüberschreitung (28s) bei der Vision-Live-Anfrage.',
           network_error: 'Netzwerkfehler oder CORS-Blockade beim API-Aufruf.',
           server_fallback: 'Backend meldete selbst einen Fallback.',
         };
@@ -8026,16 +8190,23 @@
           (parsed.result && typeof parsed.result === 'object' ? parsed.result : null) ||
           parsed;
 
-        // Parse per-player scores supporting scoreP1..4, p1Score..p4Score, players[], scores[]
+        // Parse per-player scores supporting scoreP1..4, p1Score..p4Score, players[] (with id or player), scores[]
+        const findPlayerItem = (arr, p) => {
+          if (!Array.isArray(arr)) return null;
+          return (
+            arr.find(
+              (it) =>
+                Number(it?.player) === p ||
+                String(it?.id || '').toLowerCase() === `p${p}` ||
+                Number(it?.id) === p
+            ) || arr[p - 1]
+          );
+        };
         const extractSeat = (p) => {
           const pk = `p${p}`;
           const PK = `P${p}`;
           const playerKey = `player${p}`;
-          const arrItem = Array.isArray(src.players)
-            ? (src.players.find((it) => Number(it?.player) === p) || src.players[p - 1])
-            : Array.isArray(parsed.players)
-              ? (parsed.players.find((it) => Number(it?.player) === p) || parsed.players[p - 1])
-              : null;
+          const arrItem = findPlayerItem(src.players, p) || findPlayerItem(parsed.players, p);
           const scoresArrVal = Array.isArray(src.scores) ? src.scores[p - 1] : Array.isArray(parsed.scores) ? parsed.scores[p - 1] : undefined;
 
           const rawS =
@@ -8142,87 +8313,91 @@
         }, JUDGE_TIMEOUT_MS);
 
         try {
-          if (count === 2) {
-            const payload = {
-              buildP1: formatBuildForJudge(slotsByPlayer[1]),
-              buildP2: formatBuildForJudge(slotsByPlayer[2]),
-              customRules: LOCKED_JURY_RULES,
-              filter: activeFilter,
-              fewShotVotes: [],
-              playerCount: 2,
-              requestNonce: baseNonce,
-              rejudge: Boolean(forceFresh),
-            };
-            const attempt = await fetchJudgeEndpoint(endpoint, payload, aiAbortController.signal);
-            if (!attempt.ok) {
-              console.warn('[Schratz-AI] Endpunkt fehlgeschlagen:', endpoint, attempt.reason, attempt.detail);
-              return evaluateLocally(slotsByPlayer, 2, attempt.reason, attempt.detail);
-            }
-            const v = attempt.verdict;
-            const ranking = computeVerdictRanking(v.players, 2);
+          const snapshots = captureAvatarSnapshots(count);
+          const playersPayload = [];
+          for (let p = 1; p <= count; p++) {
+            const snap = snapshots[p] || null;
+            playersPayload.push({
+              id: `p${p}`,
+              player: p,
+              name: getPlayerDisplay(p, false),
+              build: formatBuildForJudge(slotsByPlayer[p]),
+              imageBase64: snap?.data || '',
+              mimeType: snap?.mimeType || 'image/jpeg',
+            });
+          }
+
+          const unifiedPayload = {
+            playerCount: count,
+            players: playersPayload,
+            buildP1: formatBuildForJudge(slotsByPlayer[1]),
+            buildP2: formatBuildForJudge(slotsByPlayer[2]),
+            nameP1: getPlayerDisplay(1, false),
+            nameP2: getPlayerDisplay(2, false),
+            imageP1: snapshots[1]?.data || '',
+            imageP2: snapshots[2]?.data || '',
+            customRules: LOCKED_JURY_RULES,
+            filter: activeFilter,
+            fewShotVotes: [],
+            requestNonce: baseNonce,
+            rejudge: Boolean(forceFresh),
+          };
+          if (count >= 3) {
+            unifiedPayload.buildP3 = formatBuildForJudge(slotsByPlayer[3]);
+            unifiedPayload.nameP3 = getPlayerDisplay(3, false);
+            unifiedPayload.imageP3 = snapshots[3]?.data || '';
+          }
+          if (count >= 4) {
+            unifiedPayload.buildP4 = formatBuildForJudge(slotsByPlayer[4]);
+            unifiedPayload.nameP4 = getPlayerDisplay(4, false);
+            unifiedPayload.imageP4 = snapshots[4]?.data || '';
+          }
+
+          const primaryAttempt = await fetchJudgeEndpoint(endpoint, unifiedPayload, aiAbortController.signal);
+          if (!primaryAttempt.ok) {
+            console.warn('[Schratz-AI] Endpunkt fehlgeschlagen:', endpoint, primaryAttempt.reason, primaryAttempt.detail);
+            return evaluateLocally(slotsByPlayer, count, primaryAttempt.reason, primaryAttempt.detail);
+          }
+
+          if (count === 2 || primaryAttempt.nativeCount >= count) {
+            const v = primaryAttempt.verdict;
+            const ranking = computeVerdictRanking(v.players, count);
             return {
               ...v,
               ...ranking,
-              overallVerdict: v.overallVerdict || 'Live-Urteil von Schratz-AI.',
+              overallVerdict: v.overallVerdict || 'Live-Vision-Urteil von Schratz-AI.',
             };
           }
 
-          // 3P or 4P: send parallel pair requests (or use native multi-player response if returned)
-          const buildsList = [];
-          for (let p = 1; p <= count; p++) {
-            buildsList.push({ player: p, name: getPlayerDisplay(p, false), build: formatBuildForJudge(slotsByPlayer[p]) });
-          }
-
-          const payloadA = {
-            buildP1: formatBuildForJudge(slotsByPlayer[1]),
-            buildP2: formatBuildForJudge(slotsByPlayer[2]),
-            builds: buildsList,
-            playerCount: count,
-            customRules: `${LOCKED_JURY_RULES}\nKontext: Es treten ${count} Spieler an. Bewerte hier ${getPlayerDisplay(1, false)} (P1) und ${getPlayerDisplay(2, false)} (P2) streng & individuell.`,
-            filter: activeFilter,
-            fewShotVotes: [],
-            requestNonce: `${baseNonce}_a`,
-            rejudge: Boolean(forceFresh),
-          };
+          // Fallback compatibility if deployed Edge Function still only returns 2 scores for 3P/4P
           const bSecondSeat = count === 4 ? 4 : 1;
           const payloadB = {
+            playerCount: 2,
+            players: [
+              { ...playersPayload[2], id: 'p1', player: 1 },
+              { ...playersPayload[bSecondSeat - 1], id: 'p2', player: 2 },
+            ],
             buildP1: formatBuildForJudge(slotsByPlayer[3]),
             buildP2: formatBuildForJudge(slotsByPlayer[bSecondSeat]),
-            builds: buildsList,
-            playerCount: count,
-            customRules: count === 4
-              ? `${LOCKED_JURY_RULES}\nKontext: Es treten 4 Spieler an. Bewerte hier ${getPlayerDisplay(3, false)} (Slot 1) und ${getPlayerDisplay(4, false)} (Slot 2) streng & völlig unterschiedlich im Satzbau.`
-              : `${LOCKED_JURY_RULES}\nKontext: Es treten 3 Spieler an. Bewerte besonders ${getPlayerDisplay(3, false)} (Slot 1) im Vergleich zu ${getPlayerDisplay(1, false)} (Slot 2) mit eigenständiger Kritik.`,
+            nameP1: getPlayerDisplay(3, false),
+            nameP2: getPlayerDisplay(bSecondSeat, false),
+            imageP1: snapshots[3]?.data || '',
+            imageP2: snapshots[bSecondSeat]?.data || '',
+            customRules: LOCKED_JURY_RULES,
             filter: activeFilter,
             fewShotVotes: [],
             requestNonce: `${baseNonce}_b`,
             rejudge: Boolean(forceFresh),
           };
-
-          const [attA, attB] = await Promise.all([
-            fetchJudgeEndpoint(endpoint, payloadA, aiAbortController.signal),
-            fetchJudgeEndpoint(endpoint, payloadB, aiAbortController.signal),
-          ]);
-
-          if (attA.ok && attA.nativeCount >= count) {
-            const v = attA.verdict;
-            const ranking = computeVerdictRanking(v.players, count);
-            return {
-              ...v,
-              ...ranking,
-              overallVerdict: v.overallVerdict || 'Live-Urteil von Schratz-AI.',
-            };
-          }
-
-          if (!attA.ok || !attB.ok) {
-            const fail = !attA.ok ? attA : attB;
-            console.warn('[Schratz-AI] Multi-Player Judge fehlgeschlagen:', endpoint, fail.reason, fail.detail);
-            return evaluateLocally(slotsByPlayer, count, fail.reason, fail.detail);
+          const attB = await fetchJudgeEndpoint(endpoint, payloadB, aiAbortController.signal);
+          if (!attB.ok) {
+            console.warn('[Schratz-AI] Multi-Player Vision-Fallback fehlgeschlagen:', endpoint, attB.reason, attB.detail);
+            return evaluateLocally(slotsByPlayer, count, attB.reason, attB.detail);
           }
 
           const mergedPlayers = {
-            1: { score: attA.verdict.scoreP1, critique: attA.verdict.critiqueP1 },
-            2: { score: attA.verdict.scoreP2, critique: attA.verdict.critiqueP2 },
+            1: { score: primaryAttempt.verdict.scoreP1, critique: primaryAttempt.verdict.critiqueP1 },
+            2: { score: primaryAttempt.verdict.scoreP2, critique: primaryAttempt.verdict.critiqueP2 },
             3: { score: attB.verdict.scoreP1, critique: attB.verdict.critiqueP1 },
           };
           if (count === 4) {
@@ -8230,14 +8405,14 @@
           }
 
           const ranking = computeVerdictRanking(mergedPlayers, count);
-          const anyFallback = Boolean(attA.verdict.isFallback || attB.verdict.isFallback);
+          const anyFallback = Boolean(primaryAttempt.verdict.isFallback || attB.verdict.isFallback);
           return {
             ...ranking,
-            overallVerdict: attA.verdict.overallVerdict || attB.verdict.overallVerdict || 'Live-Urteil von Schratz-AI.',
+            overallVerdict: primaryAttempt.verdict.overallVerdict || attB.verdict.overallVerdict || 'Live-Vision-Urteil von Schratz-AI.',
             isFallback: anyFallback,
-            fallbackReason: anyFallback ? (attA.verdict.fallbackReason || attB.verdict.fallbackReason || 'server_fallback') : null,
-            fallbackDetail: anyFallback ? (attA.verdict.fallbackDetail || attB.verdict.fallbackDetail || '') : '',
-            source: attA.verdict.source || 'supabase-judge',
+            fallbackReason: anyFallback ? (primaryAttempt.verdict.fallbackReason || attB.verdict.fallbackReason || 'server_fallback') : null,
+            fallbackDetail: anyFallback ? (primaryAttempt.verdict.fallbackDetail || attB.verdict.fallbackDetail || '') : '',
+            source: primaryAttempt.verdict.source || 'supabase-judge-vision',
           };
         } finally {
           clearTimeout(timeoutId);
@@ -8283,15 +8458,15 @@
         if (verdictBox) verdictBox.classList.remove('is-fallback');
         if (verdictHead) {
           verdictHead.textContent = isOnline
-            ? (forceFresh ? 'Host holt neues Live-Urteil von Schratz-AI ein …' : 'Host ruft zentrale Schratz-AI-Jury auf …')
-            : (forceFresh ? 'Schratz-AI bewertet alle Fits komplett neu …' : 'Schratz-AI analysiert alle Fits …');
+            ? (forceFresh ? 'Host sendet neue Avatar-Snapshots an Schratz-AI …' : 'Host sendet Avatar-Snapshots an Schratz-AI Vision …')
+            : (forceFresh ? 'Schratz-AI betrachtet alle Avatare komplett neu …' : 'Schratz-AI analysiert echte Avatar-Bilder …');
         }
-        if (winnerBadge) winnerBadge.textContent = 'Live-Anfrage';
+        if (winnerBadge) winnerBadge.textContent = 'Vision Live';
         const hints = [
-          'Prüfe Harmonie, Palette & Aura …',
-          'Bewerte Silhouette, Stil & Präsenz …',
-          'Vergleiche Details, Konzept & Kontrast …',
-          'Analysiere Kombination & Gesamtbild …',
+          'Prüfe Gesamtbild, Harmonie & Silhouette …',
+          'Bewerte Gesichtsausdruck, Haare & Stil …',
+          'Analysiere Outfit-Übergänge & Ausstrahlung …',
+          'Vergleiche Aura, Kontrast & Details im Bild …',
         ];
         for (let p = 1; p <= count; p++) {
           const cEl = document.getElementById(`aiCritiqueP${p}`);
@@ -8313,7 +8488,7 @@
         judgeInFlight = true;
         setJudgingLoadingUi({ isOnline: true, forceFresh });
         const noteEl = document.getElementById('onlineReadyNote');
-        if (noteEl) noteEl.textContent = 'Alle bereit! Host fragt /functions/v1/judge ab (Live) …';
+        if (noteEl) noteEl.textContent = 'Alle bereit! Host sendet Avatar-Snapshots an Schratz-AI Vision …';
 
         netSync.sendEvent('eval:judging', { round: matchState.round, forceFresh: Boolean(forceFresh) });
 
