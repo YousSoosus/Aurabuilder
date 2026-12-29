@@ -148,6 +148,39 @@ export function createNetSync() {
   const seenEventIds = new Set();
   const seenEventOrder = [];
 
+  function sanitizeAvatarUrl(raw) {
+    const val = String(raw || "").trim();
+    if (!val) return "";
+    if (/^preset:(cyan_bolt|crimson_flame|royal_crown|sakura_blade|emerald_dragon|void_moon)$/.test(val)) {
+      return val;
+    }
+    if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(val)) {
+      return val.length <= 24000 ? val : "";
+    }
+    if (val.length > 320) return "";
+    try {
+      const parsed = new URL(val);
+      if (parsed.protocol === "https:") return parsed.toString();
+    } catch {
+      return "";
+    }
+    return "";
+  }
+
+  function sanitizeTagline(raw) {
+    return String(raw || "").replace(/\s+/g, " ").trim().slice(0, 36);
+  }
+
+  function isValidUuid(raw) {
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(raw || "").trim());
+  }
+
+  function sanitizeIconEmoji(raw) {
+    const val = String(raw || "").replace(/\s+/g, "").trim();
+    if (!val || /data:|https?:|</i.test(val)) return "🔥";
+    return val.slice(0, 8);
+  }
+
   function readStoredIdentity() {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEYS.profile);
@@ -155,16 +188,19 @@ export function createNetSync() {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object") {
           return {
+            accountId: isValidUuid(parsed.accountId) ? String(parsed.accountId).toLowerCase() : null,
             profileId: String(parsed.playerId || "").slice(0, 24) || null,
             displayName: String(parsed.name || "").trim().slice(0, 20) || "Spieler",
-            emoji: String(parsed.emoji || "⚡").slice(0, 4),
+            emoji: sanitizeIconEmoji(parsed.emoji || "⚡"),
+            avatar: sanitizeAvatarUrl(parsed.avatar),
+            tagline: sanitizeTagline(parsed.tagline),
           };
         }
       }
     } catch {
       // ignore storage errors
     }
-    return { profileId: null, displayName: "Spieler", emoji: "⚡" };
+    return { accountId: null, profileId: null, displayName: "Spieler", emoji: "⚡", avatar: "", tagline: "" };
   }
 
   const initialIdentity = readStoredIdentity();
@@ -175,9 +211,12 @@ export function createNetSync() {
     role: null, // 'host' | 'guest'
     maxPlayers: savedMaxPlayers,
     playerId: ensurePlayerId(),
+    accountId: initialIdentity.accountId,
     profileId: initialIdentity.profileId,
     displayName: initialIdentity.displayName,
     emoji: initialIdentity.emoji,
+    avatar: initialIdentity.avatar,
+    tagline: initialIdentity.tagline,
     status: "idle", // 'idle' | 'connecting' | 'connected' | 'reconnecting' | 'error' | 'disconnected'
     statusMessage: "Offline",
     peerCount: 0,
@@ -439,9 +478,12 @@ export function createNetSync() {
           try {
             await ch.track({
               playerId: session.playerId,
+              accountId: session.accountId || null,
               profileId: session.profileId || session.playerId,
               displayName: session.displayName || (role === "host" ? "Spieler 1" : "Gast"),
               emoji: session.emoji || "⚡",
+              avatar: session.avatar || "",
+              tagline: session.tagline || "",
               role,
               roomCode,
               joinedAt: joinedAtStamp,
@@ -628,7 +670,10 @@ export function createNetSync() {
     return nextCap;
   }
 
-  async function setPlayerIdentity({ profileId, name, emoji } = {}) {
+  async function setPlayerIdentity({ accountId, profileId, name, emoji, avatar, tagline, seat, broadcast = true } = {}) {
+    if (isValidUuid(accountId)) {
+      session.accountId = String(accountId).toLowerCase();
+    }
     if (typeof profileId === "string" && profileId.trim()) {
       session.profileId = profileId.trim().slice(0, 24);
     }
@@ -636,16 +681,25 @@ export function createNetSync() {
       session.displayName = name.trim().slice(0, 20);
     }
     if (typeof emoji === "string" && emoji.trim()) {
-      session.emoji = emoji.trim().slice(0, 4);
+      session.emoji = sanitizeIconEmoji(emoji);
+    }
+    if (avatar !== undefined) {
+      session.avatar = sanitizeAvatarUrl(avatar);
+    }
+    if (tagline !== undefined) {
+      session.tagline = sanitizeTagline(tagline);
     }
     emitStatus({});
-    if (channel && session.roomCode && session.status === "connected") {
+    if (broadcast && channel && session.roomCode && session.status === "connected") {
       try {
         await channel.track({
           playerId: session.playerId,
+          accountId: session.accountId || null,
           profileId: session.profileId || session.playerId,
           displayName: session.displayName || (session.role === "host" ? "Spieler 1" : "Gast"),
           emoji: session.emoji || "⚡",
+          avatar: session.avatar || "",
+          tagline: session.tagline || "",
           role: session.role,
           roomCode: session.roomCode,
           joinedAt: joinedAtStamp, // Keep original join timestamp so seats never reorder on rename!
@@ -656,19 +710,207 @@ export function createNetSync() {
       }
       sendEvent("profile:update", {
         playerId: session.playerId,
+        accountId: session.accountId || null,
         profileId: session.profileId,
         displayName: session.displayName,
         emoji: session.emoji,
+        avatar: session.avatar || "",
+        tagline: session.tagline || "",
+        seat: [1, 2, 3, 4].includes(Number(seat)) ? Number(seat) : 0,
         role: session.role,
       });
     }
   }
 
+  function isMissingSchemaError(err) {
+    const code = String(err?.code || "");
+    const msg = String(err?.message || "");
+    return (
+      code === "42P01" ||
+      code === "42883" ||
+      code === "PGRST202" ||
+      code === "PGRST205" ||
+      /does not exist|could not find the (table|function)/i.test(msg)
+    );
+  }
+
+  async function ensureLeaderboardProfile({ accountId, displayName, icon } = {}) {
+    const uuid = isValidUuid(accountId) ? String(accountId).toLowerCase() : session.accountId;
+    if (!isValidUuid(uuid)) return { ok: false, reason: "invalid_uuid" };
+    const cleanName = String(displayName || session.displayName || "Spieler").replace(/\s+/g, " ").trim().slice(0, 20);
+    if (cleanName.length < 2) return { ok: false, reason: "invalid_name" };
+    const cleanIcon = sanitizeIconEmoji(icon || session.emoji || "🔥");
+
+    try {
+      const client = await ensureClient();
+      const { data, error } = await client.rpc("upsert_leaderboard_profile", {
+        p_player_id: uuid,
+        p_display_name: cleanName,
+        p_icon: cleanIcon,
+      });
+      if (error) {
+        return {
+          ok: false,
+          schemaMissing: isMissingSchemaError(error),
+          error: error.message || "profile_sync_failed",
+        };
+      }
+      return { ok: true, profile: Array.isArray(data) ? data[0] || null : data || null };
+    } catch (err) {
+      return { ok: false, error: err?.message || "network_error" };
+    }
+  }
+
+  async function fetchLeaderboard({ limit = 50, accountId = null } = {}) {
+    const safeLimit = Math.max(1, Math.min(100, Number(limit) || 50));
+    try {
+      const client = await ensureClient();
+      const { data, error } = await client
+        .from("leaderboard")
+        .select("player_id, display_name, icon, elo, wins, losses, updated_at")
+        .order("elo", { ascending: false })
+        .order("wins", { ascending: false })
+        .order("updated_at", { ascending: true })
+        .limit(safeLimit);
+
+      if (error) {
+        return {
+          ok: false,
+          schemaMissing: isMissingSchemaError(error),
+          rows: [],
+          myRow: null,
+          error: error.message || "leaderboard_fetch_failed",
+        };
+      }
+
+      const rows = Array.isArray(data) ? data : [];
+      let myRow = null;
+      const targetUuid = isValidUuid(accountId) ? String(accountId).toLowerCase() : session.accountId;
+      if (isValidUuid(targetUuid)) {
+        const foundIdx = rows.findIndex((r) => String(r.player_id || "").toLowerCase() === targetUuid);
+        if (foundIdx >= 0) {
+          myRow = { ...rows[foundIdx], rank: foundIdx + 1 };
+        } else {
+          const { data: single } = await client
+            .from("leaderboard")
+            .select("player_id, display_name, icon, elo, wins, losses, updated_at")
+            .eq("player_id", targetUuid)
+            .maybeSingle();
+          if (single) myRow = { ...single, rank: null };
+        }
+      }
+      return { ok: true, rows, myRow };
+    } catch (err) {
+      return { ok: false, rows: [], myRow: null, error: err?.message || "network_error" };
+    }
+  }
+
+  async function recordRankedMatchResult({ matchId, mode, winnerPlayerId, participants = [] } = {}) {
+    const cleanMatchId = String(matchId || "").trim().slice(0, 64);
+    if (!cleanMatchId) return { ok: false, reason: "missing_match_id" };
+    if (mode !== "online") return { ok: false, reason: "not_online" };
+    if (!isValidUuid(winnerPlayerId)) return { ok: false, reason: "invalid_winner_uuid" };
+
+    const cleanParticipants = [];
+    const seenIds = new Set();
+    for (const p of Array.isArray(participants) ? participants : []) {
+      const pid = String(p?.player_id || p?.accountId || "").toLowerCase().trim();
+      if (!isValidUuid(pid) || seenIds.has(pid)) continue;
+      seenIds.add(pid);
+      cleanParticipants.push({
+        player_id: pid,
+        display_name: String(p?.display_name || p?.name || "Spieler").replace(/\s+/g, " ").trim().slice(0, 20) || "Spieler",
+        icon: sanitizeIconEmoji(p?.icon || p?.emoji || "⚡"),
+      });
+    }
+    if (cleanParticipants.length < 2) {
+      return { ok: false, reason: "need_distinct_players" };
+    }
+    if (!seenIds.has(String(winnerPlayerId).toLowerCase())) {
+      return { ok: false, reason: "winner_not_in_participants" };
+    }
+
+    try {
+      const client = await ensureClient();
+      const { data, error } = await client.rpc("record_ranked_match", {
+        p_match_id: cleanMatchId,
+        p_winner_id: String(winnerPlayerId).toLowerCase(),
+        p_participants: cleanParticipants,
+      });
+      if (error) {
+        return {
+          ok: false,
+          schemaMissing: isMissingSchemaError(error),
+          error: error.message || "elo_rpc_failed",
+        };
+      }
+      const results = Array.isArray(data?.results) ? data.results : [];
+      return {
+        ok: true,
+        alreadyProcessed: Boolean(data?.already_processed),
+        results,
+      };
+    } catch (err) {
+      return { ok: false, error: err?.message || "network_error" };
+    }
+  }
+
+  async function saveCompactMatchSummary({
+    matchId,
+    mode,
+    filter,
+    playerCount,
+    players = [],
+    winnerName = "",
+    aiWinner = "tie",
+    verdictReason = "",
+    topScore = 0,
+  } = {}) {
+    const cleanMatchId = String(matchId || "").trim().slice(0, 64);
+    if (!cleanMatchId) return { ok: false, reason: "missing_match_id" };
+
+    // Strip any accidental image/Base64 blobs — strictly store compact text metadata
+    const compactPlayers = (Array.isArray(players) ? players : []).slice(0, 4).map((pl, idx) => ({
+      player: Math.max(1, Math.min(4, Number(pl?.player) || idx + 1)),
+      name: String(pl?.name || `Spieler ${idx + 1}`).slice(0, 20),
+      score: Math.max(0, Math.min(10, Math.round((Number(pl?.score) || 0) * 10) / 10)),
+      parts: String(pl?.summary || pl?.parts || "").slice(0, 140),
+    }));
+    const safeReason = /data:image|base64,/i.test(String(verdictReason || ""))
+      ? ""
+      : String(verdictReason || "").replace(/\s+/g, " ").trim().slice(0, 260);
+    const safeTopScore = Math.max(0, Math.min(10, Math.round((Number(topScore) || 0) * 10) / 10));
+
+    try {
+      const client = await ensureClient();
+      const { error } = await client.rpc("save_match_summary", {
+        p_match_id: cleanMatchId,
+        p_mode: mode === "online" ? "online" : "local",
+        p_filter: ["all", "male", "female"].includes(filter) ? filter : "all",
+        p_player_count: Math.max(2, Math.min(4, Number(playerCount) || 2)),
+        p_players: compactPlayers,
+        p_winner_name: String(winnerName || "").slice(0, 24),
+        p_ai_winner: String(aiWinner || "tie").slice(0, 8),
+        p_verdict_reason: safeReason,
+        p_top_score: safeTopScore,
+      });
+      if (error) {
+        return { ok: false, schemaMissing: isMissingSchemaError(error), error: error.message || "save_summary_failed" };
+      }
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: err?.message || "network_error" };
+    }
+  }
+
   function getPlayerIdentity() {
     return {
+      accountId: session.accountId || null,
       profileId: session.profileId || session.playerId,
       displayName: session.displayName || "Spieler",
       emoji: session.emoji || "⚡",
+      avatar: session.avatar || "",
+      tagline: session.tagline || "",
     };
   }
 
@@ -678,9 +920,12 @@ export function createNetSync() {
       role: session.role,
       maxPlayers: clampMaxPlayers(session.maxPlayers),
       playerId: session.playerId,
+      accountId: session.accountId || null,
       profileId: session.profileId,
       displayName: session.displayName,
       emoji: session.emoji,
+      avatar: session.avatar || "",
+      tagline: session.tagline || "",
       status: session.status,
       statusMessage: session.statusMessage,
       peerCount: session.peerCount,
@@ -706,6 +951,10 @@ export function createNetSync() {
     leaveRoom,
     setMaxPlayers,
     setPlayerIdentity,
+    ensureLeaderboardProfile,
+    fetchLeaderboard,
+    recordRankedMatchResult,
+    saveCompactMatchSummary,
     getPlayerIdentity,
     getSession,
     getSavedSession,

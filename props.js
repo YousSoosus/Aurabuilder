@@ -2460,6 +2460,216 @@ export function createPropsModule({
     return g;
   }
 
+  function buildBuntaroHelmetProp() {
+    // BUNTARO MORI (Kokou no Hito — Bild 3 Ref):
+    // White alpine climbing helmet + black headlamp mount & strap + clear-lens dark-framed ski goggles!
+    const g = new THREE.Group();
+    g.name = 'prop_buntaro_helmet';
+
+    const shellMat = new THREE.MeshStandardMaterial({
+      color: 0xf4f6f9,
+      roughness: 0.34,
+      metalness: 0.06,
+      side: THREE.DoubleSide,
+    });
+    const trimMat = new THREE.MeshStandardMaterial({
+      color: 0x161922,
+      roughness: 0.56,
+      metalness: 0.14,
+      side: THREE.DoubleSide,
+    });
+    const chromeMat = new THREE.MeshStandardMaterial({
+      color: 0xd1d5db,
+      roughness: 0.24,
+      metalness: 0.85,
+    });
+    const lampGlowMat = new THREE.MeshStandardMaterial({
+      color: 0xfef9c3,
+      emissive: 0xfef08a,
+      emissiveIntensity: 0.45,
+      roughness: 0.18,
+      metalness: 0.10,
+    });
+    const clearLensMat = new THREE.MeshStandardMaterial({
+      color: 0xdbeafe,
+      transparent: true,
+      opacity: 0.14,
+      depthWrite: false,
+      roughness: 0.06,
+      metalness: 0.12,
+      side: THREE.DoubleSide,
+    });
+
+    const currentState = getState();
+    const hairMeta = CHARACTER_PARTS.hair[currentState.hair] || CHARACTER_PARTS.hair.buntaro;
+    const helmetLift = Math.max(0, (hairMeta.hatLiftY || 0.08) - 0.08) * 0.5;
+
+    const helmet = new THREE.Group();
+    helmet.position.set(0, helmetLift, -0.01);
+
+    // Sculpted alpine climbing helmet dome arched slightly above brow & cupping lower sides/back with generous hair clearance
+    const domeGeo = new THREE.SphereGeometry(0.668, 36, 22, 0, Math.PI * 2, 0, Math.PI * 0.57);
+    const dp = domeGeo.attributes.position;
+    for (let i = 0; i < dp.count; i++) {
+      let x = dp.getX(i);
+      let y = dp.getY(i);
+      let z = dp.getZ(i);
+      const frontW = Math.max(0, z / 0.668);
+      // Lift forehead cutout over goggles while cupping temples & rear nape
+      if (y < 0.18) {
+        y += frontW * 0.12;
+      }
+      dp.setXYZ(i, x * 1.04, y * 0.91 + 0.185, z * 1.06);
+    }
+    domeGeo.computeVertexNormals();
+    helmet.add(new THREE.Mesh(domeGeo, shellMat));
+
+    // Matte-dark protective rubber helmet rim band around brow/temples/nape
+    const rimBandPts = [];
+    for (let i = 0; i <= 36; i++) {
+      const a = (i / 36) * Math.PI * 2;
+      const fw = Math.max(0, Math.cos(a));
+      rimBandPts.push(new THREE.Vector3(Math.sin(a) * 0.692, 0.08 + fw * 0.12, Math.cos(a) * 0.706));
+    }
+    const rimBandCurve = new THREE.CatmullRomCurve3(rimBandPts, true);
+    helmet.add(new THREE.Mesh(new THREE.TubeGeometry(rimBandCurve, 44, 0.024, 8, true), trimMat));
+
+    // Bold black geometric front-plate U emblem + headlamp retaining strap
+    const emblem = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.15, 0.04, 2, 0.015), trimMat);
+    emblem.position.set(0, 0.36, 0.642);
+    emblem.rotation.x = -0.22;
+    helmet.add(emblem);
+
+    const headStrapPts = [];
+    for (let i = 0; i <= 36; i++) {
+      const a = (i / 36) * Math.PI * 2;
+      const fw = Math.max(0, Math.cos(a));
+      headStrapPts.push(new THREE.Vector3(Math.sin(a) * 0.652, 0.37 + fw * 0.09, Math.cos(a) * 0.662));
+    }
+    helmet.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(headStrapPts, true), 44, 0.026, 8, true), trimMat));
+
+    // Forehead LED climbing headlamp unit + metallic bezel + retaining wire clips
+    const lampBase = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.12, 0.12, 2, 0.025), trimMat);
+    lampBase.position.set(0, 0.53, 0.556);
+    lampBase.rotation.x = -0.35;
+    helmet.add(lampBase);
+
+    const lampHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.105, 0.14, 20), trimMat);
+    lampHousing.rotation.x = Math.PI / 2 - 0.14;
+    lampHousing.position.set(0, 0.55, 0.616);
+    helmet.add(lampHousing);
+
+    const lampBezel = new THREE.Mesh(new THREE.TorusGeometry(0.112, 0.015, 8, 22), chromeMat);
+    lampBezel.position.set(0, 0.54, 0.686);
+    lampBezel.rotation.x = -0.14;
+    helmet.add(lampBezel);
+
+    const lampLens = new THREE.Mesh(new THREE.CircleGeometry(0.105, 20), lampGlowMat);
+    lampLens.position.set(0, 0.54, 0.688);
+    lampLens.rotation.x = -0.14;
+    helmet.add(lampLens);
+
+    for (const side of [-1, 1]) {
+      // Wire clip down to brow holes
+      const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.24, 6), chromeMat);
+      wire.position.set(side * 0.16, 0.44, 0.635);
+      wire.rotation.set(-0.26, 0, side * 0.14);
+      helmet.add(wire);
+
+      // Black chin/ear webbing straps framing jaw cleanly
+      const earStrap = new THREE.Mesh(new RoundedBoxGeometry(0.06, 0.48, 0.14, 2, 0.015), trimMat);
+      earStrap.position.set(side * 0.625, -0.08, -0.02);
+      earStrap.rotation.z = side * 0.08;
+      helmet.add(earStrap);
+    }
+    g.add(helmet);
+
+    // Sculpted transparent-lens alpine ski goggles fixed cleanly over Buntaro's eyes (y = +0.075)
+    const goggles = new THREE.Group();
+    const gSegT = 28;
+    const gSegY = 10;
+    const thetaMax = 0.72;
+    const gH = 0.135;
+    const gYCenter = 0.082;
+
+    function makeGoggleSheetGeo(rSurface, isFrameRim) {
+      const geo = new THREE.BufferGeometry();
+      const pos = [];
+      const idx = [];
+      for (let iy = 0; iy <= gSegY; iy++) {
+        const v = iy / gSegY; // 0 bottom .. 1 top
+        for (let ix = 0; ix <= gSegT; ix++) {
+          const u = (ix / gSegT) * 2 - 1; // -1 .. +1
+          const theta = u * thetaMax;
+          const noseDip = v < 0.35 ? Math.exp(-Math.pow(u * 4.2, 2)) * 0.075 * (1 - v / 0.35) : 0;
+          const y = gYCenter + (v - 0.5) * 2 * gH + noseDip;
+          const r = rSurface - Math.pow(u * u, 1.5) * 0.012;
+          pos.push(Math.sin(theta) * r, y, Math.cos(theta) * r);
+        }
+      }
+      const stride = gSegT + 1;
+      for (let iy = 0; iy < gSegY; iy++) {
+        for (let ix = 0; ix < gSegT; ix++) {
+          if (isFrameRim && iy > 1 && iy < gSegY - 1 && ix > 1 && ix < gSegT - 1) continue;
+          const a = iy * stride + ix;
+          const b = a + 1;
+          const c = a + stride;
+          const d = c + 1;
+          idx.push(a, b, d, a, d, c);
+        }
+      }
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setIndex(idx);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    // Crystal-clear glass lens seated cleanly in front of bangs so eyes & hair never clip through glass!
+    const lensMesh = new THREE.Mesh(makeGoggleSheetGeo(0.618, false), clearLensMat);
+    lensMesh.renderOrder = 4;
+    lensMesh.castShadow = false;
+    goggles.add(lensMesh);
+
+    // Molded dark frame perimeter + thick side goggle gaskets
+    const frameOutline = makeGoggleSheetGeo(0.624, true);
+    const frameMesh = new THREE.Mesh(frameOutline, trimMat);
+    goggles.add(frameMesh);
+
+    const frameInnerFoam = makeGoggleSheetGeo(0.592, true);
+    goggles.add(new THREE.Mesh(frameInnerFoam, trimMat));
+
+    // Top & bottom molded frame bars + side strap hinges hugging skull seamlessly
+    for (const yOff of [-gH + 0.008, gH - 0.008]) {
+      const barPts = [];
+      for (let i = 0; i <= 20; i++) {
+        const u = (i / 20) * 2 - 1;
+        const th = u * thetaMax;
+        const noseArch = yOff < 0 ? Math.exp(-Math.pow(u * 4.2, 2)) * 0.075 : 0;
+        const rr = 0.622 - Math.pow(u * u, 1.5) * 0.012;
+        barPts.push(new THREE.Vector3(Math.sin(th) * rr, gYCenter + yOff + noseArch, Math.cos(th) * rr));
+      }
+      goggles.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(barPts), 24, 0.022, 8, false), trimMat));
+    }
+    for (const side of [-1, 1]) {
+      const sideBridge = new THREE.Mesh(new RoundedBoxGeometry(0.055, gH * 1.95, 0.085, 2, 0.015), trimMat);
+      sideBridge.position.set(side * Math.sin(thetaMax) * 0.608, gYCenter, Math.cos(thetaMax) * 0.608);
+      sideBridge.rotation.y = side * thetaMax;
+      goggles.add(sideBridge);
+
+      // Goggle elastic strap wrapping back cleanly around expanded helmet shell
+      const gStrapCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(side * Math.sin(thetaMax) * 0.608, gYCenter + 0.02, Math.cos(thetaMax) * 0.608),
+        new THREE.Vector3(side * 0.675, gYCenter + 0.05, 0.06),
+        new THREE.Vector3(side * 0.58, gYCenter + 0.08, -0.46),
+        new THREE.Vector3(0, gYCenter + 0.09, -0.68),
+      ]);
+      goggles.add(new THREE.Mesh(new THREE.TubeGeometry(gStrapCurve, 18, 0.024, 8, false), trimMat));
+    }
+
+    g.add(goggles);
+    return enableShadows(g);
+  }
+
   function buildBuntaroPackProp() {
     const g = new THREE.Group();
     g.name = 'prop_buntaro_pack';
@@ -5319,13 +5529,13 @@ export function createPropsModule({
       return r;
     }
 
-    // Dramatic fanned cluster of 5 RPG-7 launchers on back
+    // Dramatic fanned cluster of 5 RPG-7 launchers strapped FLUSH onto Mon's back (Bild 6 Fix!)
     const placements = [
-      { p: [0.06, 0.24, -0.34], rot: [0.06, 0.08, 0.42], s: 1.00 },
-      { p: [-0.08, 0.20, -0.44], rot: [-0.08, -0.10, -0.48], s: 0.96 },
-      { p: [0.18, 0.30, -0.46], rot: [0.12, 0.18, 0.16], s: 0.98 },
-      { p: [-0.20, 0.14, -0.36], rot: [-0.10, -0.16, 0.86], s: 0.92 },
-      { p: [0.02, 0.04, -0.52], rot: [0.10, 0.04, -0.96], s: 0.94 },
+      { p: [0.06, 0.24, -0.06], rot: [0.06, 0.08, 0.42], s: 1.00 },
+      { p: [-0.08, 0.20, -0.15], rot: [-0.08, -0.10, -0.48], s: 0.96 },
+      { p: [0.18, 0.30, -0.17], rot: [0.12, 0.18, 0.16], s: 0.98 },
+      { p: [-0.20, 0.14, -0.08], rot: [-0.10, -0.16, 0.86], s: 0.92 },
+      { p: [0.02, 0.04, -0.22], rot: [0.10, 0.04, -0.96], s: 0.94 },
     ];
     for (const cfg of placements) {
       const rpg = makeRpg7(cfg.s);
@@ -5334,15 +5544,15 @@ export function createPropsModule({
       g.add(rpg);
     }
 
-    // Crossed mounting harness straps pressing neatly onto jacket back
+    // Crossed mounting harness straps pressing cleanly onto jacket back (world z = -0.43)
     for (const side of [-1, 1]) {
       const strap = new THREE.Mesh(new RoundedBoxGeometry(0.10, 1.38, 0.08, 2, 0.02), strapMat);
-      strap.position.set(side * 0.12, 0.14, -0.14);
+      strap.position.set(side * 0.12, 0.14, 0.08);
       strap.rotation.z = side * 0.56;
       g.add(strap);
     }
 
-    g.position.set(0, 0.08, -0.02);
+    g.position.set(0, 0.08, 0.06);
     return enableShadows(g);
   }
 
@@ -6898,14 +7108,15 @@ export function createPropsModule({
     const edgeMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.22, metalness: 0.90 });
 
     const axe = buildVikingAxeMesh(woodMat, wrapMat, steelMat, edgeMat);
-    axe.rotation.set(0.76, 0.0, -0.14);
+    // Rotate Y by PI so bearded axe blade faces FORWARD (+Z), away from Thorkell!
+    axe.rotation.set(0.76, Math.PI, 0.14);
     axe.position.set(0, 0.04, 0.10);
     g.add(axe);
     return enableShadows(g);
   }
 
   function buildThorkellBackAxeProp() {
-    // THORKELL (Vinland Saga): Second colossal Viking battle axe strapped across his back!
+    // THORKELL (Vinland Saga): Second colossal Viking battle axe strapped flush across his back!
     const g = new THREE.Group();
     g.name = 'prop_thorkell_back_axe';
 
@@ -6916,7 +7127,7 @@ export function createPropsModule({
 
     const axe = buildVikingAxeMesh(woodMat, wrapMat, steelMat, edgeMat);
     axe.rotation.set(0.08, 0.0, -0.68);
-    axe.position.set(0.26, -0.62, -0.24);
+    axe.position.set(0.26, -0.62, 0.08);
     g.add(axe);
     return enableShadows(g);
   }
@@ -7047,6 +7258,7 @@ export function createPropsModule({
     buildGbePistolProp,
     buildAkiKatanaProp,
     buildEarthGlobeProp,
+    buildBuntaroHelmetProp,
     buildBuntaroPackProp,
     buildIceAxeProp,
     buildFrierenStaffProp,
@@ -7109,6 +7321,7 @@ export function createPropsModule({
       gbe_pistol: buildGbePistolProp,
       aki_katana: buildAkiKatanaProp,
       earth_globe: buildEarthGlobeProp,
+      buntaro_helmet: buildBuntaroHelmetProp,
       buntaro_pack: buildBuntaroPackProp,
       ice_axe: buildIceAxeProp,
       frieren_staff: buildFrierenStaffProp,
