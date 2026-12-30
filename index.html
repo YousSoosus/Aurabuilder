@@ -8033,8 +8033,8 @@
         }
       }
 
-      const SNAPSHOT_WIDTH = 480;
-      const SNAPSHOT_HEIGHT = 576;
+      const SNAPSHOT_WIDTH = 384;
+      const SNAPSHOT_HEIGHT = 460;
       const SNAPSHOT_BG_COLOR = new THREE.Color(0x1b2333);
       let snapshotCanvas = null;
       let snapshotCtx = null;
@@ -8153,10 +8153,15 @@
             snapshotCtx.clearRect(0, 0, SNAPSHOT_WIDTH, SNAPSHOT_HEIGHT);
             snapshotCtx.drawImage(renderer.domElement, 0, 0, SNAPSHOT_WIDTH, SNAPSHOT_HEIGHT);
 
-            const dataUrl = snapshotCanvas.toDataURL('image/jpeg', 0.8);
+            let mimeType = 'image/webp';
+            let dataUrl = snapshotCanvas.toDataURL('image/webp', 0.62);
+            if (!dataUrl.startsWith('data:image/webp')) {
+              mimeType = 'image/jpeg';
+              dataUrl = snapshotCanvas.toDataURL('image/jpeg', 0.64);
+            }
             const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
             snapshots[p] = {
-              mimeType: 'image/jpeg',
+              mimeType,
               data: base64,
               width: SNAPSHOT_WIDTH,
               height: SNAPSHOT_HEIGHT,
@@ -10071,7 +10076,7 @@
       /* ----------------------------------------------------------------------
        * 10. Schratz-AI Integration (Locked Official Rules, 2-4P Live + Fallback)
        * -------------------------------------------------------------------- */
-      const JUDGE_TIMEOUT_MS = 28000;
+      const JUDGE_TIMEOUT_MS = 14000;
 
       function describeFallbackReason(reason, detail = '') {
         const map = {
@@ -10082,7 +10087,7 @@
           invalid_json: 'API-Antwort war kein gültiges JSON.',
           empty_model_output: 'Gemini lieferte keinen Ausgabetext zurück.',
           gemini_error: 'Gemini-API-Aufruf fehlgeschlagen.',
-          timeout: 'Zeitüberschreitung (28s) bei der Vision-Live-Anfrage.',
+          timeout: 'Zeitüberschreitung (14s) bei der Vision-Live-Anfrage.',
           network_error: 'Netzwerkfehler oder CORS-Blockade beim API-Aufruf.',
           server_fallback: 'Backend meldete selbst einen Fallback.',
         };
