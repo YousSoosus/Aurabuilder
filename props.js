@@ -2,6 +2,7 @@
  * props.js — Modular 3D prop builders (backProp, headProp, handProp).
  * Uses dependency injection so Vite/Oxc bundles cleanly without duplicating Three.js.
  */
+//test
 export function createPropsModule({
   THREE,
   RoundedBoxGeometry,
