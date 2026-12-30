@@ -734,7 +734,7 @@ export function createNetSync() {
     );
   }
 
-  async function ensureLeaderboardProfile({ accountId, displayName, icon } = {}) {
+  async function upsertPlayerProfile({ accountId, displayName, icon } = {}) {
     const uuid = isValidUuid(accountId) ? String(accountId).toLowerCase() : session.accountId;
     if (!isValidUuid(uuid)) return { ok: false, reason: "invalid_uuid" };
     const cleanName = String(displayName || session.displayName || "Spieler").replace(/\s+/g, " ").trim().slice(0, 20);
@@ -743,7 +743,7 @@ export function createNetSync() {
 
     try {
       const client = await ensureClient();
-      const { data, error } = await client.rpc("upsert_leaderboard_profile", {
+      const { data, error } = await client.rpc("upsert_player_profile", {
         p_player_id: uuid,
         p_display_name: cleanName,
         p_icon: cleanIcon,
@@ -761,97 +761,148 @@ export function createNetSync() {
     }
   }
 
-  async function fetchLeaderboard({ limit = 50, accountId = null } = {}) {
-    const safeLimit = Math.max(1, Math.min(100, Number(limit) || 50));
-    try {
-      const client = await ensureClient();
-      const { data, error } = await client
-        .from("leaderboard")
-        .select("player_id, display_name, icon, elo, wins, losses, updated_at")
-        .order("elo", { ascending: false })
-        .order("wins", { ascending: false })
-        .order("updated_at", { ascending: true })
-        .limit(safeLimit);
-
-      if (error) {
-        return {
-          ok: false,
-          schemaMissing: isMissingSchemaError(error),
-          rows: [],
-          myRow: null,
-          error: error.message || "leaderboard_fetch_failed",
-        };
-      }
-
-      const rows = Array.isArray(data) ? data : [];
-      let myRow = null;
-      const targetUuid = isValidUuid(accountId) ? String(accountId).toLowerCase() : session.accountId;
-      if (isValidUuid(targetUuid)) {
-        const foundIdx = rows.findIndex((r) => String(r.player_id || "").toLowerCase() === targetUuid);
-        if (foundIdx >= 0) {
-          myRow = { ...rows[foundIdx], rank: foundIdx + 1 };
-        } else {
-          const { data: single } = await client
-            .from("leaderboard")
-            .select("player_id, display_name, icon, elo, wins, losses, updated_at")
-            .eq("player_id", targetUuid)
-            .maybeSingle();
-          if (single) myRow = { ...single, rank: null };
-        }
-      }
-      return { ok: true, rows, myRow };
-    } catch (err) {
-      return { ok: false, rows: [], myRow: null, error: err?.message || "network_error" };
-    }
+  function sanitizePieceId(raw) {
+    const val = String(raw || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40);
+    return val || null;
   }
 
-  async function recordRankedMatchResult({ matchId, mode, winnerPlayerId, participants = [] } = {}) {
-    const cleanMatchId = String(matchId || "").trim().slice(0, 64);
-    if (!cleanMatchId) return { ok: false, reason: "missing_match_id" };
-    if (mode !== "online") return { ok: false, reason: "not_online" };
-    if (!isValidUuid(winnerPlayerId)) return { ok: false, reason: "invalid_winner_uuid" };
+  async function recordSchratzRatings({
+    matchId,
+    mode = "local",
+    filter = "all",
+    entries = [],
+    source = "",
+    isFallback = true,
+  } = {}) {
+    // Strikte Regel: Nur echte Live-Vision-Bewertungen dürfen in Averages & Hall of Fame!
+    if (isFallback !== false || String(source || "").trim() !== "supabase-judge-vision") {
+      return { ok: false, skipped: true, reason: "fallback_or_non_vision", updated: 0 };
+    }
 
-    const cleanParticipants = [];
-    const seenIds = new Set();
-    for (const p of Array.isArray(participants) ? participants : []) {
-      const pid = String(p?.player_id || p?.accountId || "").toLowerCase().trim();
-      if (!isValidUuid(pid) || seenIds.has(pid)) continue;
-      seenIds.add(pid);
-      cleanParticipants.push({
-        player_id: pid,
-        display_name: String(p?.display_name || p?.name || "Spieler").replace(/\s+/g, " ").trim().slice(0, 20) || "Spieler",
-        icon: sanitizeIconEmoji(p?.icon || p?.emoji || "⚡"),
-      });
-    }
-    if (cleanParticipants.length < 2) {
-      return { ok: false, reason: "need_distinct_players" };
-    }
-    if (!seenIds.has(String(winnerPlayerId).toLowerCase())) {
-      return { ok: false, reason: "winner_not_in_participants" };
-    }
+    const cleanMatchId = String(matchId || "").trim().slice(0, 80);
+    if (cleanMatchId.length < 4) return { ok: false, reason: "missing_match_id" };
+
+    const safeEntries = (Array.isArray(entries) ? entries : [])
+      .slice(0, 4)
+      .map((entry, idx) => {
+        const slotsRaw = entry?.slots && typeof entry.slots === "object" ? entry.slots : entry || {};
+        const slots = {
+          head: sanitizePieceId(slotsRaw.head),
+          hair: sanitizePieceId(slotsRaw.hair),
+          torso: sanitizePieceId(slotsRaw.torso),
+          arms: sanitizePieceId(slotsRaw.arms),
+          legs: sanitizePieceId(slotsRaw.legs),
+        };
+        const hasAny = Boolean(slots.head || slots.hair || slots.torso || slots.arms || slots.legs);
+        const scoreNum = Number(entry?.score);
+        if (!hasAny || !Number.isFinite(scoreNum)) return null;
+        return {
+          player: Math.max(1, Math.min(4, Number(entry?.player) || idx + 1)),
+          creator_name: String(entry?.creator_name || entry?.name || `Spieler ${idx + 1}`).replace(/[\r\n\t<>`{}]+/g, " ").trim().slice(0, 28) || "Spieler",
+          score: Math.max(0, Math.min(10, Math.round(scoreNum * 10) / 10)),
+          verdict_reason: sanitizeStyleNote(entry?.verdict_reason || entry?.critique || "", 240),
+          slots,
+        };
+      })
+      .filter(Boolean);
+
+    if (!safeEntries.length) return { ok: false, reason: "no_valid_entries" };
 
     try {
       const client = await ensureClient();
-      const { data, error } = await client.rpc("record_ranked_match", {
+      const { data, error } = await client.rpc("record_schratz_ratings", {
         p_match_id: cleanMatchId,
-        p_winner_id: String(winnerPlayerId).toLowerCase(),
-        p_participants: cleanParticipants,
+        p_mode: mode === "online" ? "online" : "local",
+        p_filter: ["all", "male", "female"].includes(filter) ? filter : "all",
+        p_entries: safeEntries,
+        p_source: "supabase-judge-vision",
+        p_is_fallback: false,
       });
       if (error) {
         return {
           ok: false,
           schemaMissing: isMissingSchemaError(error),
-          error: error.message || "elo_rpc_failed",
+          error: error.message || "rating_rpc_failed",
         };
       }
-      const results = Array.isArray(data?.results) ? data.results : [];
+      if (data?.skipped) {
+        return { ok: false, skipped: true, reason: data.reason || "skipped", updated: 0 };
+      }
       return {
         ok: true,
         alreadyProcessed: Boolean(data?.already_processed),
-        results,
+        updated: Number(data?.updated) || 0,
       };
     } catch (err) {
       return { ok: false, error: err?.message || "network_error" };
+    }
+  }
+
+  async function fetchRatingStats() {
+    try {
+      const client = await ensureClient();
+      const [charRes, pieceRes] = await Promise.all([
+        client
+          .from("character_ratings")
+          .select("character_id, rating_sum, rating_count"),
+        client
+          .from("piece_ratings")
+          .select("character_id, slot, rating_sum, rating_count"),
+      ]);
+      if (charRes.error || pieceRes.error) {
+        const err = charRes.error || pieceRes.error;
+        return {
+          ok: false,
+          schemaMissing: isMissingSchemaError(err),
+          characters: [],
+          pieces: [],
+          error: err.message || "ratings_fetch_failed",
+        };
+      }
+      return {
+        ok: true,
+        characters: Array.isArray(charRes.data) ? charRes.data : [],
+        pieces: Array.isArray(pieceRes.data) ? pieceRes.data : [],
+      };
+    } catch (err) {
+      return { ok: false, characters: [], pieces: [], error: err?.message || "network_error" };
+    }
+  }
+
+  async function fetchHallOfFameLists({ limit = 50 } = {}) {
+    const safeLimit = Math.max(1, Math.min(50, Number(limit) || 50));
+    try {
+      const client = await ensureClient();
+      const [recentRes, favRes] = await Promise.all([
+        client
+          .from("recent_builds")
+          .select("build_id, creator_name, head, hair, torso, arms, legs, score, mode, filter, verdict_reason, created_at")
+          .order("created_at", { ascending: false })
+          .limit(safeLimit),
+        client
+          .from("favorite_builds")
+          .select("build_id, creator_name, head, hair, torso, arms, legs, score, mode, filter, verdict_reason, created_at")
+          .order("score", { ascending: false })
+          .order("created_at", { ascending: true })
+          .limit(safeLimit),
+      ]);
+      if (recentRes.error || favRes.error) {
+        const err = recentRes.error || favRes.error;
+        return {
+          ok: false,
+          schemaMissing: isMissingSchemaError(err),
+          recentBuilds: [],
+          favoriteBuilds: [],
+          error: err.message || "hof_fetch_failed",
+        };
+      }
+      return {
+        ok: true,
+        recentBuilds: Array.isArray(recentRes.data) ? recentRes.data : [],
+        favoriteBuilds: Array.isArray(favRes.data) ? favRes.data : [],
+      };
+    } catch (err) {
+      return { ok: false, recentBuilds: [], favoriteBuilds: [], error: err?.message || "network_error" };
     }
   }
 
@@ -1031,9 +1082,10 @@ export function createNetSync() {
     leaveRoom,
     setMaxPlayers,
     setPlayerIdentity,
-    ensureLeaderboardProfile,
-    fetchLeaderboard,
-    recordRankedMatchResult,
+    upsertPlayerProfile,
+    recordSchratzRatings,
+    fetchRatingStats,
+    fetchHallOfFameLists,
     saveCompactMatchSummary,
     recordVoteLearningSignal,
     fetchRecentVoteSignals,

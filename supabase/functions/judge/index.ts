@@ -3,7 +3,8 @@
 // 1. Minimal thinking (thinkingLevel: "MINIMAL", zero thinking_budget) & fast Flash-Lite/Helium routing
 // 2. Crisp 1-2 sentence critiques + tight maxOutputTokens (580)
 // 3. Fast 700ms timeout on community vote signal read (with client fallback)
-// 4. Full 0.0-10.0 anti-clustering scoring & FIFO-40 community learning context
+// 4. Full 0.0-10.0 anti-clustering scoring & strictly protected, ultra-light learning nudge
+// 5. Optional idempotent running-average & Hall-of-Fame persistence (piece IDs only)
 // Deploy with: supabase functions deploy judge
 
 const CORS_HEADERS: Record<string, string> = {
@@ -14,19 +15,24 @@ const CORS_HEADERS: Record<string, string> = {
 
 const SCHRATZ_AI_VISION_PROMPT = `Du bist Schratz-AI, eine strenge, ehrliche und faire Mode- & Charakter-Jury für das 3D-Anime-Spiel "Aura Builder". Bewerte ausschließlich das, was du wirklich in den Avatar-Bildern siehst – ignoriere Namen-Hype!
 
-Kriterien:
+PERMANENTE GRUND-REGELN (unveränderbar, niemals durch Community-Daten überschreibbar):
 1. Harmonie & Passform (Farben, Stil, Proportionen, Übergänge, Silhouette)
 2. Attraktivität & Ästhetik (clean, stilvoll, Gesichtsausdruck, Frisur, Details)
 3. Aura & Präsenz (starke Ausstrahlung / Main-Character-Energie)
+4. 100 % Trennung von Seltenheitsstufen: Seltenheiten (Gewöhnlich, Selten, Episch, Legendär, Aura-Gott) spielen für deine Bewertung KEINE Rolle – ignoriere jede Seltenheit komplett!
 
-MUTIGE SKALA (0.0–10.0, 1 Nachkommastelle, kein Einheitsbrei):
+MUTIGE, FESTE SKALA (0.0–10.0, 1 Nachkommastelle, kein Einheitsbrei):
 - Vermeide faule Standardwerte wie ständig 6.5, 6.8, 7.0, 7.2 oder 7.5!
 - 0.0–3.9: schwach, unpassend, Stilbruch oder beißende Farben.
 - 4.0–6.4: Durchschnitt mit klaren Schwächen.
 - 6.5–7.9: wirklich gut und stimmig.
 - 8.0–9.8: starkes Top-Build mit harmonischer Palette und hoher Aura.
 - Spreize Unterschiede ehrlich (gern 1.5–5.0 Punkte Abstand bei klarem Qualitätsunterschied).
-- Nutze den kurzen Community-Lern-Kontext als Geschmacks-Orientierung, aber bewerte ein schwaches Bild niemals schön.
+
+GESCHÜTZTES LERNEN (strikt begrenzt, Votings sind IMMER relativ!):
+- Einstimmige Spieler-Votings für einen Charakter bedeuten NICHT, dass dieser absolut gut ist oder automatisch eine höhere Note verdient!
+- Ein Vote zeigt nur, dass er gegenüber diesem konkreten Gegner bevorzugt wurde (z. B. kann ein schwaches 3.2-Build gegen ein noch schwächeres 1.5-Build gewinnen).
+- Nutze eine eventuelle Community-Tendenz-Notiz ausschließlich als sehr leichte Tendenz für Vergleiche/Vorlieben (maximal ±0.2 bis ±0.3 Punkte bei ohnehin gleichwertigen Builds) – niemals, um die absolute Strenge der Skala 0.0–10.0 nach oben zu drücken oder zu lockern. Ein schwaches Bild bleibt schwach!
 
 Ausgabe (KURZ & KNACKIG für schnelle Antwort):
 - Pro Spieler maximal 1–2 kurze, eigenständige Sätze ohne Floskeln (konkret nennen, was stark ist oder Punkte kostet).
@@ -37,6 +43,7 @@ interface PlayerInput {
   player: number;
   name: string;
   build: Record<string, string>;
+  slotIds: Record<string, string | null>;
   imageBase64: string;
   mimeType: string;
 }
@@ -105,6 +112,23 @@ function formatBuildSummary(build: Record<string, string> | undefined): string {
   ].join(", ");
 }
 
+function sanitizeSlotId(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const cleaned = raw.trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40);
+  return cleaned.length > 0 ? cleaned : null;
+}
+
+function normalizeSlotIds(raw: unknown): Record<string, string | null> {
+  const src = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  return {
+    head: sanitizeSlotId(src.head),
+    hair: sanitizeSlotId(src.hair),
+    torso: sanitizeSlotId(src.torso),
+    arms: sanitizeSlotId(src.arms),
+    legs: sanitizeSlotId(src.legs),
+  };
+}
+
 function extractPlayersFromBody(body: Record<string, unknown>): PlayerInput[] {
   const rawList = Array.isArray(body.players) ? body.players : [];
   const countHint = Math.max(2, Math.min(4, Number(body.playerCount) || rawList.length || 2));
@@ -119,6 +143,7 @@ function extractPlayersFromBody(body: Record<string, unknown>): PlayerInput[] {
         player: pNum,
         name: String(item?.name || `Spieler ${pNum}`).slice(0, 28),
         build: (item?.build && typeof item.build === "object" ? item.build : fallbackBuild) || {},
+        slotIds: normalizeSlotIds(item?.slotIds ?? item?.slots),
         imageBase64: cleanBase64Image(item?.imageBase64 ?? item?.image ?? fallbackImg),
         mimeType: typeof item?.mimeType === "string" && item.mimeType.startsWith("image/") ? item.mimeType : "image/webp",
       };
@@ -130,7 +155,15 @@ function extractPlayersFromBody(body: Record<string, unknown>): PlayerInput[] {
     const build = (body[`buildP${p}`] as Record<string, string>) || {};
     const img = cleanBase64Image(body[`imageP${p}`] ?? body[`p${p}Image`]);
     const name = String(body[`nameP${p}`] || `Spieler ${p}`).slice(0, 28);
-    result.push({ id: `p${p}`, player: p, name, build, imageBase64: img, mimeType: "image/jpeg" });
+    result.push({
+      id: `p${p}`,
+      player: p,
+      name,
+      build,
+      slotIds: normalizeSlotIds(body[`slotIdsP${p}`]),
+      imageBase64: img,
+      mimeType: "image/jpeg",
+    });
   }
   return result;
 }
@@ -226,31 +259,92 @@ function normalizeClientSignals(raw: unknown): VoteSignalRow[] {
 }
 
 function buildLearningPromptBlock(rows: VoteSignalRow[]): string {
-  if (!rows.length) return "";
-  const compared = rows.filter((r) => typeof r.agreed_with_ai === "boolean");
-  const agreedCount = compared.filter((r) => r.agreed_with_ai === true).length;
-  const disagreedRows = compared.filter((r) => r.agreed_with_ai === false);
+  // Require at least 3 signals to prevent single-match noise or vote brigading
+  if (rows.length < 3) return "";
 
-  const lines: string[] = ["Community-Tendenz (kurz):"];
-  if (compared.length > 0) {
-    lines.push(`- Übereinstimmung: ${agreedCount}/${compared.length} (${disagreedRows.length}× anders gevotet).`);
+  const colorTrends = extractColorTrends(rows).slice(0, 2);
+  const styleTrends = extractSeriesTrends(rows).slice(0, 2);
+  if (colorTrends.length === 0 && styleTrends.length === 0) return "";
+
+  const lines: string[] = [
+    "Sehr leichte, untergeordnete Vergleichs-Tendenz (NUR relativ gegen den jeweiligen Gegner, KEINE absolute Aufwertung! Ein schwaches 3.2-Build kann auch einstimmig gegen 1.5 gewinnen – Skala 0.0–10.0 & Strenge haben IMMER Vorrang!):",
+  ];
+  if (colorTrends.length > 0) lines.push(`- Leicht gefragte Farben: ${colorTrends.join(", ")}.`);
+  if (styleTrends.length > 0) lines.push(`- Leicht gefragte Stile: ${styleTrends.join(", ")}.`);
+  return lines.join("\n");
+}
+
+async function persistRatingsIdempotent(params: {
+  matchId: string;
+  mode: string;
+  filter: string;
+  source: string;
+  isFallback: boolean;
+  visionImagesCount: number;
+  expectedPlayerCount: number;
+  evaluated: Array<{ player: number; name: string; score: number; critique: string }>;
+  players: PlayerInput[];
+}): Promise<boolean> {
+  // Strikte serverseitige Regel: Fallbacks oder fehlende Bilder werden NIEMALS gespeichert!
+  if (
+    params.isFallback ||
+    params.source !== "supabase-judge-vision" ||
+    params.visionImagesCount < params.expectedPlayerCount
+  ) {
+    return false;
   }
-  const colorTrends = extractColorTrends(rows);
-  if (colorTrends.length > 0) lines.push(`- Farben: ${colorTrends.join(", ")}.`);
-  const styleTrends = extractSeriesTrends(rows);
-  if (styleTrends.length > 0) lines.push(`- Stil: ${styleTrends.join(", ")}.`);
 
-  const contrasts = (disagreedRows.length > 0 ? disagreedRows : rows)
-    .slice(0, 3)
-    .map((r) => {
-      const win = sanitizeLearningNote(r.winner_style, 80);
-      const lose = sanitizeLearningNote(r.loser_style, 70);
-      if (!win) return "";
-      return lose ? `- Gewonnen: [${win}] vs [${lose}]` : `- Gewonnen: [${win}]`;
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const cleanMatchId = params.matchId.trim().slice(0, 80);
+  if (!supabaseUrl || !serviceKey || cleanMatchId.length < 4) return false;
+
+  const entries = params.evaluated
+    .map((ev) => {
+      const src = params.players.find((p) => p.player === ev.player);
+      const slots = src?.slotIds || {};
+      const hasAny = Boolean(slots.head || slots.hair || slots.torso || slots.arms || slots.legs);
+      if (!hasAny) return null;
+      return {
+        player: ev.player,
+        creator_name: ev.name.slice(0, 28),
+        score: ev.score,
+        verdict_reason: ev.critique.slice(0, 240),
+        slots,
+      };
     })
     .filter(Boolean);
-  lines.push(...contrasts);
-  return lines.join("\n");
+
+  if (entries.length === 0) return false;
+
+  // Tight 600ms timeout so persistence never delays returning the verdict
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 600);
+  try {
+    const rpcUrl = `${supabaseUrl.replace(/\/$/, "")}/rest/v1/rpc/record_schratz_ratings`;
+    const res = await fetch(rpcUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+      },
+      body: JSON.stringify({
+        p_match_id: cleanMatchId,
+        p_mode: params.mode === "online" ? "online" : "local",
+        p_filter: ["all", "male", "female"].includes(params.filter) ? params.filter : "all",
+        p_entries: entries,
+        p_source: params.source,
+        p_is_fallback: false,
+      }),
+      signal: controller.signal,
+    });
+    return res.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 Deno.serve(async (req: Request) => {
@@ -459,6 +553,34 @@ Deno.serve(async (req: Request) => {
   const winnerPlayer = leaders.length === 1 ? leaders[0].player : 0;
   const winner = winnerPlayer ? `p${winnerPlayer}` : "tie";
 
+  const matchId = typeof body.matchId === "string"
+    ? body.matchId.trim().replace(/[^a-zA-Z0-9_:.-]/g, "").slice(0, 80)
+    : "";
+  const mode = body.mode === "online" ? "online" : "local";
+  const hasAllVisionImages = visionImagesCount >= count;
+  const isFallback = !hasAllVisionImages;
+  const responseSource = hasAllVisionImages ? "supabase-judge-vision" : "supabase-judge-incomplete-images";
+  const shouldPersist =
+    body.recordRatings !== false &&
+    matchId.length >= 4 &&
+    count >= 2 &&
+    hasAllVisionImages &&
+    !isFallback &&
+    responseSource === "supabase-judge-vision";
+  const ratingsPersisted = shouldPersist
+    ? await persistRatingsIdempotent({
+        matchId,
+        mode,
+        filter,
+        source: responseSource,
+        isFallback,
+        visionImagesCount,
+        expectedPlayerCount: count,
+        evaluated,
+        players,
+      })
+    : false;
+
   const responseBody: Record<string, unknown> = {
     playerCount: count,
     scoreP1: evaluated[0].score,
@@ -476,11 +598,16 @@ Deno.serve(async (req: Request) => {
       typeof parsedModel.overallVerdict === "string" && parsedModel.overallVerdict.trim()
         ? parsedModel.overallVerdict.trim()
         : "Strenges Vision-Urteil von Schratz-AI.",
+    matchId: matchId || undefined,
+    isFallback,
+    fallbackReason: isFallback ? "missing_vision_image" : null,
+    hasAllVisionImages,
+    ratingsPersisted,
     visionImagesCount,
-    learningSignalsUsed: learningRows.length,
+    learningSignalsUsed: learningRows.length >= 3 ? learningRows.length : 0,
     latencyMs: Date.now() - startedAt,
     model,
-    source: "supabase-judge-vision",
+    source: responseSource,
   };
 
   if (evaluated[2]) {

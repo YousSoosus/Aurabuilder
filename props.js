@@ -7164,6 +7164,757 @@ export function createPropsModule({
     return enableShadows(g);
   }
 
+  function buildSayoriBowProp() {
+    // SAYORI (DDLC): Oversized tilted bright crimson ribbon bow on her left temple!
+    const g = new THREE.Group();
+    g.name = 'prop_sayori_bow';
+    const redMat = new THREE.MeshStandardMaterial({ color: 0xd92626, roughness: 0.42, metalness: 0.06, side: THREE.DoubleSide });
+    const darkRedMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.48, metalness: 0.06 });
+
+    const bow = new THREE.Group();
+    bow.position.set(0.32, 0.56, 0.24);
+    bow.rotation.set(-0.22, 0.48, -0.52);
+
+    const knot = new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.09, 0.08, 2, 0.025), darkRedMat);
+    bow.add(knot);
+    for (const side of [-1, 1]) {
+      const loop = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), redMat);
+      loop.scale.set(1.22, 0.80, 0.36);
+      loop.position.set(side * 0.14, 0.02, 0);
+      loop.rotation.z = side * 0.18;
+      bow.add(loop);
+      const inner = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), darkRedMat);
+      inner.scale.set(1.0, 0.58, 0.38);
+      inner.position.set(side * 0.12, 0.01, 0.025);
+      bow.add(inner);
+      const tail = new THREE.Mesh(new RoundedBoxGeometry(0.075, 0.20, 0.03, 1, 0.01), redMat);
+      tail.position.set(side * 0.07, -0.12, -0.01);
+      tail.rotation.z = side * 0.24;
+      bow.add(tail);
+    }
+    g.add(bow);
+    return enableShadows(g);
+  }
+
+  function buildMonikaBowProp() {
+    // MONIKA (DDLC): Large crisp white satin ribbon bow resting cleanly at her high ponytail tie!
+    const g = new THREE.Group();
+    g.name = 'prop_monika_bow';
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.36, metalness: 0.04, side: THREE.DoubleSide });
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.44, metalness: 0.05 });
+
+    const bow = new THREE.Group();
+    bow.position.set(0, 0.46, -0.50);
+    bow.rotation.x = 0.26;
+
+    const knot = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.11, 0.10, 2, 0.03), trimMat);
+    bow.add(knot);
+    for (const side of [-1, 1]) {
+      const loop = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 12), whiteMat);
+      loop.scale.set(1.38, 0.72, 0.32);
+      loop.position.set(side * 0.22, 0.04, 0);
+      loop.rotation.z = side * 0.24;
+      bow.add(loop);
+      const tail = new THREE.Mesh(new RoundedBoxGeometry(0.10, 0.42, 0.03, 1, 0.012), whiteMat);
+      tail.position.set(side * 0.14, -0.22, -0.03);
+      tail.rotation.z = side * 0.28;
+      tail.rotation.x = 0.14;
+      bow.add(tail);
+    }
+    g.add(bow);
+    return enableShadows(g);
+  }
+
+  function buildNatsukiClipsProp() {
+    // NATSUKI (DDLC): Twin bright red hair ribbons + signature left-temple red cross barrette clips!
+    const g = new THREE.Group();
+    g.name = 'prop_natsuki_clips';
+    const redMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.38, metalness: 0.08 });
+    const darkRedMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.44, metalness: 0.08 });
+
+    // Cross barrette on her left forehead fringe
+    const crossGroup = new THREE.Group();
+    crossGroup.position.set(0.32, 0.24, 0.50);
+    crossGroup.rotation.set(-0.18, 0.44, 0.08);
+    const barA = new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.035, 0.028, 1, 0.008), redMat);
+    barA.rotation.z = 0.56;
+    const barB = new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.035, 0.028, 1, 0.008), darkRedMat);
+    barB.rotation.z = -0.56;
+    crossGroup.add(barA, barB);
+    g.add(crossGroup);
+
+    // Side red ribbons tying her twin mini-tufts
+    for (const side of [-1, 1]) {
+      const rKnot = new THREE.Mesh(new RoundedBoxGeometry(0.08, 0.07, 0.06, 2, 0.018), darkRedMat);
+      rKnot.position.set(side * 0.62, 0.28, -0.02);
+      rKnot.rotation.y = side * 0.72;
+      g.add(rKnot);
+      for (const ls of [-1, 1]) {
+        const lLoop = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), redMat);
+        lLoop.scale.set(1.0, 0.62, 0.34);
+        lLoop.position.set(side * 0.64, 0.28 + ls * 0.065, 0.02 - ls * 0.04);
+        lLoop.rotation.set(0.2, side * 0.7, ls * 0.35);
+        g.add(lLoop);
+      }
+    }
+    return enableShadows(g);
+  }
+
+  function buildYuriBookProp() {
+    // YURI (DDLC): Portrait of Markov burgundy hardcover novel with gold spine & white bookmark ribbon!
+    const g = new THREE.Group();
+    g.name = 'prop_yuri_book';
+    const coverMat = new THREE.MeshStandardMaterial({ color: 0x6b172c, roughness: 0.60, metalness: 0.10 });
+    const pageMat = new THREE.MeshStandardMaterial({ color: 0xf5efe0, roughness: 0.85, metalness: 0.02 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.30, metalness: 0.82 });
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0x3b0764, roughness: 0.35, metalness: 0.18 });
+    const ribbonMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.55, metalness: 0.04 });
+
+    const cover = new THREE.Mesh(new RoundedBoxGeometry(0.36, 0.48, 0.085, 2, 0.015), coverMat);
+    cover.position.set(0, 0.06, 0.06);
+    cover.rotation.set(-0.22, 0.24, 0.06);
+    g.add(cover);
+
+    const pages = new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.44, 0.066, 1, 0.01), pageMat);
+    pages.position.set(0.018, 0.0, 0);
+    cover.add(pages);
+
+    const spineBandTop = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.024, 0.092), goldMat);
+    spineBandTop.position.set(-0.165, 0.14, 0);
+    cover.add(spineBandTop);
+    const spineBandBot = spineBandTop.clone();
+    spineBandBot.position.y = -0.14;
+    cover.add(spineBandBot);
+
+    // Minimalist eye crest emblem on cover
+    const crest = new THREE.Mesh(new THREE.CircleGeometry(0.055, 16), goldMat);
+    crest.scale.set(1.2, 0.72, 1);
+    crest.position.set(0.01, 0.03, 0.044);
+    cover.add(crest);
+    const iris = new THREE.Mesh(new THREE.CircleGeometry(0.024, 12), eyeMat);
+    iris.position.set(0.01, 0.03, 0.046);
+    cover.add(iris);
+
+    const bookmark = new THREE.Mesh(new RoundedBoxGeometry(0.028, 0.16, 0.012, 1, 0.004), ribbonMat);
+    bookmark.position.set(0.02, -0.26, 0.01);
+    bookmark.rotation.z = -0.10;
+    cover.add(bookmark);
+
+    return enableShadows(g);
+  }
+
+  function buildEmiliaRoseProp() {
+    // EMILIA (Re:Zero): Sculpted braided silver hairband crown, lush layered white rose, flowing purple ribbon bow & crisp white X-clip!
+    const g = new THREE.Group();
+    g.name = 'prop_emilia_rose';
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.34, metalness: 0.06, side: THREE.DoubleSide });
+    const braidLightMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.36, metalness: 0.08 });
+    const braidShadeMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.42, metalness: 0.08 });
+    const coreMat = new THREE.MeshStandardMaterial({ color: 0xe9d5ff, roughness: 0.38, metalness: 0.08 });
+    const purpleMat = new THREE.MeshStandardMaterial({ color: 0x7c3aed, roughness: 0.42, metalness: 0.10, side: THREE.DoubleSide });
+    const purpleLightMat = new THREE.MeshStandardMaterial({ color: 0xa855f7, roughness: 0.40, metalness: 0.10, side: THREE.DoubleSide });
+    const clipFrameMat = new THREE.MeshStandardMaterial({ color: 0xc4b5fd, roughness: 0.42, metalness: 0.10 });
+
+    // 1. Sculpted 3D braided silver hairband arching cleanly OUTSIDE her front/top hair dome!
+    const braidGroup = new THREE.Group();
+    const numBeads = 26;
+    for (let i = 0; i < numBeads; i++) {
+      const t = i / (numBeads - 1);
+      // Arch from right temple (-X) over crown (+Y) down to left temple (+X)
+      const ang = Math.PI * (0.06 + t * 0.88);
+      const rX = 0.625;
+      const rY = 0.56;
+      const bx = -Math.cos(ang) * rX;
+      const by = 0.16 + Math.sin(ang) * rY;
+      const bz = 0.24 + Math.sin(ang) * 0.08;
+      // Alternating twin woven plait beads for unmistakable braided texture
+      for (const strand of [-1, 1]) {
+        const phase = i * 1.15 + (strand > 0 ? Math.PI : 0);
+        const bead = new THREE.Mesh(
+          new THREE.SphereGeometry(0.036, 8, 7),
+          (i + (strand > 0 ? 1 : 0)) % 2 === 0 ? braidLightMat : braidShadeMat
+        );
+        bead.scale.set(1.45, 0.78, 0.85);
+        bead.position.set(
+          bx + Math.sin(phase) * 0.012,
+          by + Math.cos(phase) * 0.016,
+          bz + strand * 0.020
+        );
+        bead.rotation.z = Math.atan2(Math.cos(ang) * rY, Math.sin(ang) * rX) + strand * 0.42;
+        braidGroup.add(bead);
+      }
+    }
+    g.add(braidGroup);
+
+    // 2. Lush layered white crystal rose seated clearly on her right temple (-X, viewer-left)!
+    const rose = new THREE.Group();
+    rose.position.set(-0.52, 0.38, 0.24);
+    rose.rotation.set(-0.14, -0.78, 0.18);
+    const center = new THREE.Mesh(new THREE.SphereGeometry(0.072, 10, 8), coreMat);
+    rose.add(center);
+    // Inner curled petal ring
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const p = new THREE.Mesh(new THREE.SphereGeometry(0.072, 10, 8), braidLightMat);
+      p.scale.set(0.88, 0.96, 0.42);
+      p.position.set(Math.cos(a) * 0.068, Math.sin(a) * 0.068, 0.024);
+      p.rotation.set(0.45, a * 0.2, a);
+      rose.add(p);
+    }
+    // Outer fuller petal ring with subtle lavender depth backing
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 + 0.28;
+      const p = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 8), whiteMat);
+      p.scale.set(1.02, 0.88, 0.36);
+      p.position.set(Math.cos(a) * 0.125, Math.sin(a) * 0.125, -0.012);
+      p.rotation.set(0.28, a * 0.3, a);
+      rose.add(p);
+    }
+    const backing = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.11, 0.04, 14), braidShadeMat);
+    backing.rotation.x = Math.PI / 2;
+    backing.position.z = -0.045;
+    rose.add(backing);
+    g.add(rose);
+
+    // 3. Vibrant purple double-loop bow + 3 long flowing satin ribbon tails cascading cleanly beside hair!
+    const ribbonGroup = new THREE.Group();
+    ribbonGroup.position.set(-0.56, 0.28, 0.20);
+    ribbonGroup.rotation.set(0.04, -0.45, 0.08);
+    // Double bow loops sticking gently outward behind rose
+    for (const [lx, ly, rz] of [[-0.08, -0.02, 0.55], [0.06, -0.04, -0.35]]) {
+      const loop = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.020, 8, 18), purpleMat);
+      loop.scale.set(1.35, 0.72, 0.65);
+      loop.position.set(lx, ly, 0.0);
+      loop.rotation.z = rz;
+      ribbonGroup.add(loop);
+    }
+    // 3 gracefully curving ribbon tails hanging clearly down outside silver hair
+    const tailSpecs = [
+      { pts: [[-0.02, -0.04, 0.03], [-0.14, -0.26, 0.08], [-0.26, -0.56, 0.10]], mat: purpleMat, w: 0.044 },
+      { pts: [[0.02, -0.04, 0.02], [-0.04, -0.28, 0.09], [-0.12, -0.64, 0.12]], mat: purpleLightMat, w: 0.038 },
+      { pts: [[-0.06, -0.06, -0.02], [-0.22, -0.24, -0.04], [-0.36, -0.50, -0.02]], mat: purpleMat, w: 0.036 },
+    ];
+    for (const spec of tailSpecs) {
+      const curve = new THREE.CatmullRomCurve3(spec.pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, spec.w * 0.46, 6, false), spec.mat);
+      tube.scale.set(1.0, 1.0, 0.45);
+      ribbonGroup.add(tube);
+    }
+    g.add(ribbonGroup);
+
+    // 4. Signature crisp white X-shaped hair clip on her left temple (+X, viewer-right) with pale-lavender outline!
+    const xClip = new THREE.Group();
+    xClip.position.set(0.50, 0.16, 0.36);
+    xClip.rotation.set(-0.08, 0.84, 0.04);
+    for (const rz of [0.76, -0.76]) {
+      const frame = new THREE.Mesh(new RoundedBoxGeometry(0.19, 0.046, 0.020, 1, 0.008), clipFrameMat);
+      frame.rotation.z = rz;
+      frame.position.z = -0.006;
+      const bar = new THREE.Mesh(new RoundedBoxGeometry(0.175, 0.032, 0.024, 1, 0.007), whiteMat);
+      bar.rotation.z = rz;
+      xClip.add(frame, bar);
+    }
+    g.add(xClip);
+
+    return enableShadows(g);
+  }
+
+  function buildRemHeadbandProp() {
+    // REM (Re:Zero): Crisp white ruffled French maid lace headband with tiny blush rosettes & pink X-clip!
+    const g = new THREE.Group();
+    g.name = 'prop_rem_headband';
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.42, metalness: 0.04, side: THREE.DoubleSide });
+    const pinkMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.40, metalness: 0.06 });
+    const purpleMat = new THREE.MeshStandardMaterial({ color: 0xa855f7, roughness: 0.46, metalness: 0.06 });
+
+    const arc = new THREE.Mesh(
+      new THREE.TorusGeometry(0.585, 0.032, 8, 36, Math.PI * 1.12),
+      whiteMat
+    );
+    arc.rotation.z = -Math.PI * 0.06;
+    arc.position.set(0, 0.14, 0.05);
+    g.add(arc);
+
+    // Scalloped white lace frills along the maid headband
+    for (let i = 0; i <= 10; i++) {
+      const t = i / 10;
+      const a = 0.12 + t * (Math.PI - 0.24);
+      const frill = new THREE.Mesh(new THREE.SphereGeometry(0.062, 8, 8), whiteMat);
+      frill.scale.set(1.0, 1.35, 0.34);
+      frill.position.set(Math.cos(a) * 0.625, 0.14 + Math.sin(a) * 0.625, 0.05);
+      frill.rotation.z = a - Math.PI / 2;
+      g.add(frill);
+    }
+
+    // Pink rosette & purple ribbon accent on her left temple (+X)
+    const clip = new THREE.Group();
+    clip.position.set(0.42, 0.24, 0.40);
+    clip.rotation.set(-0.14, 0.64, 0.0);
+    const clipA = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.024, 0.022, 1, 0.005), pinkMat);
+    clipA.rotation.z = 0.65;
+    const clipB = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.024, 0.022, 1, 0.005), pinkMat);
+    clipB.rotation.z = -0.65;
+    clip.add(clipA, clipB);
+    const rTie = new THREE.Mesh(new RoundedBoxGeometry(0.034, 0.28, 0.018, 1, 0.005), purpleMat);
+    rTie.position.set(0.05, -0.15, -0.02);
+    rTie.rotation.z = -0.18;
+    clip.add(rTie);
+    g.add(clip);
+
+    return enableShadows(g);
+  }
+
+  function buildKirumaCubeProp() {
+    // SOUICHI KIRUMA / HAL (Usogui): Mid-air TOSSED 3x3 Rubik's Cube with dramatic twisted middle/top slice & subtle motion arc trails!
+    const g = new THREE.Group();
+    g.name = 'prop_kiruma_cube';
+    const coreMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.30, metalness: 0.28 });
+    const palette = [0xef4444, 0x2563eb, 0xfacc15, 0x16a34a, 0xf97316, 0xf8fafc].map(
+      (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.22, metalness: 0.08 })
+    );
+
+    // Helper to build a single colored slice (3x1x3) so the tossed cube looks mid-rotation!
+    const makeSlice = (yIndex, ciOffset) => {
+      const sGroup = new THREE.Group();
+      const sSize = 0.34;
+      const sThick = 0.106;
+      const body = new THREE.Mesh(new RoundedBoxGeometry(sSize, sThick, sSize, 2, 0.016), coreMat);
+      sGroup.add(body);
+      const offs = [-0.106, 0, 0.106];
+      const tileGeo = new THREE.PlaneGeometry(0.090, 0.090);
+      // 4 side strips
+      const sideDefs = [
+        { pos: [0, 0, sSize * 0.5 + 0.002], ry: 0, ci: 0 },
+        { pos: [0, 0, -sSize * 0.5 - 0.002], ry: Math.PI, ci: 4 },
+        { pos: [sSize * 0.5 + 0.002, 0, 0], ry: Math.PI / 2, ci: 1 },
+        { pos: [-sSize * 0.5 - 0.002, 0, 0], ry: -Math.PI / 2, ci: 3 },
+      ];
+      for (const sd of sideDefs) {
+        const fg = new THREE.Group();
+        fg.position.set(sd.pos[0], sd.pos[1], sd.pos[2]);
+        fg.rotation.y = sd.ry;
+        for (let ix = 0; ix < 3; ix++) {
+          const matIdx = (sd.ci + ix + ciOffset + yIndex) % palette.length;
+          const tile = new THREE.Mesh(tileGeo, palette[matIdx]);
+          tile.position.set(offs[ix], 0, 0);
+          fg.add(tile);
+        }
+        sGroup.add(fg);
+      }
+      // Top / bottom caps for outer slices
+      if (yIndex === 1 || yIndex === -1) {
+        const cap = new THREE.Group();
+        cap.position.y = yIndex * (sThick * 0.5 + 0.002);
+        cap.rotation.x = yIndex > 0 ? -Math.PI / 2 : Math.PI / 2;
+        for (let ix = 0; ix < 3; ix++) {
+          for (let iz = 0; iz < 3; iz++) {
+            const matIdx = ((yIndex > 0 ? 2 : 5) + ix * 2 + iz + ciOffset) % palette.length;
+            const tile = new THREE.Mesh(tileGeo, palette[matIdx]);
+            tile.position.set(offs[ix], offs[iz], 0);
+            cap.add(tile);
+          }
+        }
+        sGroup.add(cap);
+      }
+      return sGroup;
+    };
+
+    // Floating tossed Rubik's Cube clearly suspended high in mid-air above/outside his hand!
+    const cube = new THREE.Group();
+    cube.position.set(-0.22, 0.92, 0.14);
+    cube.rotation.set(0.58, 0.82, -0.34);
+
+    const botSlice = makeSlice(-1, 0);
+    botSlice.position.y = -0.114;
+    const midSlice = makeSlice(0, 2);
+    midSlice.rotation.y = 0.56; // twisted dramatically mid-air like Usogui manga cover!
+    const topSlice = makeSlice(1, 4);
+    topSlice.position.y = 0.114;
+    topSlice.rotation.y = -0.24;
+    cube.add(botSlice, midSlice, topSlice);
+    g.add(cube);
+
+    return enableShadows(g);
+  }
+
+  function buildRizeGlassesProp() {
+    // RIZE KAMISHIRO (Tokyo Ghoul): Sleek dark-crimson half-rim rectangular glasses — crystal-clear see-through lenses (depthWrite: false, renderOrder: 4 > faceDecal: 2)!
+    const g = new THREE.Group();
+    g.name = 'prop_rize_glasses';
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.22, metalness: 0.72 });
+    const lensMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.10,
+      roughness: 0.05,
+      metalness: 0.04,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+
+    const gY = 0.055;
+    const gZ = 0.60;
+    for (const side of [-1, 1]) {
+      const fx = side * 0.205;
+      const lens = new THREE.Mesh(new THREE.PlaneGeometry(0.285, 0.125), lensMat);
+      lens.position.set(fx, gY, gZ);
+      lens.rotation.y = side * 0.10;
+      lens.renderOrder = 4;
+      g.add(lens);
+      const topRim = new THREE.Mesh(new RoundedBoxGeometry(0.29, 0.020, 0.022, 1, 0.005), frameMat);
+      topRim.position.set(fx, gY + 0.062, gZ + 0.006);
+      topRim.rotation.z = side * -0.05;
+      topRim.rotation.y = side * 0.10;
+      const botRim = new THREE.Mesh(new RoundedBoxGeometry(0.29, 0.024, 0.024, 1, 0.006), frameMat);
+      botRim.position.set(fx, gY - 0.060, gZ + 0.006);
+      botRim.rotation.z = side * 0.08;
+      botRim.rotation.y = side * 0.10;
+      const outerRim = new THREE.Mesh(new RoundedBoxGeometry(0.024, 0.122, 0.024, 1, 0.006), frameMat);
+      outerRim.position.set(fx + side * 0.142, gY, gZ - 0.012);
+      const innerRim = new THREE.Mesh(new RoundedBoxGeometry(0.020, 0.105, 0.022, 1, 0.005), frameMat);
+      innerRim.position.set(fx - side * 0.142, gY, gZ + 0.018);
+      const arm = new THREE.Mesh(new RoundedBoxGeometry(0.018, 0.020, 0.56, 1, 0.005), frameMat);
+      arm.position.set(fx + side * 0.165, gY + 0.022, gZ - 0.28);
+      arm.rotation.y = side * -0.06;
+      g.add(topRim, botRim, outerRim, innerRim, arm);
+    }
+    const bridge = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.022, 0.024, 1, 0.005), frameMat);
+    bridge.position.set(0, gY - 0.004, gZ + 0.022);
+    g.add(bridge);
+    return enableShadows(g);
+  }
+
+  function buildAlucardHatProp() {
+    // ALUCARD (Hellsing Ultimate): Dramatic WIDE-BRIMMED crimson fedora hat with strapped gray band!
+    const g = new THREE.Group();
+    g.name = 'prop_alucard_hat';
+    const redMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.72, metalness: 0.08, side: THREE.DoubleSide });
+    const redDarkMat = new THREE.MeshStandardMaterial({ color: 0x450a0a, roughness: 0.76, metalness: 0.08 });
+    const strapMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, roughness: 0.46, metalness: 0.34 });
+    const buckleMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.24, metalness: 0.85 });
+
+    const hat = new THREE.Group();
+    hat.position.set(0, 0.46, 0.02);
+    hat.rotation.x = 0.08;
+    // Ultra-wide dramatic crimson brim
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.24, 0.055, 36), redMat);
+    brim.scale.set(1.06, 1.0, 0.94);
+    hat.add(brim);
+    // Tall pinched gothic crown (sculpted smoothly without blocky top slab)
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.56, 0.58, 28), redMat);
+    crown.position.y = 0.28;
+    crown.scale.set(1.02, 1.0, 0.92);
+    hat.add(crown);
+    const domeTop = new THREE.Mesh(new THREE.SphereGeometry(0.44, 24, 14), redMat);
+    domeTop.scale.set(1.02, 0.24, 0.92);
+    domeTop.position.y = 0.56;
+    hat.add(domeTop);
+    const crease = new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.08, 0.72, 2, 0.04), redDarkMat);
+    crease.position.y = 0.58;
+    hat.add(crease);
+    // Multi-strapped gray band with tiny silver studs & double buckle
+    for (const [sy, rot] of [[0.06, 0.03], [0.15, -0.02]]) {
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.558, 0.572, 0.072, 28), strapMat);
+      band.position.y = sy;
+      band.scale.set(1.02, 1.0, 0.92);
+      band.rotation.z = rot;
+      hat.add(band);
+    }
+    const clasp = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.10, 0.06, 1, 0.015), buckleMat);
+    clasp.position.set(0.32, 0.11, 0.46);
+    hat.add(clasp);
+    g.add(hat);
+    return enableShadows(g);
+  }
+
+  function buildVegetaScouterProp() {
+    // VEGETA (DBZ Saiyan Saga): Translucent glowing rose-pink Scouter eyepiece over his LEFT eye (+X) with crisp white ear module!
+    const g = new THREE.Group();
+    g.name = 'prop_vegeta_scouter';
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.34, metalness: 0.18 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.40, metalness: 0.45 });
+    const lensMat = new THREE.MeshPhysicalMaterial({
+      color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 0.55,
+      transparent: true, opacity: 0.62, roughness: 0.08, metalness: 0.12, side: THREE.DoubleSide,
+    });
+
+    // White ear pod mounted neatly on his left ear (+X)
+    const pod = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.30, 0.24, 2, 0.04), whiteMat);
+    pod.position.set(0.60, 0.05, 0.04);
+    const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.06, 12), darkMat);
+    btn.rotation.z = Math.PI / 2;
+    btn.position.set(0.68, 0.08, 0.08);
+    g.add(pod, btn);
+    // Curved strut reaching forward across his cheek to the pink lens
+    const arm = new THREE.Mesh(new RoundedBoxGeometry(0.18, 0.08, 0.54, 1, 0.02), whiteMat);
+    arm.position.set(0.56, 0.05, 0.30);
+    g.add(arm);
+    // Crisp glowing rose-pink rectangular visor glass over left eye (+X)
+    const visorFrame = new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.04, 0.04, 1, 0.01), whiteMat);
+    visorFrame.position.set(0.24, 0.13, 0.59);
+    const lens = new THREE.Mesh(new THREE.PlaneGeometry(0.31, 0.17), lensMat);
+    lens.position.set(0.22, 0.04, 0.595);
+    g.add(visorFrame, lens);
+    return enableShadows(g);
+  }
+
+  function buildLinkCapProp() {
+    // LINK (Legend of Zelda): Smooth seamless sculpted floppy forest-green Kokiri pointed cap (zero stair-stepping bands!)
+    const g = new THREE.Group();
+    g.name = 'prop_link_cap';
+    const greenMat = new THREE.MeshStandardMaterial({ color: 0x2f6e38, roughness: 0.78, metalness: 0.04, side: THREE.DoubleSide });
+    const rimMat = new THREE.MeshStandardMaterial({ color: 0x1e4d25, roughness: 0.82, metalness: 0.04 });
+
+    // Thick folded green front brim band wrapping smoothly over forehead
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.602, 0.076, 16, 40), rimMat);
+    band.rotation.x = Math.PI / 2 - 0.11;
+    band.position.set(0, 0.27, -0.01);
+    band.scale.set(1.06, 1.03, 1.02);
+    g.add(band);
+
+    // Smooth lofted BufferGeometry tapered along curve for an organic cloth cap with ZERO horizontal seams!
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.25, 0.0),
+      new THREE.Vector3(0, 0.54, -0.10),
+      new THREE.Vector3(-0.04, 0.61, -0.52),
+      new THREE.Vector3(-0.18, 0.44, -1.04),
+      new THREE.Vector3(-0.34, 0.20, -1.48),
+      new THREE.Vector3(-0.46, 0.05, -1.78),
+    ]);
+    const segs = 32;
+    const radSegs = 24;
+    const frames = curve.computeFrenetFrames(segs, false);
+    const positions = [];
+    const uvs = [];
+    const indices = [];
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      const p = curve.getPointAt(t);
+      const r = 0.608 * Math.pow(1 - t, 0.88) + 0.012;
+      const N = frames.normals[i];
+      const B = frames.binormals[i];
+      for (let j = 0; j <= radSegs; j++) {
+        const theta = (j / radSegs) * Math.PI * 2;
+        const cos = Math.cos(theta);
+        const sin = Math.sin(theta);
+        // Subtle natural vertical cloth pinch toward tip
+        const rx = r * (1.06 - 0.08 * t);
+        const ry = r * (0.98 + 0.04 * Math.sin(t * Math.PI));
+        positions.push(
+          p.x + rx * cos * N.x + ry * sin * B.x,
+          p.y + rx * cos * N.y + ry * sin * B.y,
+          p.z + rx * cos * N.z + ry * sin * B.z
+        );
+        uvs.push(j / radSegs, t);
+      }
+    }
+    const stride = radSegs + 1;
+    for (let i = 0; i < segs; i++) {
+      for (let j = 0; j < radSegs; j++) {
+        const a = i * stride + j;
+        const b = (i + 1) * stride + j;
+        const c = (i + 1) * stride + (j + 1);
+        const d = i * stride + (j + 1);
+        indices.push(a, b, d, b, c, d);
+      }
+    }
+    const capGeo = new THREE.BufferGeometry();
+    capGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    capGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    capGeo.setIndex(indices);
+    capGeo.computeVertexNormals();
+    const capMesh = new THREE.Mesh(capGeo, greenMat);
+    g.add(capMesh);
+    return enableShadows(g);
+  }
+
+  function buildLinkSwordProp() {
+    // LINK: Iconic Master Sword hilt & royal-blue Hylian scabbard worn diagonally across his back!
+    const g = new THREE.Group();
+    g.name = 'prop_link_sword';
+    const sheathMat = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, roughness: 0.48, metalness: 0.24 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.26, metalness: 0.86 });
+    const gripMat = new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.62, metalness: 0.12 });
+    const purpleMat = new THREE.MeshStandardMaterial({ color: 0x4f46e5, roughness: 0.34, metalness: 0.45 });
+
+    const sGrp = new THREE.Group();
+    sGrp.rotation.z = -0.62;
+    sGrp.position.set(0.0, 0.14, -0.06);
+    const scabbard = new THREE.Mesh(new RoundedBoxGeometry(0.24, 1.92, 0.10, 2, 0.02), sheathMat);
+    sGrp.add(scabbard);
+    for (const ty of [-0.72, 0.12, 0.88]) {
+      const band = new THREE.Mesh(new RoundedBoxGeometry(0.27, 0.09, 0.12, 1, 0.01), goldMat);
+      band.position.y = ty;
+      sGrp.add(band);
+    }
+    // Iconic winged Master Sword guard rising above his right shoulder
+    const guard = new THREE.Mesh(new RoundedBoxGeometry(0.68, 0.12, 0.13, 2, 0.03), purpleMat);
+    guard.position.y = 1.00;
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), goldMat);
+    gem.position.set(0, 1.00, 0.06);
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.055, 0.56, 12), gripMat);
+    grip.position.y = 1.32;
+    const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), purpleMat);
+    pommel.position.y = 1.62;
+    sGrp.add(guard, gem, grip, pommel);
+    g.add(sGrp);
+    return enableShadows(g);
+  }
+
+  function buildSailorMoonTiaraProp() {
+    // SAILOR MOON: Iconic gleaming golden V-shaped Moon tiara with glowing ruby center gem!
+    const g = new THREE.Group();
+    g.name = 'prop_sailormoon_tiara';
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.18, roughness: 0.22, metalness: 0.90 });
+    const gemMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xb91c1c, emissiveIntensity: 0.45, roughness: 0.12, metalness: 0.20 });
+
+    const tiara = new THREE.Group();
+    tiara.position.set(0, 0.23, 0.56);
+    for (const side of [-1, 1]) {
+      const wing = new THREE.Mesh(new RoundedBoxGeometry(0.34, 0.058, 0.032, 1, 0.01), goldMat);
+      wing.position.set(side * 0.15, 0.055, -0.022);
+      wing.rotation.z = side * 0.34;
+      wing.rotation.y = side * 0.28;
+      tiara.add(wing);
+    }
+    const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.066, 0.030, 16), goldMat);
+    bezel.rotation.x = Math.PI / 2;
+    bezel.scale.set(0.85, 1.0, 1.28);
+    bezel.position.set(0, 0.0, 0.010);
+    tiara.add(bezel);
+    const jewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.058, 0), gemMat);
+    jewel.scale.set(0.75, 1.32, 0.55);
+    jewel.position.set(0, 0.0, 0.028);
+    tiara.add(jewel);
+    g.add(tiara);
+    return enableShadows(g);
+  }
+
+  function buildZeldaCrownProp() {
+    // PRINCESS ZELDA (OoT): Ornate golden Hylian circlet crown with sweeping side arches & ruby centerpiece!
+    const g = new THREE.Group();
+    g.name = 'prop_zelda_crown';
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.24, metalness: 0.88 });
+    const rubyMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0x991b1b, emissiveIntensity: 0.42, roughness: 0.14, metalness: 0.22 });
+
+    const crown = new THREE.Group();
+    crown.position.set(0, 0.26, 0.06);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.575, 0.034, 8, 28, Math.PI * 1.15), goldMat);
+    band.rotation.x = Math.PI / 2 - 0.12;
+    band.rotation.z = -Math.PI * 0.075;
+    crown.add(band);
+    for (const side of [-1, 1]) {
+      const crest = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.08, 0.05, 2, 0.018), goldMat);
+      crest.position.set(side * 0.16, 0.03, 0.51);
+      crest.rotation.z = side * -0.22;
+      crest.rotation.y = side * -0.32;
+      crown.add(crest);
+    }
+    const peak = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.16, 4), goldMat);
+    peak.position.set(0, 0.08, 0.55);
+    const ruby = new THREE.Mesh(new THREE.OctahedronGeometry(0.068, 0), rubyMat);
+    ruby.scale.set(0.75, 1.25, 0.55);
+    ruby.position.set(0, 0.02, 0.58);
+    crown.add(peak, ruby);
+    g.add(crown);
+    return enableShadows(g);
+  }
+
+  function buildPiccoloTurbanProp() {
+    // PICCOLO (DBZ): Heavy crisp white wrapped Namekian turban revealing his purple top dome!
+    const g = new THREE.Group();
+    g.name = 'prop_piccolo_turban';
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.72, metalness: 0.04 });
+    const shadeMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.76, metalness: 0.04 });
+    const purpleMat = new THREE.MeshStandardMaterial({ color: 0x7c3aed, roughness: 0.42, metalness: 0.12 });
+
+    const wrap = new THREE.Group();
+    wrap.position.set(0, 0.34, 0.0);
+    // Stacked plump wrapped cloth folds
+    const rLow = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.125, 12, 28), whiteMat);
+    rLow.rotation.x = Math.PI / 2;
+    rLow.position.y = -0.02;
+    const rMid = new THREE.Mesh(new THREE.TorusGeometry(0.53, 0.115, 12, 28), shadeMat);
+    rMid.rotation.x = Math.PI / 2 + 0.06;
+    rMid.position.y = 0.12;
+    const rTop = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.105, 12, 28), whiteMat);
+    rTop.rotation.x = Math.PI / 2 - 0.05;
+    rTop.position.y = 0.24;
+    // Signature glossy purple skull-cap dome peeking out the center top!
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 14), purpleMat);
+    dome.scale.set(1.0, 0.62, 1.0);
+    dome.position.y = 0.26;
+    // Front cloth knot crossing cleanly
+    const knot = new THREE.Mesh(new RoundedBoxGeometry(0.24, 0.22, 0.12, 2, 0.04), whiteMat);
+    knot.position.set(0, 0.08, 0.56);
+    wrap.add(rLow, rMid, rTop, dome, knot);
+    g.add(wrap);
+    return enableShadows(g);
+  }
+
+  function buildMuzanHatProp() {
+    // MUZAN KIBUTSUJI (Demon Slayer): Sleek stark-white 1920s fedora hat with wide jet-black satin ribbon band!
+    const g = new THREE.Group();
+    g.name = 'prop_muzan_hat';
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.56, metalness: 0.05, side: THREE.DoubleSide });
+    const bandMat = new THREE.MeshStandardMaterial({ color: 0x0f0f14, roughness: 0.42, metalness: 0.18 });
+
+    const hat = new THREE.Group();
+    hat.position.set(0, 0.36, 0.02);
+    hat.rotation.x = 0.07;
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(1.00, 1.06, 0.048, 36), whiteMat);
+    brim.scale.set(1.06, 1.0, 0.96);
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.64, 0.48, 32), whiteMat);
+    crown.position.y = 0.24;
+    crown.scale.set(1.06, 1.0, 0.98);
+    const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(0.625, 0.644, 0.145, 32), bandMat);
+    ribbon.position.y = 0.095;
+    ribbon.scale.set(1.066, 1.0, 0.986);
+    const topCap = new THREE.Mesh(new THREE.SphereGeometry(0.56, 28, 12, 0, Math.PI * 2, 0, Math.PI * 0.40), whiteMat);
+    topCap.scale.set(1.06, 0.24, 0.98);
+    topCap.position.y = 0.415;
+    const creaseMat = new THREE.MeshStandardMaterial({ color: 0xdbe2ea, roughness: 0.66, metalness: 0.04 });
+    const crease = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.62, 6, 12), creaseMat);
+    crease.rotation.x = Math.PI / 2;
+    crease.scale.set(1.45, 1.0, 0.35);
+    crease.position.set(0, 0.495, 0.0);
+    hat.add(brim, crown, ribbon, topCap, crease);
+    g.add(hat);
+    return enableShadows(g);
+  }
+
+  function buildMitsuriSwordProp() {
+    // MITSURI KANROJI (Demon Slayer): Iconic white Love Hashira katana scabbard & pink-wrapped hilt across her back!
+    const g = new THREE.Group();
+    g.name = 'prop_mitsuri_sword';
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.36, metalness: 0.22 });
+    const pinkMat = new THREE.MeshStandardMaterial({ color: 0xec4899, roughness: 0.48, metalness: 0.10 });
+    const tealMat = new THREE.MeshStandardMaterial({ color: 0x2dd4bf, roughness: 0.44, metalness: 0.16 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.28, metalness: 0.85 });
+
+    const sGrp = new THREE.Group();
+    sGrp.rotation.z = 0.54;
+    sGrp.position.set(-0.08, 0.10, -0.06);
+    const sheath = new THREE.Mesh(new RoundedBoxGeometry(0.14, 1.88, 0.09, 2, 0.02), whiteMat);
+    const tip = new THREE.Mesh(new RoundedBoxGeometry(0.15, 0.12, 0.10, 1, 0.015), pinkMat);
+    tip.position.y = -0.92;
+    const guard = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.04, 12), goldMat);
+    guard.position.y = 0.96;
+    const hilt = new THREE.Mesh(new RoundedBoxGeometry(0.10, 0.52, 0.08, 1, 0.015), tealMat);
+    hilt.position.y = 1.24;
+    for (let i = 0; i < 5; i++) {
+      const wrap = new THREE.Mesh(new RoundedBoxGeometry(0.115, 0.04, 0.092, 1, 0.008), pinkMat);
+      wrap.position.y = 1.04 + i * 0.10;
+      wrap.rotation.z = 0.28;
+      sGrp.add(wrap);
+    }
+    const pommel = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.06, 0.09, 1, 0.01), pinkMat);
+    pommel.position.y = 1.50;
+    sGrp.add(sheath, tip, guard, hilt, pommel);
+    g.add(sGrp);
+    return enableShadows(g);
+  }
+
   function buildCascaSwordProp() {
     const g = new THREE.Group();
     g.name = 'prop_casca_sword';
@@ -7404,6 +8155,23 @@ export function createPropsModule({
     thorkell_back_axe: buildThorkellBackAxeProp,
     yotsuba_ribbon: buildYotsubaRibbonProp,
     casca_sword: buildCascaSwordProp,
+    sayori_bow: buildSayoriBowProp,
+    monika_bow: buildMonikaBowProp,
+    natsuki_clips: buildNatsukiClipsProp,
+    yuri_book: buildYuriBookProp,
+    emilia_rose: buildEmiliaRoseProp,
+    rem_headband: buildRemHeadbandProp,
+    kiruma_cube: buildKirumaCubeProp,
+    rize_glasses: buildRizeGlassesProp,
+    alucard_hat: buildAlucardHatProp,
+    vegeta_scouter: buildVegetaScouterProp,
+    link_cap: buildLinkCapProp,
+    link_sword: buildLinkSwordProp,
+    sailormoon_tiara: buildSailorMoonTiaraProp,
+    zelda_crown: buildZeldaCrownProp,
+    piccolo_turban: buildPiccoloTurbanProp,
+    muzan_hat: buildMuzanHatProp,
+    mitsuri_sword: buildMitsuriSwordProp,
     },
   };
 }
