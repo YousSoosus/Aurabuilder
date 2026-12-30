@@ -3,18 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Anime Avatar Showroom - 5-Runden Fit-Battle</title>
+    <title>Aura Builder — 3D Anime Avatar Showdown</title>
     <meta
       name="description"
-      content="5-Runden Fit-Battle: 2- bis 4-Spieler 3D-Anime-Showdown im Roblox-Stil mit Three.js, modularer Multi-Charakter-Bühne, Roboter-Dummies und strenger KI-Jury."
+      content="Aura Builder: 2- bis 4-Spieler 3D-Anime-Showdown im Roblox-Stil mit 113 Charakteren, Seltenheitsstufen, 5-Runden-Draft und Schratz-AI-Jury."
     />
-    <meta property="og:title" content="Anime Avatar Showroom - 5-Runden Fit-Battle" />
+    <meta property="og:title" content="Aura Builder — 3D Anime Avatar Showdown" />
     <meta
       property="og:description"
-      content="5-Runden Fit-Battle: 2- bis 4-Spieler 3D-Anime-Showdown im Roblox-Stil mit Three.js, modularer Multi-Charakter-Bühne, Roboter-Dummies und strenger KI-Jury."
+      content="Aura Builder: 2- bis 4-Spieler 3D-Anime-Showdown im Roblox-Stil mit 113 Charakteren, Seltenheitsstufen, 5-Runden-Draft und Schratz-AI-Jury."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='64' y2='64' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%2300e5ff'/%3E%3Cstop offset='0.48' stop-color='%23a855f7'/%3E%3Cstop offset='1' stop-color='%23facc15'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%2305080f'/%3E%3Cpath d='M32 10 49 28 32 54 15 28Z' fill='url(%23g)' fill-opacity='0.22' stroke='url(%23g)' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M32 17 41 29 32 45 23 29Z' fill='url(%23g)'/%3E%3Cpath d='M12 22c-3 8 0 18 7 24M52 22c3 8 0 18-7 24' fill='none' stroke='%2300e5ff' stroke-width='2.5' stroke-linecap='round' opacity='0.8'/%3E%3C/svg%3E"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -195,12 +200,12 @@
         background: linear-gradient(
           90deg,
           var(--p1-cyan) 0%,
-          var(--p1-cyan) 24%,
-          var(--ai-gold) 48%,
-          var(--p2-magenta) 72%,
+          #a855f7 26%,
+          var(--ai-gold) 52%,
+          var(--p2-magenta) 76%,
           transparent 100%
         );
-        opacity: 0.9;
+        opacity: 0.95;
       }
 
       .main-menu-overlay.hidden {
@@ -220,30 +225,68 @@
         display: inline-flex;
         align-items: center;
         gap: 10px;
-        font-family: var(--font-mono);
-        font-size: 0.72rem;
-        font-weight: 700;
-        letter-spacing: 0.14em;
+        font-family: var(--font-display);
+        font-style: italic;
+        font-size: 1.24rem;
+        font-weight: 800;
+        letter-spacing: 0.05em;
         text-transform: uppercase;
-        color: var(--text-secondary);
+        color: #f8fafc;
         pointer-events: auto;
+        white-space: nowrap;
+        flex-shrink: 0;
       }
 
-      .menu-accent-bars {
+      .menu-brand-mark .brand-word-accent {
+        background: linear-gradient(95deg, #00e5ff 0%, #c084fc 58%, #facc15 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .ab-logo-emblem {
         display: inline-flex;
         align-items: center;
-        gap: 3px;
+        justify-content: center;
+        flex-shrink: 0;
+        filter: drop-shadow(0 0 12px rgba(0, 229, 255, 0.42)) drop-shadow(0 0 22px rgba(168, 85, 247, 0.28));
       }
 
-      .menu-accent-bars span {
+      .ab-logo-emblem svg {
         display: block;
-        width: 14px;
-        height: 3px;
-        transform: skewX(-24deg);
+        width: 100%;
+        height: 100%;
       }
-      .menu-accent-bars .bar-c { background: var(--p1-cyan); }
-      .menu-accent-bars .bar-g { background: var(--ai-gold); }
-      .menu-accent-bars .bar-m { background: var(--p2-magenta); }
+
+      .ab-logo-emblem.sm {
+        width: 22px;
+        height: 22px;
+      }
+
+      .ab-logo-emblem.md {
+        width: 28px;
+        height: 28px;
+      }
+
+      .ab-logo-emblem.lg {
+        width: 58px;
+        height: 58px;
+        animation: abEmblemFloat 4.2s ease-in-out infinite;
+      }
+
+      .ab-logo-emblem .ab-ring-spin {
+        transform-origin: 32px 32px;
+        animation: abRingPulse 5.4s ease-in-out infinite;
+      }
+
+      @keyframes abEmblemFloat {
+        0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 14px rgba(0, 229, 255, 0.48)) drop-shadow(0 0 28px rgba(168, 85, 247, 0.32)); }
+        50% { transform: translateY(-3px) scale(1.03); filter: drop-shadow(0 0 20px rgba(0, 229, 255, 0.65)) drop-shadow(0 0 36px rgba(250, 204, 21, 0.36)); }
+      }
+
+      @keyframes abRingPulse {
+        0%, 100% { opacity: 0.72; transform: scale(1); }
+        50% { opacity: 1; transform: scale(1.045); }
+      }
 
       .menu-mute-float {
         pointer-events: auto;
@@ -298,9 +341,31 @@
       }
 
       .menu-title-wrap {
+        position: relative;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        gap: 8px;
+      }
+
+      .menu-title-wrap::before {
+        content: '';
+        position: absolute;
+        left: -34px;
+        top: -22px;
+        width: 340px;
+        height: 180px;
+        border-radius: 50%;
+        background:
+          radial-gradient(ellipse at 32% 45%, rgba(0, 229, 255, 0.22) 0%, rgba(168, 85, 247, 0.16) 40%, rgba(250, 204, 21, 0.06) 66%, transparent 80%);
+        filter: blur(26px);
+        pointer-events: none;
+        z-index: -1;
+      }
+
+      .menu-logo-lockup {
+        display: flex;
+        align-items: center;
+        gap: 16px;
       }
 
       .menu-title {
@@ -308,18 +373,33 @@
         font-style: italic;
         font-size: clamp(3.6rem, 6.8vw, 5.75rem);
         font-weight: 800;
-        line-height: 0.88;
-        letter-spacing: -0.01em;
+        line-height: 0.86;
+        letter-spacing: -0.005em;
         text-transform: uppercase;
         color: #ffffff;
-        text-shadow: 0 12px 38px rgba(0, 0, 0, 0.72);
+        text-shadow: 0 12px 38px rgba(0, 0, 0, 0.72), 0 0 28px rgba(0, 229, 255, 0.16);
+        text-wrap: balance;
+      }
+
+      .menu-title .title-line-top {
+        display: block;
+        background: linear-gradient(100deg, #ffffff 18%, #dff8ff 72%, #a5f3fc 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
       }
 
       .menu-title .title-line-accent {
         display: block;
-        background: linear-gradient(95deg, #ffffff 10%, var(--p1-cyan) 65%, #8aefff 100%);
+        background: linear-gradient(96deg, #00e5ff 0%, #c084fc 48%, #facc15 88%, #ff6eb4 100%);
+        background-size: 200% auto;
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
+        animation: abTitleShimmer 6.5s ease-in-out infinite;
+      }
+
+      @keyframes abTitleShimmer {
+        0%, 100% { background-position: 0% center; }
+        50% { background-position: 100% center; }
       }
 
       .menu-slash-rule {
@@ -330,16 +410,24 @@
       }
 
       .menu-slash-rule .seg-main {
-        width: 112px;
+        width: 136px;
         height: 4px;
         transform: skewX(-24deg);
-        background: linear-gradient(90deg, var(--p1-cyan), var(--ai-gold));
+        background: linear-gradient(90deg, var(--p1-cyan) 0%, #a855f7 56%, var(--ai-gold) 100%);
+        box-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
       }
       .menu-slash-rule .seg-short {
-        width: 22px;
+        width: 24px;
         height: 4px;
         transform: skewX(-24deg);
         background: var(--p2-magenta);
+        box-shadow: 0 0 12px rgba(255, 42, 133, 0.38);
+      }
+      .menu-slash-rule .seg-tip {
+        width: 10px;
+        height: 4px;
+        transform: skewX(-24deg);
+        background: var(--ai-gold);
       }
 
       .menu-subtitle {
@@ -397,16 +485,16 @@
       }
 
       .menu-btn.primary {
-        background: linear-gradient(110deg, #00e5ff 0%, #38bdf8 60%, #e0f7ff 100%);
+        background: linear-gradient(108deg, #00e5ff 0%, #5eead4 36%, #c4b5fd 78%, #fde68a 100%);
         color: #050a14;
-        border-color: rgba(255, 255, 255, 0.55);
+        border-color: rgba(255, 255, 255, 0.6);
         clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
-        box-shadow: 0 10px 30px rgba(0, 229, 255, 0.28);
+        box-shadow: 0 10px 30px rgba(0, 229, 255, 0.30), 0 0 22px rgba(168, 85, 247, 0.16);
       }
 
       .menu-btn.primary:hover {
         transform: translateX(5px);
-        box-shadow: 0 14px 36px rgba(0, 229, 255, 0.44);
+        box-shadow: 0 14px 36px rgba(0, 229, 255, 0.44), 0 0 28px rgba(192, 132, 252, 0.30);
       }
 
       .menu-btn.secondary {
@@ -795,6 +883,13 @@
         letter-spacing: 0.05em;
         text-transform: uppercase;
         color: #ffffff;
+        white-space: nowrap;
+      }
+
+      .brand-title .brand-word-accent {
+        background: linear-gradient(95deg, #00e5ff 0%, #c084fc 58%, #facc15 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
       }
 
       .brand-sep {
@@ -4463,6 +4558,15 @@
         text-overflow: ellipsis;
         white-space: nowrap;
       }
+      @media (max-width: 720px) {
+        .ab-logo-emblem.lg {
+          width: 44px;
+          height: 44px;
+        }
+        .menu-logo-lockup {
+          gap: 12px;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         .rarity-badge[data-rarity="auragod"],
         .draft-preview-swatch[data-rarity="auragod"],
@@ -4470,6 +4574,9 @@
         .gallery-item[data-rarity="auragod"],
         .aura-ambient-halo,
         .aura-ambient-spark,
+        .ab-logo-emblem.lg,
+        .ab-logo-emblem .ab-ring-spin,
+        .menu-title .title-line-accent,
         body.rarity-shake {
           animation: none !important;
         }
@@ -4480,13 +4587,24 @@
     <!-- Main Menu Overlay (Asymmetric, Unblurred 3D Stage on Right!) -->
     <div class="main-menu-overlay" id="mainMenuOverlay">
       <div class="menu-top-bar">
-        <div class="menu-brand-mark">
-          <div class="menu-accent-bars" aria-hidden="true">
-            <span class="bar-c"></span>
-            <span class="bar-g"></span>
-            <span class="bar-m"></span>
-          </div>
-          <span>Anime Avatar Showroom</span>
+        <div class="menu-brand-mark" aria-label="Aura Builder">
+          <span class="ab-logo-emblem md" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="abGradMenu" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="#00e5ff" />
+                  <stop offset="0.48" stop-color="#a855f7" />
+                  <stop offset="0.82" stop-color="#facc15" />
+                  <stop offset="1" stop-color="#ff2a85" />
+                </linearGradient>
+              </defs>
+              <path d="M32 6 52 27 32 58 12 27Z" fill="url(#abGradMenu)" fill-opacity="0.18" stroke="url(#abGradMenu)" stroke-width="3.2" stroke-linejoin="round" />
+              <path d="M32 15 43 28 32 47 21 28Z" fill="url(#abGradMenu)" />
+              <path d="M32 22 36 28 32 37 28 28Z" fill="#f8fafc" fill-opacity="0.92" />
+              <path class="ab-ring-spin" d="M10 19c-4.5 9.5-2.5 22 6 30M54 19c4.5 9.5 2.5 22-6 30" stroke="url(#abGradMenu)" stroke-width="2.6" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span>Aura <span class="brand-word-accent">Builder</span></span>
         </div>
 
         <div class="menu-top-actions">
@@ -4513,18 +4631,45 @@
         <div class="menu-kicker" id="menuKickerText">2-Spieler 3D Showdown · 5 Runden</div>
 
         <div class="menu-title-wrap">
-          <h1 class="menu-title">
-            Anime
-            <span class="title-line-accent">Fit-Battle</span>
-          </h1>
+          <div class="menu-logo-lockup">
+            <span class="ab-logo-emblem lg" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="abGradHero" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#00e5ff" />
+                    <stop offset="0.45" stop-color="#c084fc" />
+                    <stop offset="0.78" stop-color="#facc15" />
+                    <stop offset="1" stop-color="#ff2a85" />
+                  </linearGradient>
+                  <linearGradient id="abCoreHero" x1="32" y1="14" x2="32" y2="48" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#ffffff" />
+                    <stop offset="0.45" stop-color="#7dd3fc" />
+                    <stop offset="1" stop-color="#a855f7" />
+                  </linearGradient>
+                </defs>
+                <path class="ab-ring-spin" d="M8.5 18.5C3.5 28.5 5.5 41.5 14.5 50M55.5 18.5C60.5 28.5 58.5 41.5 49.5 50" stroke="url(#abGradHero)" stroke-width="2.5" stroke-linecap="round" />
+                <path d="M18 11 32 4 46 11" stroke="#00e5ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.78" />
+                <path d="M32 6 52 27 32 58 12 27Z" fill="url(#abGradHero)" fill-opacity="0.16" stroke="url(#abGradHero)" stroke-width="3" stroke-linejoin="round" />
+                <path d="M12 27H52" stroke="url(#abGradHero)" stroke-width="1.6" opacity="0.65" />
+                <path d="M32 14 43 27 32 47 21 27Z" fill="url(#abGradHero)" />
+                <path d="M32 19 37.5 27 32 39 26.5 27Z" fill="url(#abCoreHero)" />
+                <path d="M23 53 32 60 41 53" stroke="#facc15" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.82" />
+              </svg>
+            </span>
+            <h1 class="menu-title">
+              <span class="title-line-top">Aura</span>
+              <span class="title-line-accent">Builder</span>
+            </h1>
+          </div>
           <div class="menu-slash-rule" aria-hidden="true">
             <span class="seg-main"></span>
             <span class="seg-short"></span>
+            <span class="seg-tip"></span>
           </div>
         </div>
 
         <p class="menu-subtitle">
-          Zieh jede Runde aus zufälligen Anime-Vorlagen das stärkste Teil für deinen 3D-Avatar und stell dich am Ende dem Urteil von Schratz-AI.
+          Bau dir in 5 Runden deinen stärksten 3D-Anime-Avatar mit maximaler Aura und stell dich dem Voting und dem Urteil von Schratz-AI.
         </p>
 
         <div class="pregame-settings-card" id="menuPregameSettings" aria-label="Match-Einstellungen vor dem Start">
@@ -4938,12 +5083,26 @@
     </div>
 
     <!-- 3D Viewport -->
-    <div id="viewport" aria-label="3D Fit-Battle Bühne"></div>
+    <div id="viewport" aria-label="3D Aura Builder Bühne"></div>
 
     <!-- Top Match Header -->
     <header class="match-header">
       <div class="brand-badge">
-        <span class="brand-title">Fit-Battle</span>
+        <span class="ab-logo-emblem sm" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="abGradHud" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#00e5ff" />
+                <stop offset="0.5" stop-color="#a855f7" />
+                <stop offset="1" stop-color="#facc15" />
+              </linearGradient>
+            </defs>
+            <path d="M32 6 52 27 32 58 12 27Z" fill="url(#abGradHud)" fill-opacity="0.2" stroke="url(#abGradHud)" stroke-width="3.6" stroke-linejoin="round" />
+            <path d="M32 16 42 28 32 46 22 28Z" fill="url(#abGradHud)" />
+            <path d="M11 20c-4 9-2 20 5 27M53 20c4 9 2 20-5 27" stroke="#00e5ff" stroke-width="2.6" stroke-linecap="round" opacity="0.82" />
+          </svg>
+        </span>
+        <span class="brand-title">Aura <span class="brand-word-accent">Builder</span></span>
         <span class="brand-sep" aria-hidden="true">/</span>
         <span class="brand-mode">5 Runden</span>
       </div>
@@ -5488,7 +5647,7 @@
       <div class="fallback-card">
         <h2 style="font-family: var(--font-display); margin-bottom: 8px;">WebGL nicht verfügbar</h2>
         <p style="font-size: 0.85rem; color: #94a3b8; line-height: 1.5;">
-          Dieser 3D-Fit-Battle benötigt WebGL. Bitte aktiviere die Hardwarebeschleunigung im Browser.
+          Dieser 3D Aura Builder benötigt WebGL. Bitte aktiviere die Hardwarebeschleunigung im Browser.
         </p>
       </div>
     </div>
@@ -10111,6 +10270,168 @@
 
       let aiAbortController = null;
 
+      const LEARNING_SIGNALS_STORAGE_KEY = 'fitbattle_vote_learning_v1';
+      const MAX_LOCAL_LEARNING_SIGNALS = 40;
+
+      function classifyHexColorFamily(hex) {
+        const clean = String(hex || '').replace('#', '').trim();
+        if (!/^[0-9a-f]{6}$/i.test(clean)) return '';
+        const r = parseInt(clean.slice(0, 2), 16) / 255;
+        const g = parseInt(clean.slice(2, 4), 16) / 255;
+        const b = parseInt(clean.slice(4, 6), 16) / 255;
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const d = max - min;
+        const l = (max + min) / 2;
+        if (l < 0.24) return 'Schwarz/Dunkel';
+        if (l > 0.80 && d < 0.20) return 'Weiß/Silber';
+        if (d < 0.14) return l > 0.52 ? 'Silber/Grau' : 'Dunkelgrau';
+        let h = 0;
+        if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+        else if (max === g) h = ((b - r) / d + 2) * 60;
+        else h = ((r - g) / d + 4) * 60;
+        if (h < 18 || h >= 342) return 'Rot';
+        if (h < 42) return 'Orange';
+        if (h < 68) return 'Gold/Gelb';
+        if (h < 160) return 'Grün';
+        if (h < 208) return 'Cyan';
+        if (h < 252) return 'Blau';
+        if (h < 296) return 'Violett';
+        return 'Pink/Rosa';
+      }
+
+      function summarizeBuildStyleForLearning(slots) {
+        if (!slots || typeof slots !== 'object') return '';
+        const ids = ['head', 'hair', 'torso', 'arms', 'legs']
+          .map((k) => slots[k])
+          .filter(Boolean);
+        if (!ids.length) return '';
+
+        const colorCounts = new Map();
+        const seriesCounts = new Map();
+        const idCounts = new Map();
+        for (const id of ids) {
+          const info = CHARACTER_INFO[id];
+          const fam = classifyHexColorFamily(info?.color);
+          if (fam) colorCounts.set(fam, (colorCounts.get(fam) || 0) + 1);
+          const ser = String(info?.series || '').replace(/[\r\n\t<>`{}]+/g, ' ').trim();
+          if (ser) seriesCounts.set(ser, (seriesCounts.get(ser) || 0) + 1);
+          idCounts.set(id, (idCounts.get(id) || 0) + 1);
+        }
+
+        const topColors = [...colorCounts.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 2)
+          .map(([c]) => c);
+        const topSeries = [...seriesCounts.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 2)
+          .map(([s]) => s);
+        const maxSameId = Math.max(...idCounts.values(), 1);
+        const maxSameColor = colorCounts.size ? Math.max(...colorCounts.values()) : 0;
+
+        let cohesion = 'Mix-Build';
+        if (maxSameId >= 4) cohesion = 'Fast-Komplettset';
+        else if (maxSameColor >= 4 || colorCounts.size === 1) cohesion = 'Monochrom-Harmonie';
+        else if (seriesCounts.size <= 2 && maxSameColor >= 2) cohesion = 'Clean-2-Farben';
+        else if (colorCounts.size >= 4) cohesion = 'Bunter-Mix';
+
+        const parts = [];
+        if (topColors.length) parts.push(`Farben: ${topColors.join('+')}`);
+        parts.push(`Stil: ${cohesion}`);
+        if (topSeries.length) parts.push(`Universen: ${topSeries.join('/')}`);
+        return parts.join(' · ').slice(0, 140);
+      }
+
+      function loadLocalVoteLearningSignals() {
+        try {
+          const raw = window.localStorage.getItem(LEARNING_SIGNALS_STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed.slice(0, MAX_LOCAL_LEARNING_SIGNALS) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveLocalVoteLearningSignal(signal) {
+        if (!signal || !signal.matchId) return;
+        const list = loadLocalVoteLearningSignals().filter((it) => it?.matchId !== signal.matchId);
+        list.unshift({
+          matchId: String(signal.matchId).slice(0, 64),
+          filter: ['all', 'male', 'female'].includes(signal.filter) ? signal.filter : 'all',
+          agreedWithAi: typeof signal.agreedWithAi === 'boolean' ? signal.agreedWithAi : null,
+          outcomeType: signal.outcomeType === 'ai_tiebreak' ? 'ai_tiebreak' : 'vote',
+          winnerStyle: String(signal.winnerStyle || '').slice(0, 140),
+          loserStyle: String(signal.loserStyle || '').slice(0, 140),
+          aiFavoriteScore: Number.isFinite(Number(signal.aiFavoriteScore)) && signal.aiFavoriteScore !== null ? round1(signal.aiFavoriteScore) : null,
+          aiVoteWinnerScore: Number.isFinite(Number(signal.aiVoteWinnerScore)) && signal.aiVoteWinnerScore !== null ? round1(signal.aiVoteWinnerScore) : null,
+          ts: Date.now(),
+        });
+        const capped = list.slice(0, MAX_LOCAL_LEARNING_SIGNALS);
+        try {
+          window.localStorage.setItem(LEARNING_SIGNALS_STORAGE_KEY, JSON.stringify(capped));
+        } catch {
+          try {
+            window.localStorage.setItem(LEARNING_SIGNALS_STORAGE_KEY, JSON.stringify(capped.slice(0, 15)));
+          } catch {
+            // ignore storage pressure
+          }
+        }
+      }
+
+      function recordRoundLearningFeedback(matchId, winnerPlayer, outcomeType = 'vote', { isOnline = false } = {}) {
+        const cleanId = String(matchId || '').trim();
+        const winSeat = Number(winnerPlayer) || 0;
+        if (cleanId.length < 4 || winSeat < 1 || winSeat > 4) return;
+
+        const count = getCurrentPlayerCount();
+        const winnerSlots = getPlayerSlots(winSeat, isOnline);
+        const winnerStyle = summarizeBuildStyleForLearning(winnerSlots);
+
+        const verdict = matchState.verdict;
+        let agreedWithAi = null;
+        let aiFavoriteScore = null;
+        let aiVoteWinnerScore = null;
+        let contrastSeat = 0;
+
+        if (verdict && !verdict.isFallback && Number.isFinite(Number(verdict[`scoreP${winSeat}`]))) {
+          const aiWinSeat = Number(verdict.winnerPlayer) || 0;
+          if (aiWinSeat >= 1 && aiWinSeat <= count) {
+            agreedWithAi = aiWinSeat === winSeat;
+            aiFavoriteScore = round1(verdict[`scoreP${aiWinSeat}`]);
+            aiVoteWinnerScore = round1(verdict[`scoreP${winSeat}`]);
+            if (aiWinSeat !== winSeat) contrastSeat = aiWinSeat;
+          }
+        }
+
+        if (!contrastSeat) {
+          for (let p = 1; p <= count; p++) {
+            if (p !== winSeat) {
+              contrastSeat = p;
+              break;
+            }
+          }
+        }
+        const loserStyle = contrastSeat ? summarizeBuildStyleForLearning(getPlayerSlots(contrastSeat, isOnline)) : '';
+        const filterVal = (isOnline ? matchState.filter : gameState.filter) || 'all';
+
+        const payload = {
+          matchId: cleanId,
+          filter: filterVal,
+          agreedWithAi,
+          outcomeType: outcomeType === 'ai_tiebreak' ? 'ai_tiebreak' : 'vote',
+          winnerStyle,
+          loserStyle,
+          aiFavoriteScore,
+          aiVoteWinnerScore,
+        };
+        saveLocalVoteLearningSignal(payload);
+        if (!isOnline || netSync.isHost()) {
+          netSync.recordVoteLearningSignal(payload).catch(() => {});
+        }
+      }
+
       function formatBuildForJudge(slots) {
         return {
           head: slots?.head ? `${CHARACTER_INFO[slots.head]?.name} (${CHARACTER_INFO[slots.head]?.series})` : 'Dummy (offen)',
@@ -10288,6 +10609,9 @@
             verdictReason: sanitizeCompactText(result?.overallVerdict || '', 260),
             topScore: bestEntry ? round1(bestEntry.score) : 0,
           }).catch(() => {});
+          if (votedWinner >= 1) {
+            recordRoundLearningFeedback(activeMatchId, votedWinner, activeResolved?.type || 'vote', { isOnline });
+          }
         }
 
         btn.disabled = isOnline && !netSync.isHost();
@@ -10515,6 +10839,7 @@
             customRules: LOCKED_JURY_RULES,
             filter: activeFilter,
             fewShotVotes: [],
+            learningSignals: loadLocalVoteLearningSignals().slice(0, 15),
             requestNonce: baseNonce,
             rejudge: Boolean(forceFresh),
           };
@@ -10562,6 +10887,7 @@
             customRules: LOCKED_JURY_RULES,
             filter: activeFilter,
             fewShotVotes: [],
+            learningSignals: loadLocalVoteLearningSignals().slice(0, 15),
             requestNonce: `${baseNonce}_b`,
             rejudge: Boolean(forceFresh),
           };
@@ -11243,6 +11569,7 @@
           const activeMatchId = isOnline ? matchState.matchId : gameState.matchId;
           awardMatchOutcomePoints(clean.winnerPlayer, activeMatchId);
           updateHistoryPlayerVote(activeMatchId, clean.winnerPlayer);
+          recordRoundLearningFeedback(activeMatchId, clean.winnerPlayer, clean.type, { isOnline });
           celebrateMatchWinner(clean.winnerPlayer, { animate: celebrate });
           showRoundToast(`👑 ${getPlayerDisplay(clean.winnerPlayer, false)} gewinnt die Runde!`, `p${clean.winnerPlayer}`);
           if (isOnline && netSync.isHost()) {

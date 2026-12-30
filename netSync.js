@@ -903,6 +903,86 @@ export function createNetSync() {
     }
   }
 
+  function sanitizeStyleNote(raw, maxLen = 140) {
+    const val = String(raw || "")
+      .replace(/[\r\n\t<>`{}]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, maxLen);
+    if (/data:image|base64,|https?:\/\//i.test(val)) return "";
+    return val;
+  }
+
+  async function recordVoteLearningSignal({
+    matchId,
+    filter = "all",
+    agreedWithAi = null,
+    outcomeType = "vote",
+    winnerStyle = "",
+    loserStyle = "",
+    aiFavoriteScore = null,
+    aiVoteWinnerScore = null,
+  } = {}) {
+    const cleanMatchId = String(matchId || "").trim().slice(0, 64);
+    if (cleanMatchId.length < 4) return { ok: false, reason: "missing_match_id" };
+    const safeFilter = ["all", "male", "female"].includes(filter) ? filter : "all";
+    const safeOutcome = outcomeType === "ai_tiebreak" ? "ai_tiebreak" : "vote";
+    const safeWin = sanitizeStyleNote(winnerStyle, 140);
+    const safeLose = sanitizeStyleNote(loserStyle, 140);
+    const safeFav = Number.isFinite(Number(aiFavoriteScore)) && aiFavoriteScore !== null
+      ? Math.max(0, Math.min(10, Math.round(Number(aiFavoriteScore) * 10) / 10))
+      : null;
+    const safeWinScore = Number.isFinite(Number(aiVoteWinnerScore)) && aiVoteWinnerScore !== null
+      ? Math.max(0, Math.min(10, Math.round(Number(aiVoteWinnerScore) * 10) / 10))
+      : null;
+
+    try {
+      const client = await ensureClient();
+      const { error } = await client.rpc("record_vote_learning_signal", {
+        p_match_id: cleanMatchId,
+        p_filter: safeFilter,
+        p_agreed_with_ai: typeof agreedWithAi === "boolean" ? agreedWithAi : null,
+        p_outcome_type: safeOutcome,
+        p_winner_style: safeWin,
+        p_loser_style: safeLose,
+        p_ai_favorite_score: safeFav,
+        p_ai_vote_winner_score: safeWinScore,
+      });
+      if (error) {
+        return {
+          ok: false,
+          schemaMissing: isMissingSchemaError(error),
+          error: error.message || "learning_signal_failed",
+        };
+      }
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: err?.message || "network_error" };
+    }
+  }
+
+  async function fetchRecentVoteSignals({ limit = 25, filter = "all" } = {}) {
+    const safeLimit = Math.max(1, Math.min(40, Number(limit) || 25));
+    try {
+      const client = await ensureClient();
+      let query = client
+        .from("schratz_vote_signals")
+        .select("match_id, filter, agreed_with_ai, outcome_type, winner_style, loser_style, ai_favorite_score, ai_vote_winner_score, created_at")
+        .order("created_at", { ascending: false })
+        .limit(safeLimit);
+      if (filter === "male" || filter === "female") {
+        query = query.eq("filter", filter);
+      }
+      const { data, error } = await query;
+      if (error) {
+        return { ok: false, schemaMissing: isMissingSchemaError(error), rows: [], error: error.message };
+      }
+      return { ok: true, rows: Array.isArray(data) ? data : [] };
+    } catch (err) {
+      return { ok: false, rows: [], error: err?.message || "network_error" };
+    }
+  }
+
   function getPlayerIdentity() {
     return {
       accountId: session.accountId || null,
@@ -955,6 +1035,8 @@ export function createNetSync() {
     fetchLeaderboard,
     recordRankedMatchResult,
     saveCompactMatchSummary,
+    recordVoteLearningSignal,
+    fetchRecentVoteSignals,
     getPlayerIdentity,
     getSession,
     getSavedSession,
