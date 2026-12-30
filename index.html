@@ -4252,11 +4252,6 @@
         color: #fde047;
         margin: 4px 2px 2px;
       }
-      .ai-card-vote-btn.is-self-blocked {
-        opacity: 0.56;
-        border-style: dashed;
-        color: #94a3b8;
-      }
       .profile-elo-pill {
         display: inline-flex;
         align-items: center;
@@ -11740,19 +11735,12 @@
           if (!btn) continue;
           btn.style.display = p <= count ? '' : 'none';
           const isVotedFor = Boolean(myVote && myVote.player === p);
-          const isSelfBlocked = isOnline && p === mySeat && !isVotedFor;
           btn.classList.toggle('is-voted', isVotedFor);
-          btn.classList.toggle('is-self-blocked', isSelfBlocked);
-          btn.disabled = isDecided || Boolean(myVote) || isSelfBlocked;
-          if (isSelfBlocked) {
-            btn.title = 'Kein Selbst-Voting im Online-Ranked-Modus';
-            btn.innerHTML = `Eigene Figur (<span id="voteCountP${p}">${counts[p] || 0}</span>)`;
-          } else {
-            btn.title = '';
-            btn.innerHTML = isVotedFor
-              ? `✓ Gewählt (<span id="voteCountP${p}">${counts[p] || 0}</span>)`
-              : `Stimme (<span id="voteCountP${p}">${counts[p] || 0}</span>)`;
-          }
+          btn.disabled = isDecided || Boolean(myVote);
+          btn.title = '';
+          btn.innerHTML = isVotedFor
+            ? `✓ Gewählt (<span id="voteCountP${p}">${counts[p] || 0}</span>)`
+            : `Stimme (<span id="voteCountP${p}">${counts[p] || 0}</span>)`;
         }
 
         syncVotingDecisionUi();
@@ -11767,12 +11755,6 @@
         const isOnline = netMode === 'online';
         const activeMatchId = isOnline ? matchState.matchId : gameState.matchId;
         const voterSeat = isOnline ? getLocalPlayerNumber() : Math.max(1, Math.min(count, Number(gameState.activeLocalVoter) || 1));
-
-        // Anti-Boosting: block self-voting in ranked online multiplayer
-        if (isOnline && voterSeat === playerNum) {
-          showRoundToast('Kein Selbst-Voting im Ranked-Online-Modus!', 'finale');
-          return;
-        }
 
         const voterKey = getSeatVoterKey(voterSeat);
         const role = isOnline ? (netSync.isHost() ? 'host' : 'guest') : 'host';
@@ -12640,8 +12622,6 @@
           const voterSeat = Math.max(0, Math.min(4, Number(payload.voterSeat) || 0));
           const voterId = String(payload.voterId || (voterSeat ? getSeatVoterKey(voterSeat) : '')).slice(0, 64);
           if (p < 1 || p > count || !voterId) return;
-          // Anti-Boosting: reject self-votes in ranked online multiplayer
-          if (voterSeat && voterSeat === p) return;
           const role = payload.role === 'host' ? 'host' : 'guest';
           const currentVotes = sanitizeVotesMap(matchState.votes);
           if (!currentVotes[voterId]) {
